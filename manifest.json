@@ -1,0 +1,37 @@
+{
+  "name": "e-BRM MIA — Buku Rekod Mengajar Digital",
+  "short_name": "e-BRM MIA",
+  "description": "Aplikasi Mudah Alih Khas Telefon untuk e-BRM 7 Modul, RPH 42 Minggu & Hab 5 Web App Muhd Idham Aris.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#060913",
+  "theme_color": "#060913",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "RPH Mingguan (M1-M42)",
+      "short_name": "RPH 42M",
+      "url": "./?tab=modul&mod=rph"
+    },
+    {
+      "name": "Hab 5 Web App MIA",
+      "short_name": "Hab App",
+      "url": "./?tab=apps"
+    }
+  ]
+}

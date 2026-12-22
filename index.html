@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060913">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>e-BRM MIA • Mobile PWA</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #060913;
+      --surface: rgba(16, 24, 44, 0.78);
+      --surface-strong: rgba(12, 18, 34, 0.94);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --a1: #F0027F;
+      --a2: #7C3AED;
+      --glow: rgba(240, 2, 127, 0.44);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg); color: var(--text);
+      min-height: 100dvh; overflow-x: hidden;
+    }
+
+    /* Aurora Latar Khas Telefon */
+    .aurora {
+      position: fixed; inset: 0; z-index: -2; pointer-events: none; overflow: hidden;
+      background: radial-gradient(circle at 20% 10%, rgba(30, 41, 59, 0.6), #060913 72%);
+    }
+    .orb {
+      position: absolute; border-radius: 999px; filter: blur(85px); opacity: 0.52;
+      transition: background 0.8s ease;
+    }
+    .orb-1 { width: 320px; height: 320px; top: -90px; left: -80px; background: var(--a1); animation: driftA 13s ease-in-out infinite alternate; }
+    .orb-2 { width: 300px; height: 300px; bottom: -80px; right: -80px; background: var(--a2); animation: driftB 15s ease-in-out infinite alternate; }
+    @keyframes driftA { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(35px, 25px) scale(1.12); } }
+    @keyframes driftB { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(-30px, -30px) scale(1.1); } }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= GAYA BUTANG NEO-GLASS TAKTIL ================= */
+    .btn-neon {
+      position: relative; overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: linear-gradient(135deg, var(--a1), var(--a2));
+      color: #FFFFFF; font-family: inherit; font-weight: 700; font-size: 0.86rem;
+      border-radius: 1rem; padding: 0.72rem 1.1rem;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.38), 0 10px 24px -6px var(--glow);
+      cursor: pointer; text-decoration: none;
+      transition: transform 0.16s cubic-bezier(0.22,1,0.36,1), filter 0.2s ease;
+    }
+    .btn-neon:active { transform: scale(0.95); filter: brightness(1.08); }
+    .btn-neon:disabled { opacity: 0.55; pointer-events: none; }
+
+    .btn-tactile {
+      border: 1px solid rgba(255,255,255,0.16);
+      background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04));
+      color: #F8FAFC; font-family: inherit; font-weight: 700; font-size: 0.78rem;
+      border-radius: 0.95rem; padding: 0.54rem 0.88rem;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.36rem;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 6px 16px rgba(2,6,23,0.34);
+      cursor: pointer; text-decoration: none;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .btn-tactile:active { transform: scale(0.94); background: rgba(255,255,255,0.18); }
+
+    .btn-pill-sm {
+      border-radius: 999px; padding: 0.42rem 0.78rem; font-size: 0.74rem;
+      font-weight: 700; border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.08); color: #F8FAFC;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem;
+      cursor: pointer; text-decoration: none; font-family: inherit;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.15);
+      transition: transform 0.14s ease;
+    }
+    .btn-pill-sm:active { transform: scale(0.93); }
+    .btn-pill-green { background: rgba(22,163,74,0.24); border-color: rgba(74,222,128,0.42); color: #86EFAC; }
+    .btn-pill-blue  { background: rgba(14,165,233,0.22); border-color: rgba(56,189,248,0.42); color: #7DD3FC; }
+    .btn-pill-red   { background: rgba(239,68,68,0.18); border-color: rgba(248,113,113,0.38); color: #FCA5A5; }
+
+    .icon-circle-btn {
+      width: 38px; height: 38px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: linear-gradient(180deg, rgba(255,255,255,0.13), rgba(255,255,255,0.05));
+      color: #F8FAFC; font-size: 1rem;
+      display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 6px 14px rgba(2,6,23,0.35);
+      cursor: pointer; transition: transform 0.15s ease;
+    }
+    .icon-circle-btn:active { transform: scale(0.9); }
+
+    /* ================= SKRIN KUNCI PIN ================= */
+    #lockScreen {
+      min-height: 100dvh;
+      padding: calc(1.2rem + env(safe-area-inset-top, 0px)) 1.25rem calc(1.5rem + env(safe-area-inset-bottom, 0px));
+      display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    }
+    .lock-avatar {
+      width: 82px; height: 82px; border-radius: 999px; padding: 3px;
+      background: linear-gradient(135deg, var(--a1), var(--a2));
+      box-shadow: 0 0 28px var(--glow);
+    }
+    .lock-avatar img { width: 100%; height: 100%; border-radius: 999px; object-fit: cover; object-position: top center; background: #0f172a; }
+
+    .pin-dots { display: flex; gap: 0.72rem; margin: 1rem 0 0.5rem; }
+    .pin-dot {
+      width: 14px; height: 14px; border-radius: 999px;
+      border: 2px solid rgba(255,255,255,0.32); background: transparent;
+      transition: all 0.18s ease;
+    }
+    .pin-dot.filled {
+      background: linear-gradient(135deg, var(--a1), var(--a2));
+      border-color: #FFFFFF; box-shadow: 0 0 14px var(--glow); transform: scale(1.15);
+    }
+
+    .numpad {
+      display: grid; grid-template-columns: repeat(3, 72px); gap: 0.82rem;
+      justify-content: center; margin: 0.75rem 0;
+    }
+    .num-key {
+      width: 72px; height: 72px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: linear-gradient(160deg, rgba(255,255,255,0.13), rgba(15,23,42,0.55));
+      backdrop-filter: blur(14px);
+      color: #FFFFFF; font-size: 1.45rem; font-weight: 700; font-family: inherit;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 10px 22px rgba(2,6,23,0.42);
+      cursor: pointer; transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .num-key:active { transform: scale(0.9); background: linear-gradient(135deg, var(--a1), var(--a2)); }
+    .num-key.sub { font-size: 1.15rem; color: #CBD5E1; }
+
+    .lock-quick-apps {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255,255,255,0.13);
+      border-radius: 1.25rem;
+      padding: 0.85rem;
+      backdrop-filter: blur(16px);
+    }
+    .lock-apps-scroll {
+      display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px;
+    }
+    .lock-apps-scroll::-webkit-scrollbar { display: none; }
+
+    /* ================= HEADER & CONTENT APLIKASI ================= */
+    .m-header {
+      position: sticky; top: 0; z-index: 40;
+      padding: calc(0.65rem + env(safe-area-inset-top, 0px)) 0.9rem 0.65rem;
+      background: linear-gradient(180deg, rgba(6, 9, 19, 0.92), rgba(6, 9, 19, 0.68));
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+    }
+    .m-avatar {
+      width: 40px; height: 40px; border-radius: 999px; padding: 2px;
+      background: linear-gradient(135deg, var(--a1), var(--a2));
+      box-shadow: 0 0 16px var(--glow); flex-shrink: 0;
+    }
+    .m-avatar img { width: 100%; height: 100%; border-radius: 999px; object-fit: cover; object-position: top center; }
+
+    .m-body {
+      flex: 1;
+      padding: 0.85rem 0.9rem calc(6.2rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .glass-box {
+      background: linear-gradient(160deg, rgba(19, 29, 52, 0.78), rgba(10, 16, 32, 0.76));
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 1.35rem;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 14px 32px rgba(2,6,23,0.45);
+      backdrop-filter: blur(16px);
+    }
+
+    /* Pentas Hero 5 Animasi Rawak */
+    .hero-stage {
+      perspective: 1100px; position: relative; height: 222px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0.25rem 0 0.5rem; overflow: hidden;
+    }
+    .hero-card {
+      position: absolute; width: 92%; height: 204px; border-radius: 1.35rem;
+      padding: 0.95rem 1rem; color: #FFFFFF;
+      border: 1px solid rgba(255,255,255,0.28);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.34), 0 18px 36px rgba(2,6,23,0.56);
+      display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.65s cubic-bezier(0.22,1,0.36,1), opacity 0.48s ease, filter 0.48s ease;
+      cursor: pointer; overflow: hidden;
+    }
+    .hero-face {
+      width: 94px; height: 126px; border-radius: 0.95rem;
+      object-fit: cover; object-position: top center; flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.35);
+      box-shadow: 0 10px 22px rgba(0,0,0,0.42);
+    }
+    .dots-bar { display: flex; justify-content: center; gap: 5px; }
+    .dot-pill { width: 6px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.26); border: 0; padding: 0; transition: all 0.25s ease; }
+    .dot-pill.active { width: 20px; background: #FFFFFF; }
+
+    /* Grid 7 Modul e-BRM Khas Telefon */
+    .mod-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.68rem; }
+    .mod-tile-btn {
+      text-align: left; font-family: inherit;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: linear-gradient(155deg, rgba(22, 33, 58, 0.82), rgba(11, 17, 32, 0.82));
+      border-radius: 1.2rem; padding: 0.85rem; color: #FFFFFF;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 0.55rem;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 10px 22px rgba(2,6,23,0.38);
+      cursor: pointer; transition: transform 0.16s ease, border-color 0.2s ease;
+    }
+    .mod-tile-btn:active { transform: scale(0.95); border-color: rgba(255,255,255,0.36); }
+    .mod-tile-icon {
+      width: 38px; height: 38px; border-radius: 0.9rem;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; color: #FFFFFF;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.38), 0 6px 14px rgba(0,0,0,0.35);
+    }
+
+    /* Bar Cip Scroll */
+    .chips-scroll { display: flex; gap: 0.45rem; overflow-x: auto; scrollbar-width: none; padding: 0.2rem 0; }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+    .chip-btn {
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.06); color: #CBD5E1;
+      font-family: inherit; font-weight: 700; font-size: 0.75rem;
+      padding: 0.46rem 0.85rem; border-radius: 999px; white-space: nowrap;
+      cursor: pointer; transition: all 0.16s ease;
+    }
+    .chip-btn.active {
+      background: linear-gradient(135deg, var(--a1), var(--a2));
+      border-color: rgba(255,255,255,0.3); color: #FFFFFF;
+      box-shadow: 0 6px 16px var(--glow);
+    }
+
+    /* Kad Rekod & Aplikasi */
+    .item-card {
+      background: linear-gradient(160deg, rgba(20, 30, 54, 0.8), rgba(11, 17, 32, 0.82));
+      border: 1px solid rgba(255,255,255,0.13);
+      border-radius: 1.2rem; padding: 0.9rem; margin-bottom: 0.72rem;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.09), 0 10px 24px rgba(2,6,23,0.36);
+    }
+    .item-card.verified { border-color: rgba(34, 197, 94, 0.48); }
+    .item-card.fix { border-color: rgba(239, 68, 68, 0.5); }
+
+    .app-m-card {
+      background: linear-gradient(165deg, rgba(19, 29, 52, 0.86), rgba(10, 15, 30, 0.88));
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 1.35rem; overflow: hidden; margin-bottom: 0.88rem;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 14px 32px rgba(2,6,23,0.48);
+    }
+    .app-m-preview {
+      position: relative; width: 100%; height: 175px; background: #090E1C; overflow: hidden;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .app-m-iframe {
+      width: 250%; height: 250%; border: 0; transform: scale(0.4); transform-origin: top left; background: #FFFFFF;
+    }
+
+    /* ================= FLOATING BOTTOM DOCK + FAB ================= */
+    .dock-wrap {
+      position: fixed; bottom: calc(0.65rem + env(safe-area-inset-bottom, 0px));
+      left: 50%; transform: translateX(-50%);
+      width: calc(100% - 1.5rem); max-width: 448px; z-index: 60;
+    }
+    .dock-bar {
+      background: rgba(11, 17, 32, 0.9);
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 1.7rem;
+      padding: 0.42rem 0.55rem;
+      display: grid; grid-template-columns: 1fr 1fr auto 1fr; align-items: center; gap: 0.25rem;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 18px 40px rgba(0,0,0,0.68);
+    }
+    .dock-tab {
+      border: 0; background: transparent; color: #94A3B8; font-family: inherit;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      padding: 0.42rem 0.3rem; border-radius: 1.15rem; font-size: 0.68rem; font-weight: 700;
+      cursor: pointer; transition: all 0.18s ease;
+    }
+    .dock-tab i { font-size: 1.18rem; }
+    .dock-tab.active {
+      color: #FFFFFF;
+      background: linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.06));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
+    }
+    .dock-fab {
+      width: 54px; height: 54px; border-radius: 999px;
+      border: 2px solid rgba(255,255,255,0.38);
+      background: linear-gradient(135deg, var(--a1), var(--a2));
+      color: #FFFFFF; font-size: 1.55rem;
+      display: flex; align-items: center; justify-content: center;
+      margin: -22px 0.25rem 0;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 12px 28px var(--glow);
+      cursor: pointer; transition: transform 0.16s cubic-bezier(0.22,1,0.36,1);
+    }
+    .dock-fab:active { transform: scale(0.9) rotate(45deg); }
+
+    /* ================= BOTTOM SHEET & MODAL ================= */
+    .sheet-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(6px); z-index: 90; display: none; align-items: flex-end; justify-content: center;
+    }
+    .sheet-backdrop.open { display: flex; }
+    .bottom-sheet {
+      width: 100%; max-width: 480px; max-height: 90dvh; overflow-y: auto;
+      background: #0D1426; border-top: 1px solid rgba(255,255,255,0.22);
+      border-radius: 1.65rem 1.65rem 0 0;
+      padding: 0.75rem 1.05rem calc(1.2rem + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -20px 50px rgba(0,0,0,0.7);
+      animation: slideUp 0.24s cubic-bezier(0.22,1,0.36,1);
+    }
+    @keyframes slideUp { from { transform: translateY(40px); opacity: 0.3; } to { transform: translateY(0); opacity: 1; } }
+    .sheet-handle { width: 44px; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.25); margin: 0 auto 0.85rem; }
+
+    .f-label { display: block; font-size: 0.74rem; font-weight: 700; color: #CBD5E1; margin-bottom: 0.32rem; }
+    .f-input {
+      width: 100%; border-radius: 0.85rem; border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(6, 10, 22, 0.88); color: #F8FAFC;
+      padding: 0.65rem 0.82rem; font-family: inherit; font-size: 0.86rem; outline: none;
+    }
+    .f-input:focus { border-color: var(--a1); box-shadow: 0 0 0 3px var(--glow); }
+    .f-group { margin-bottom: 0.75rem; }
+
+    .badge-p {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 0.68rem; font-weight: 700; padding: 0.2rem 0.56rem; border-radius: 999px;
+    }
+    .b-green { background: rgba(34,197,94,0.22); color: #86EFAC; border: 1px solid rgba(34,197,94,0.38); }
+    .b-amber { background: rgba(245,158,11,0.22); color: #FDE68A; border: 1px solid rgba(245,158,11,0.38); }
+    .b-red   { background: rgba(239,68,68,0.22); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.38); }
+    .b-blue  { background: rgba(14,165,233,0.22); color: #7DD3FC; border: 1px solid rgba(14,165,233,0.38); }
+    .b-muted { background: rgba(148,163,184,0.18); color: #CBD5E1; border: 1px solid rgba(148,163,184,0.28); }
+
+    .toast-bar {
+      position: fixed; top: calc(0.85rem + env(safe-area-inset-top, 0px)); left: 50%;
+      transform: translateX(-50%) translateY(-130%); z-index: 120;
+      max-width: 90vw; padding: 0.65rem 1.05rem; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 700; color: #FFFFFF;
+      background: linear-gradient(135deg, #16A34A, #0D9488);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+      transition: transform 0.26s cubic-bezier(0.22,1,0.36,1);
+    }
+    .toast-bar.show { transform: translateX(-50%) translateY(0); }
+    .toast-bar.err { background: linear-gradient(135deg, #DC2626, #BE123C); }
+
+    .hidden { display: none !important; }
+    @keyframes spinA { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .spinning { display: inline-block; animation: spinA 0.85s linear infinite; }
+  </style>
+</head>
+<body>
+  <div class="aurora"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+  <div id="toastBar" class="toast-bar">Berjaya!</div>
+
+  <div class="app-shell">
+    <!-- ==================== SKRIN KUNCI PIN ==================== -->
+    <section id="lockScreen">
+      <div style="text-align:center; width:100%;">
+        <div class="lock-avatar" style="margin:0 auto 0.65rem;">
+          <img src="https://i.postimg.cc/qv0PQGJV/1.png" alt="MIA">
+        </div>
+        <div style="font-size:1.25rem; font-weight:800; letter-spacing:-0.02em;">e-BRM MIA</div>
+        <div style="font-size:0.76rem; color:#94A3B8; margin-top:2px;">Buku Rekod Mengajar Digital • Khas Telefon</div>
+        <div class="pin-dots" id="pinDots" style="justify-content:center;">
+          <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+          <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+        </div>
+        <div id="lockErrorMsg" style="font-size:0.75rem; color:#FCA5A5; min-height:1.1rem; font-weight:600;"></div>
+      </div>
+
+      <div class="numpad" id="numpad">
+        <button type="button" class="num-key" data-num="1">1</button>
+        <button type="button" class="num-key" data-num="2">2</button>
+        <button type="button" class="num-key" data-num="3">3</button>
+        <button type="button" class="num-key" data-num="4">4</button>
+        <button type="button" class="num-key" data-num="5">5</button>
+        <button type="button" class="num-key" data-num="6">6</button>
+        <button type="button" class="num-key" data-num="7">7</button>
+        <button type="button" class="num-key" data-num="8">8</button>
+        <button type="button" class="num-key" data-num="9">9</button>
+        <button type="button" class="num-key sub" id="pinClearBtn"><i class="bi bi-x-lg"></i></button>
+        <button type="button" class="num-key" data-num="0">0</button>
+        <button type="button" class="num-key sub" id="pinDelBtn"><i class="bi bi-backspace"></i></button>
+      </div>
+
+      <!-- Pintasan Terus 5 Web App di Skrin Kunci -->
+      <div class="lock-quick-apps">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.55rem;">
+          <span style="font-size:0.72rem; font-weight:800; color:#E2E8F0;"><i class="bi bi-rocket-takeoff-fill" style="color:#38BDF8;"></i> Pintasan 5 Web App MIA</span>
+          <button type="button" id="btnGuestApps" class="btn-pill-sm btn-pill-blue" style="padding:0.22rem 0.6rem; font-size:0.68rem;">Buka Hab App</button>
+        </div>
+        <div class="lock-apps-scroll" id="lockQuickAppsStrip"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SKRIN UTAMA APLIKASI ==================== -->
+    <div id="mainApp" class="hidden" style="display:flex; flex-direction:column; min-height:100dvh;">
+      <header class="m-header">
+        <div style="display:flex; align-items:center; gap:0.6rem; min-width:0;">
+          <div class="m-avatar"><img id="mHeaderAvatar" src="https://i.postimg.cc/qv0PQGJV/1.png" alt="MIA"></div>
+          <div style="min-width:0;">
+            <div style="font-weight:800; font-size:0.95rem; display:flex; align-items:center; gap:6px;">
+              <span>e-BRM MIA</span>
+              <span id="liveSyncPill" class="badge-p b-green" style="font-size:0.62rem;">Live</span>
+            </div>
+            <div id="mHeaderSub" style="font-size:0.7rem; color:#94A3B8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">SMK Bagan Terap • 7 Modul &amp; 5 App</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.42rem;">
+          <button type="button" id="mBtnSync" class="icon-circle-btn" aria-label="Sync"><i class="bi bi-arrow-repeat" id="mSyncIcon"></i></button>
+          <button type="button" id="mBtnLock" class="icon-circle-btn" aria-label="Kunci"><i class="bi bi-lock-fill"></i></button>
+        </div>
+      </header>
+
+      <main class="m-body">
+        <!-- TAB 1: UTAMA -->
+        <section id="viewUtama">
+          <div id="heroStage" class="hero-stage"></div>
+          <div id="heroDots" class="dots-bar" style="margin-bottom:0.85rem;"></div>
+
+          <!-- KPI Pantas -->
+          <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:0.55rem; margin-bottom:0.85rem;">
+            <div class="glass-box" style="padding:0.72rem; text-align:center;">
+              <div style="font-size:0.66rem; color:#94A3B8; font-weight:600;">Rekod</div>
+              <div id="mKpiTotal" style="font-size:1.3rem; font-weight:800; margin-top:2px;">0</div>
+            </div>
+            <div class="glass-box" style="padding:0.72rem; text-align:center;">
+              <div style="font-size:0.66rem; color:#94A3B8; font-weight:600;">RPH Sah</div>
+              <div id="mKpiRph" style="font-size:1.3rem; font-weight:800; color:#86EFAC; margin-top:2px;">0/42</div>
+            </div>
+            <div class="glass-box" style="padding:0.72rem; text-align:center;">
+              <div style="font-size:0.66rem; color:#94A3B8; font-weight:600;">SPLKPM</div>
+              <div id="mKpiLadap" style="font-size:1.3rem; font-weight:800; color:#FDE68A; margin-top:2px;">0j</div>
+            </div>
+          </div>
+
+          <!-- Pautan Terus Drive & Sheet -->
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.55rem; margin-bottom:0.95rem;">
+            <a id="mLinkDrive" href="https://drive.google.com/" target="_blank" rel="noopener" class="btn-tactile">
+              <i class="bi bi-google" style="color:#38BDF8;"></i> Folder Drive
+            </a>
+            <a id="mLinkSheet" href="https://docs.google.com/spreadsheets/d/1oieLlR1WP822eBhLqBGIWGXEUN4kuD3kGNjrG4d3l9s/edit" target="_blank" rel="noopener" class="btn-tactile">
+              <i class="bi bi-file-earmark-spreadsheet-fill" style="color:#4ADE80;"></i> Google Sheet
+            </a>
+          </div>
+
+          <!-- Grid 7 Modul e-BRM -->
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.55rem;">
+            <span style="font-size:0.82rem; font-weight:800;">7 Modul Rasmi e-BRM</span>
+            <button type="button" id="mBtnGotoApps" class="btn-pill-sm btn-pill-blue"><i class="bi bi-grid-1x2-fill"></i> 5 Web App</button>
+          </div>
+          <div id="mModulesGrid" class="mod-grid"></div>
+        </section>
+
+        <!-- TAB 2: MODUL (1-7) -->
+        <section id="viewModul" class="hidden">
+          <div id="mModChips" class="chips-scroll" style="margin-bottom:0.65rem;"></div>
+
+          <div class="glass-box" style="padding:0.85rem; margin-bottom:0.75rem;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">
+              <div>
+                <div id="mActiveModTitle" style="font-size:1rem; font-weight:800;">Profil &amp; Tugas</div>
+                <div id="mActiveModSub" style="font-size:0.72rem; color:#94A3B8; margin-top:2px;">Maklumat diri &amp; senarai tugas</div>
+              </div>
+              <a id="mActiveModFolderLink" href="#" target="_blank" rel="noopener" class="btn-pill-sm">
+                <i class="bi bi-folder2-open" style="color:#FBBF24;"></i> Drive
+              </a>
+            </div>
+            <div style="margin-top:0.65rem; display:flex; gap:0.45rem;">
+              <input id="mSearchInput" type="search" class="f-input" style="padding:0.52rem 0.8rem; font-size:0.8rem;" placeholder="Cari rekod dalam modul ini...">
+            </div>
+            <div id="mSubFilterChips" class="chips-scroll" style="margin-top:0.45rem;"></div>
+          </div>
+
+          <div id="mRecordsList"></div>
+        </section>
+
+        <!-- TAB 3: HAB APLIKASI (5 WEB APP) -->
+        <section id="viewApps" class="hidden">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.75rem;">
+            <div>
+              <div style="font-size:1.05rem; font-weight:800;">Hab 5 Web App MIA</div>
+              <div style="font-size:0.72rem; color:#94A3B8;">Auto-segerak dengan tab Hab Aplikasi di Sheet</div>
+            </div>
+            <button type="button" id="mBtnAddApp" class="btn-neon" style="padding:0.48rem 0.85rem; font-size:0.76rem; border-radius:999px;">
+              <i class="bi bi-plus-lg"></i> App
+            </button>
+          </div>
+          <div id="mAppsList"></div>
+        </section>
+      </main>
+
+      <!-- FLOATING BOTTOM DOCK -->
+      <nav class="dock-wrap" aria-label="Navigasi Bawah">
+        <div class="dock-bar">
+          <button type="button" class="dock-tab active" data-tab="utama">
+            <i class="bi bi-house-door-fill"></i><span>Utama</span>
+          </button>
+          <button type="button" class="dock-tab" data-tab="modul">
+            <i class="bi bi-journals"></i><span>Modul</span>
+          </button>
+          <button type="button" class="dock-fab" id="mBtnFabAdd" aria-label="Tambah Rekod">
+            <i class="bi bi-plus-lg"></i>
+          </button>
+          <button type="button" class="dock-tab" data-tab="apps">
+            <i class="bi bi-grid-1x2-fill"></i><span>Hab App</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET TAMBAH / KEMASKINI REKOD -->
+  <div id="recordSheetBackdrop" class="sheet-backdrop">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem;">
+        <div>
+          <div id="sheetRecTitle" style="font-size:1rem; font-weight:800;">Tambah Rekod e-BRM</div>
+          <div id="sheetRecSub" style="font-size:0.72rem; color:#94A3B8;">Simpan ke Drive &amp; Google Sheet</div>
+        </div>
+        <button type="button" class="icon-circle-btn" onclick="window._mCloseSheets()"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <form id="mRecordForm">
+        <input type="hidden" id="mEditRecId">
+        <div class="f-group">
+          <label class="f-label">Pilih Modul e-BRM</label>
+          <select id="mFormModSelect" class="f-input"></select>
+        </div>
+        <div id="mDynamicFields"></div>
+        <div class="f-group">
+          <label class="f-label"><i class="bi bi-paperclip"></i> Lampiran Fail / Gambar (Pilihan)</label>
+          <input type="file" id="mFileInput" class="f-input" style="padding:0.5rem;">
+        </div>
+        <button type="submit" id="mBtnSaveRec" class="btn-neon" style="width:100%; padding:0.82rem;">
+          <i class="bi bi-cloud-arrow-up-fill"></i> Simpan ke Drive &amp; Sheet
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET PENGESAHAN PENTADBIR RPH -->
+  <div id="verifySheetBackdrop" class="sheet-backdrop">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem;">
+        <div>
+          <div style="font-size:1rem; font-weight:800; color:#86EFAC;"><i class="bi bi-patch-check-fill"></i> Pengesahan Pentadbir</div>
+          <div id="mVerifySub" style="font-size:0.74rem; color:#94A3B8;">RPH Mingguan</div>
+        </div>
+        <button type="button" class="icon-circle-btn" onclick="window._mCloseSheets()"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <form id="mVerifyForm">
+        <input type="hidden" id="mVerifyId">
+        <div class="f-group">
+          <label class="f-label">Status Pengesahan</label>
+          <select id="mVerifyStatus" class="f-input">
+            <option value="Disahkan">Disahkan</option>
+            <option value="Perlu Pembetulan">Perlu Pembetulan</option>
+            <option value="Menunggu Semakan">Menunggu Semakan</option>
+          </select>
+        </div>
+        <div class="f-group">
+          <label class="f-label">Disahkan Oleh (Nama &amp; Jawatan)</label>
+          <input type="text" id="mVerifyBy" class="f-input" placeholder="Contoh: PK Pentadbiran / GKMP" required>
+        </div>
+        <div class="f-group">
+          <label class="f-label">Ulasan Pentadbir</label>
+          <textarea id="mVerifyComment" class="f-input" rows="2" placeholder="Ulasan ringkas..."></textarea>
+        </div>
+        <button type="submit" id="mBtnSaveVerify" class="btn-neon" style="width:100%; background:linear-gradient(135deg,#16A34A,#0D9488);">
+          <i class="bi bi-shield-check"></i> Rekod Pengesahan
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET TAMBAH / EDIT WEB APP -->
+  <div id="appSheetBackdrop" class="sheet-backdrop">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem;">
+        <div id="mAppSheetTitle" style="font-size:1rem; font-weight:800;">Urus Pautan Web App</div>
+        <button type="button" class="icon-circle-btn" onclick="window._mCloseSheets()"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <form id="mAppForm">
+        <input type="hidden" id="mAppId">
+        <div class="f-group"><label class="f-label">Nama Web App</label><input type="text" id="mAppNama" class="f-input" required></div>
+        <div class="f-group"><label class="f-label">URL Web App</label><input type="url" id="mAppUrl" class="f-input" required></div>
+        <div class="f-group"><label class="f-label">Keterangan</label><input type="text" id="mAppDesc" class="f-input"></div>
+        <div style="display:grid; grid-template-columns:1fr 90px; gap:0.6rem;">
+          <div class="f-group"><label class="f-label">Kategori</label><input type="text" id="mAppKat" class="f-input" value="Web App"></div>
+          <div class="f-group"><label class="f-label">Warna</label><input type="color" id="mAppWarna" class="f-input" style="height:42px; padding:4px;" value="#2563EB"></div>
+        </div>
+        <button type="submit" id="mBtnSaveApp" class="btn-neon" style="width:100%;">
+          <i class="bi bi-check2-circle"></i> Simpan Pautan Web App
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET PRATONTON -->
+  <div id="previewSheetBackdrop" class="sheet-backdrop">
+    <div class="bottom-sheet" style="max-height:92dvh;">
+      <div class="sheet-handle"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.65rem;">
+        <div id="mPrevTitle" style="font-size:0.9rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Pratonton</div>
+        <div style="display:flex; gap:0.4rem;">
+          <a id="mPrevExt" href="#" target="_blank" rel="noopener" class="btn-pill-sm btn-pill-blue"><i class="bi bi-box-arrow-up-right"></i> Buka</a>
+          <button type="button" class="icon-circle-btn" style="width:32px;height:32px;" onclick="window._mCloseSheets()"><i class="bi bi-x-lg"></i></button>
+        </div>
+      </div>
+      <iframe id="mPrevFrame" src="about:blank" style="width:100%; height:68dvh; border:1px solid rgba(255,255,255,0.16); border-radius:1rem; background:#FFFFFF;"></iframe>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var API_URL = 'https://script.google.com/macros/s/AKfycbzFM_a6aGKgNZxVlK9F9U2wafpIifhqLmEr5_GeWCZPXnJY93hxjHBVRLiGxcEBdwJT-A/exec';
+      var DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1oieLlR1WP822eBhLqBGIWGXEUN4kuD3kGNjrG4d3l9s/edit';
+      var PIN_KEY = 'ebrm_mia_pin_session_v1';
+
+      var MIA_PHOTOS = [
+        'https://i.postimg.cc/qv0PQGJV/1.png',
+        'https://i.postimg.cc/bwTK52rV/file-0000000000588211a8815da61c389b7b.png',
+        'https://i.postimg.cc/fyCJbQNS/file-00000000ab3882119484747ac4af63f2.png',
+        'https://i.postimg.cc/QxMMqPD0/file-0000000088888211bf0955b4c517c1dc.png',
+        'https://i.postimg.cc/3J63Fxn0/file-0000000091508211a822eeaa827fc2a2.png'
+      ];
+
+      var DEFAULT_MODULES = [
+        { key: 'profil', no: 1, tabName: 'Profil & Tugas', icon: 'bi-person-badge', color: '#F0027F', a2: '#7C3AED', summary: 'Maklumat diri, kelayakan, tugas & takwim', headers: ['ID_Rekod','Kategori','Perkara_Jawatan','Bidang','Tarikh_Mula','Tarikh_Tamat','Butiran_Kelayakan','Catatan','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir'], dropdowns: { 2: ['Maklumat Diri','Kelayakan Akademik / Ikhtisas','Tugas Kurikulum','Tugas HEM','Tugas Kokurikulum','Takwim Sekolah'] } },
+        { key: 'jadual', no: 2, tabName: 'Jadual Waktu', icon: 'bi-calendar2-week', color: '#7C3AED', a2: '#2563EB', summary: 'Jadual persendirian, kelas & log relief', headers: ['ID_Rekod','Jenis_Rekod','Hari_Tarikh','Masa_Waktu','Kelas','Subjek','Guru_Diganti','Aktiviti_Catatan','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir'], dropdowns: { 2: ['Jadual Persendirian','Jadual Kelas','Log Kelas Ganti (Relief)'] } },
+        { key: 'kurikulum', no: 3, tabName: 'Kurikulum (DSKP & RPT)', icon: 'bi-book-half', color: '#0EA5E9', a2: '#06B6D4', summary: 'DSKP, RPT subjek/tingkatan & buku teks', headers: ['ID_Rekod','Jenis_Dokumen','Subjek','Tingkatan_Tahun','Tajuk_Dokumen','Penerbit_Sumber','Tahun_Semakan','Catatan','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir'], dropdowns: { 2: ['DSKP','RPT','Buku Teks / Rujukan'] } },
+        { key: 'rph', no: 4, tabName: 'RPH Mingguan', icon: 'bi-journal-check', color: '#16A34A', a2: '#0D9488', isWeeklyRph: true, summary: 'RPH Minggu 1–42 & pengesahan pentadbir', headers: ['ID_Rekod','Minggu','Tarikh_Mula','Tarikh_Akhir','Subjek','Kelas','Tajuk_SK_SP','Status_Hantar','Status_Pengesahan','Disahkan_Oleh','Tarikh_Pengesahan','Ulasan_Pentadbir','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir'], dropdowns: {} },
+        { key: 'pbd', no: 5, tabName: 'Rekod Murid & PBD', icon: 'bi-people-fill', color: '#EA580C', a2: '#F59E0B', summary: 'Senarai murid, TP PBD, markah & intervensi', headers: ['ID_Rekod','Jenis_Rekod','Kelas','Subjek','Nama_Murid_Kumpulan','TP_PBD','Markah_TOV_ETR','Pelan_Intervensi','Catatan','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir'], dropdowns: { 2: ['Senarai Nama Murid','Rekod Transit TP (PBD)','Markah Ujian / Headcount','Log Intervensi'] } },
+        { key: 'pemantauan', no: 6, tabName: 'Log Pemantauan', icon: 'bi-clipboard2-check', color: '#D97706', a2: '#E11D48', summary: 'Pencerapan PdP, semakan buku & ibu bapa', headers: ['ID_Rekod','Jenis_Pemantauan','Tarikh','Kelas_Subjek','Pemantau_Pihak','Skor_Dapatan','Tindakan_Susulan','Status','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir'], dropdowns: { 2: ['Pencerapan PdP','Semakan Buku Latihan','Perjumpaan Ibu Bapa'] } },
+        { key: 'arkib', no: 7, tabName: 'Arkib / Lampiran', icon: 'bi-folder-symlink', color: '#EC4899', a2: '#8B5CF6', summary: 'Sijil LADAP, surat panggilan & bahan sokongan', headers: ['ID_Rekod','Kategori','Tarikh','Tajuk_Dokumen','Penganjur_Sumber','Jam_Kredit_SPLKPM','Catatan','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir'], dropdowns: { 2: ['Sijil Kursus / LADAP','Surat Panggilan Mesyuarat / Bengkel','Bahan Sokongan Lain'] } }
+      ];
+
+      var DEFAULT_APPS = [
+        { id: 'APP-01', nama: 'Hab Bitara BM', keterangan: 'Portal koleksi bahan, inovasi dan sumber digital Bahasa Melayu.', url: 'https://script.google.com/macros/s/AKfycbynK093BMTw5iKh5oqJtEiaUMmbQsZrYu-UNO1NXk_gFb4QgEYatI06SjwJowrB-rYBCw/exec', ikon: 'bi-stars', warna: '#F0027F', kategori: 'Bahasa Melayu', aktif: true, susunan: 1, previewStatus: 'visual' },
+        { id: 'APP-02', nama: 'Studio MIA', keterangan: 'Studio pembina prompt & alat produktiviti AI peribadi MIA.', url: 'https://script.google.com/macros/s/AKfycbz73RBnud_UiFU388FCqYdo2beEaaECsoNARxATnKf7irwowfknX5LZ6gU1OC-4wKI/exec', ikon: 'bi-magic', warna: '#8B5CF6', kategori: 'AI & Produktiviti', aktif: true, susunan: 2, previewStatus: 'ok' },
+        { id: 'APP-03', nama: 'Panitia PJPK', keterangan: 'Portal pengurusan panitia, aset dan aktiviti PJPK sekolah.', url: 'https://script.google.com/macros/s/AKfycbz2H67q4rjKg6yCI4CCx-Is9UrRwDVApM2Wu8TyWnA0lruAdmF1aP4ZA7nchDlySAJn/exec', ikon: 'bi-dribbble', warna: '#EA580C', kategori: 'Panitia PJPK', aktif: true, susunan: 3, previewStatus: 'ok' },
+        { id: 'APP-04', nama: 'RPM PJPK', keterangan: 'Tapak Rancangan Pengajaran Mingguan PJPK secara digital.', url: 'https://idhamaris-gif.github.io/tapak-rpm-pjk-digital/', ikon: 'bi-clipboard2-pulse', warna: '#0EA5E9', kategori: 'Kurikulum PJPK', aktif: true, susunan: 4, previewStatus: 'ok' },
+        { id: 'APP-05', nama: 'Smart RPH MIA', keterangan: 'Penjana dan simpanan Rancangan Pengajaran Harian pintar MIA.', url: 'https://script.google.com/macros/s/AKfycbwCwRM-0ST9olmj05qXpkhsCbPQwxEpObQt05fa74hOLM3bzxiUWbgqSRgtRrr88nZz/exec', ikon: 'bi-journal-richtext', warna: '#16A34A', kategori: 'RPH Digital', aktif: true, susunan: 5, previewStatus: 'visual' }
+      ];
+
+      var FORM_SCHEMAS = {
+        profil: [
+          { name: 'Kategori', label: 'Kategori', type: 'select', options: ['Maklumat Diri','Kelayakan Akademik / Ikhtisas','Tugas Kurikulum','Tugas HEM','Tugas Kokurikulum','Takwim Sekolah'] },
+          { name: 'Bidang', label: 'Bidang', type: 'select', options: ['Pentadbiran / Profil','Kurikulum','HEM','Kokurikulum','Takwim Sekolah'] },
+          { name: 'Perkara_Jawatan', label: 'Perkara / Jawatan / Takwim', type: 'text', required: true },
+          { name: 'Tarikh_Mula', label: 'Tarikh Mula', type: 'date' },
+          { name: 'Butiran_Kelayakan', label: 'Butiran / Kelayakan', type: 'text' },
+          { name: 'Catatan', label: 'Catatan', type: 'textarea' }
+        ],
+        jadual: [
+          { name: 'Jenis_Rekod', label: 'Jenis Rekod', type: 'select', options: ['Jadual Persendirian','Jadual Kelas','Log Kelas Ganti (Relief)'] },
+          { name: 'Hari_Tarikh', label: 'Hari / Tarikh', type: 'text', required: true },
+          { name: 'Masa_Waktu', label: 'Masa / Waktu', type: 'text' },
+          { name: 'Kelas', label: 'Kelas', type: 'text' },
+          { name: 'Subjek', label: 'Subjek', type: 'text' },
+          { name: 'Guru_Diganti', label: 'Guru Diganti (Jika Relief)', type: 'text' },
+          { name: 'Aktiviti_Catatan', label: 'Aktiviti / Catatan', type: 'textarea' }
+        ],
+        kurikulum: [
+          { name: 'Jenis_Dokumen', label: 'Jenis Dokumen', type: 'select', options: ['DSKP','RPT','Buku Teks / Rujukan'] },
+          { name: 'Subjek', label: 'Subjek', type: 'text', required: true },
+          { name: 'Tingkatan_Tahun', label: 'Tingkatan / Tahun', type: 'text', required: true },
+          { name: 'Tajuk_Dokumen', label: 'Tajuk Dokumen / Buku', type: 'text', required: true },
+          { name: 'Penerbit_Sumber', label: 'Penerbit / Sumber', type: 'text' },
+          { name: 'Catatan', label: 'Catatan', type: 'textarea' }
+        ],
+        rph: [
+          { name: 'Minggu', label: 'Minggu (1–42)', type: 'weekSelect', required: true },
+          { name: 'Tarikh_Mula', label: 'Tarikh Mula', type: 'date' },
+          { name: 'Tarikh_Akhir', label: 'Tarikh Akhir', type: 'date' },
+          { name: 'Subjek', label: 'Subjek', type: 'text' },
+          { name: 'Kelas', label: 'Kelas', type: 'text' },
+          { name: 'Tajuk_SK_SP', label: 'Tajuk / SK / SP', type: 'textarea' },
+          { name: 'Status_Hantar', label: 'Status Hantar', type: 'select', options: ['Belum Hantar','Draf','Telah Hantar'] }
+        ],
+        pbd: [
+          { name: 'Jenis_Rekod', label: 'Jenis Rekod', type: 'select', options: ['Senarai Nama Murid','Rekod Transit TP (PBD)','Markah Ujian / Headcount','Log Intervensi'] },
+          { name: 'Kelas', label: 'Kelas', type: 'text', required: true },
+          { name: 'Subjek', label: 'Subjek', type: 'text' },
+          { name: 'Nama_Murid_Kumpulan', label: 'Nama Murid / Kumpulan', type: 'text', required: true },
+          { name: 'TP_PBD', label: 'TP PBD', type: 'select', options: ['-','TP1','TP2','TP3','TP4','TP5','TP6'] },
+          { name: 'Markah_TOV_ETR', label: 'Markah / TOV / ETR', type: 'text' },
+          { name: 'Pelan_Intervensi', label: 'Pelan Intervensi', type: 'textarea' }
+        ],
+        pemantauan: [
+          { name: 'Jenis_Pemantauan', label: 'Jenis Pemantauan', type: 'select', options: ['Pencerapan PdP','Semakan Buku Latihan','Perjumpaan Ibu Bapa'] },
+          { name: 'Tarikh', label: 'Tarikh', type: 'date', required: true },
+          { name: 'Kelas_Subjek', label: 'Kelas & Subjek', type: 'text' },
+          { name: 'Pemantau_Pihak', label: 'Pemantau / Pihak', type: 'text' },
+          { name: 'Skor_Dapatan', label: 'Skor / Dapatan', type: 'text' },
+          { name: 'Status', label: 'Status', type: 'select', options: ['Selesai','Dalam Tindakan','Susulan Diperlukan'] },
+          { name: 'Tindakan_Susulan', label: 'Tindakan Susulan', type: 'textarea' }
+        ],
+        arkib: [
+          { name: 'Kategori', label: 'Kategori', type: 'select', options: ['Sijil Kursus / LADAP','Surat Panggilan Mesyuarat / Bengkel','Bahan Sokongan Lain'] },
+          { name: 'Tarikh', label: 'Tarikh', type: 'date' },
+          { name: 'Tajuk_Dokumen', label: 'Tajuk Sijil / Surat / Bahan', type: 'text', required: true },
+          { name: 'Penganjur_Sumber', label: 'Penganjur / Sumber', type: 'text' },
+          { name: 'Jam_Kredit_SPLKPM', label: 'Jam Kredit SPLKPM', type: 'number' },
+          { name: 'Catatan', label: 'Catatan', type: 'textarea' }
+        ]
+      };
+
+      var ANIMS = ['deck', 'fan', 'flip', 'zoom', 'wave'];
+
+      var state = {
+        pin: '',
+        pinEntry: '',
+        guestMode: false,
+        activeTab: 'utama',
+        activeModKey: 'profil',
+        subFilter: 'SEMUA',
+        search: '',
+        modulesMeta: DEFAULT_MODULES.slice(),
+        data: {},
+        apps: DEFAULT_APPS.slice(),
+        appCardModes: {},
+        stats: { counts: {}, totalRecords: 0, rphSent: 0, rphVerified: 0, rphTotalWeeks: 42, totalLadapHours: 0 },
+        systemInfo: { spreadsheetUrl: DEFAULT_SHEET_URL, rootFolderUrl: 'https://drive.google.com/' },
+        heroIdx: 0,
+        animMode: 'deck',
+        heroTimer: null,
+        pollTimer: null,
+        sheetOpen: false
+      };
+
+      function $(id) { return document.getElementById(id); }
+      function esc(v) {
+        return String(v === null || v === undefined ? '' : v)
+          .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+      }
+
+      var toastTimer = null;
+      function toast(msg, isErr) {
+        var el = $('toastBar');
+        el.textContent = msg;
+        el.className = 'toast-bar show' + (isErr ? ' err' : '');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove('show'); }, 3000);
+      }
+
+      async function apiCall(action, payload) {
+        if (!state.pin) throw new Error('Sila log masuk dengan PIN terlebih dahulu.');
+        var res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: action, pin: state.pin, payload: payload || {} })
+        });
+        var text = await res.text();
+        var json = null;
+        try { json = JSON.parse(text); } catch (e) {
+          throw new Error('Pelayan Apps Script belum diaktifkan (sila Run setupEBRM sekali di Editor Apps Script).');
+        }
+        if (!json.ok) throw new Error(json.error || 'Ralat pelayan.');
+        return json;
+      }
+
+      /* ================== PIN & LOCK SCREEN ================== */
+
+      function renderLockQuickApps() {
+        $('lockQuickAppsStrip').innerHTML = state.apps.map(function (a) {
+          return '<a href="' + esc(a.url) + '" target="_blank" rel="noopener" class="btn-tactile" style="white-space:nowrap; padding:0.46rem 0.78rem; font-size:0.74rem;">' +
+            '<i class="bi ' + esc(a.ikon || 'bi-app-indicator') + '" style="color:' + esc(a.warna || '#38BDF8') + ';"></i> ' + esc(a.nama) +
+          '</a>';
+        }).join('');
+      }
+
+      function updatePinDots() {
+        var dots = $('pinDots').children;
+        for (var i = 0; i < dots.length; i++) {
+          dots[i].classList.toggle('filled', i < state.pinEntry.length);
+        }
+      }
+
+      async function tryUnlock(pinCode) {
+        $('lockErrorMsg').textContent = 'Mengesahkan PIN & menyegerak...';
+        state.pin = pinCode;
+        try {
+          var res = await apiCall('init', { forceSync: false });
+          sessionStorage.setItem(PIN_KEY, pinCode);
+          state.guestMode = false;
+          applyServerPayload(res.data || {});
+          enterApp();
+          toast('Selamat datang ke e-BRM MIA!');
+        } catch (err) {
+          state.pin = '';
+          state.pinEntry = '';
+          updatePinDots();
+          $('lockErrorMsg').textContent = err.message;
+        }
+      }
+
+      function enterApp() {
+        $('lockScreen').classList.add('hidden');
+        $('mainApp').classList.remove('hidden');
+        buildHero();
+        startHeroTimer();
+        renderAllViews();
+        startSilentSync();
+      }
+
+      function lockApp() {
+        sessionStorage.removeItem(PIN_KEY);
+        state.pin = '';
+        state.pinEntry = '';
+        state.guestMode = false;
+        updatePinDots();
+        $('lockErrorMsg').textContent = '';
+        $('mainApp').classList.add('hidden');
+        $('lockScreen').classList.remove('hidden');
+      }
+
+      function applyServerPayload(d) {
+        if (d.modulesMeta && d.modulesMeta.length) {
+          state.modulesMeta = d.modulesMeta.map(function (m, i) {
+            var def = DEFAULT_MODULES[i] || DEFAULT_MODULES[0];
+            return Object.assign({}, def, m, { color: m.headerColor || def.color, a2: def.a2 });
+          });
+        }
+        if (d.data) state.data = d.data;
+        if (d.apps && d.apps.length) state.apps = d.apps;
+        if (d.stats) state.stats = d.stats;
+        if (d.systemInfo) state.systemInfo = d.systemInfo;
+      }
+
+      /* ================== TEMA & HERO 5 ANIMASI RAWAK ================== */
+
+      function setTheme(a1, a2, photo) {
+        var r = document.documentElement;
+        r.style.setProperty('--a1', a1 || '#F0027F');
+        r.style.setProperty('--a2', a2 || '#7C3AED');
+        r.style.setProperty('--glow', (a1 || '#F0027F') + '66');
+        if (photo) $('mHeaderAvatar').src = photo;
+      }
+
+      function getSlides() {
+        var list = state.modulesMeta.map(function (m, idx) {
+          return {
+            key: m.key, tag: 'Modul ' + m.no, title: m.tabName, sub: m.summary,
+            icon: m.icon, a1: m.color, a2: m.a2, photo: MIA_PHOTOS[idx % MIA_PHOTOS.length],
+            stat: m.isWeeklyRph ? (((state.stats.counts && state.stats.counts[m.key]) || 0) + '/42M') : (((state.stats.counts && state.stats.counts[m.key]) || 0) + ' Rekod')
+          };
+        });
+        list.push({
+          key: 'apps', tag: 'Hab Web App', title: '5 Aplikasi Binaan MIA',
+          sub: 'Hab Bitara BM, Studio MIA, Panitia PJPK, RPM PJPK & Smart RPH MIA',
+          icon: 'bi-grid-1x2-fill', a1: '#2563EB', a2: '#06B6D4', photo: MIA_PHOTOS[4],
+          stat: state.apps.length + ' App'
+        });
+        return list;
+      }
+
+      function buildHero() {
+        var stage = $('heroStage'), dots = $('heroDots');
+        var slides = getSlides();
+        stage.innerHTML = ''; dots.innerHTML = '';
+
+        slides.forEach(function (s, idx) {
+          var card = document.createElement('div');
+          card.className = 'hero-card';
+          card.style.background = 'linear-gradient(135deg, ' + s.a1 + ' 0%, ' + s.a2 + ' 100%)';
+          card.innerHTML =
+            '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+              '<span class="badge-p" style="background:rgba(255,255,255,0.22); color:#FFF;">' + esc(s.tag) + '</span>' +
+              '<span class="badge-p" style="background:rgba(15,23,42,0.5); color:#FFF;">' + esc(s.stat) + '</span>' +
+            '</div>' +
+            '<div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem;">' +
+              '<div style="min-width:0; flex:1;">' +
+                '<div style="font-size:1.05rem; font-weight:800; line-height:1.2;">' + esc(s.title) + '</div>' +
+                '<div style="font-size:0.72rem; opacity:0.92; margin:0.3rem 0 0.65rem; line-height:1.35;">' + esc(s.sub) + '</div>' +
+                '<span class="badge-p" style="background:#FFFFFF; color:#0F172A; padding:0.3rem 0.72rem;"><i class="bi ' + esc(s.icon) + '"></i> Buka</span>' +
+              '</div>' +
+              '<img src="' + esc(s.photo) + '" alt="' + esc(s.title) + '" class="hero-face">' +
+            '</div>';
+
+          card.addEventListener('click', function () {
+            if (idx === state.heroIdx) {
+              if (s.key === 'apps') switchTab('apps');
+              else { state.activeModKey = s.key; switchTab('modul'); }
+            } else {
+              state.heroIdx = idx; pickRandomAnim(); layoutHero();
+            }
+          });
+          stage.appendChild(card);
+
+          var d = document.createElement('button');
+          d.type = 'button'; d.className = 'dot-pill';
+          d.addEventListener('click', function () { state.heroIdx = idx; pickRandomAnim(); layoutHero(); });
+          dots.appendChild(d);
+        });
+        layoutHero();
+      }
+
+      function pickRandomAnim() {
+        var opts = ANIMS.filter(function (a) { return a !== state.animMode; });
+        state.animMode = opts[Math.floor(Math.random() * opts.length)] || 'deck';
+      }
+
+      function layoutHero() {
+        var cards = $('heroStage').children, dots = $('heroDots').children;
+        var slides = getSlides(), total = cards.length;
+        if (!total) return;
+
+        for (var i = 0; i < total; i++) {
+          var diff = i - state.heroIdx;
+          if (diff > total / 2) diff -= total;
+          if (diff < -total / 2) diff += total;
+          var abs = Math.abs(diff);
+          var tx = 0, ty = 0, ry = 0, rz = 0, sc = 1, op = 1;
+
+          if (state.animMode === 'fan') { tx = diff * 36; ty = abs * 12; rz = diff * 6; sc = Math.max(0.78, 1 - abs * 0.1); op = abs === 0 ? 1 : (abs === 1 ? 0.55 : 0); }
+          else if (state.animMode === 'flip') { tx = diff * 30; ry = diff * -32; sc = Math.max(0.78, 1 - abs * 0.12); op = abs === 0 ? 1 : (abs === 1 ? 0.45 : 0); }
+          else if (state.animMode === 'zoom') { tx = diff * 22; ty = abs * 6; sc = abs === 0 ? 1 : 0.8; op = abs === 0 ? 1 : (abs === 1 ? 0.35 : 0); }
+          else if (state.animMode === 'wave') { tx = diff * 34; ty = Math.sin(diff * 1.2) * 14; rz = diff * -4; sc = Math.max(0.8, 1 - abs * 0.1); op = abs === 0 ? 1 : (abs === 1 ? 0.5 : 0); }
+          else { tx = diff * 28; ty = abs * 8; ry = diff * -12; sc = Math.max(0.82, 1 - abs * 0.09); op = abs === 0 ? 1 : (abs === 1 ? 0.5 : 0); }
+
+          cards[i].style.transform = 'translate3d(' + tx + 'px,' + ty + 'px,0) rotateY(' + ry + 'deg) rotateZ(' + rz + 'deg) scale(' + sc + ')';
+          cards[i].style.opacity = String(op);
+          cards[i].style.zIndex = String(20 - abs);
+          cards[i].style.pointerEvents = abs <= 1 ? 'auto' : 'none';
+          if (dots[i]) dots[i].classList.toggle('active', i === state.heroIdx);
+        }
+        var cur = slides[state.heroIdx];
+        if (cur) setTheme(cur.a1, cur.a2, cur.photo);
+      }
+
+      function startHeroTimer() {
+        clearInterval(state.heroTimer);
+        state.heroTimer = setInterval(function () {
+          if (state.sheetOpen || state.activeTab !== 'utama') return;
+          var total = getSlides().length;
+          state.heroIdx = (state.heroIdx + 1) % total;
+          pickRandomAnim();
+          layoutHero();
+        }, 3800);
+      }
+
+      /* ================== RENDER VIEWS ================== */
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        $('viewUtama').classList.toggle('hidden', tab !== 'utama');
+        $('viewModul').classList.toggle('hidden', tab !== 'modul');
+        $('viewApps').classList.toggle('hidden', tab !== 'apps');
+        document.querySelectorAll('.dock-tab').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+        });
+        if (tab === 'modul') renderModulView();
+        if (tab === 'apps') renderAppsView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function renderAllViews() {
+        $('mKpiTotal').textContent = String((state.stats && state.stats.totalRecords) || 0);
+        $('mKpiRph').textContent = String((state.stats && state.stats.rphVerified) || 0) + '/42';
+        $('mKpiLadap').textContent = String((state.stats && state.stats.totalLadapHours) || 0) + 'j';
+        $('mLinkDrive').href = (state.systemInfo && state.systemInfo.rootFolderUrl) || 'https://drive.google.com/';
+        $('mLinkSheet').href = (state.systemInfo && state.systemInfo.spreadsheetUrl) || DEFAULT_SHEET_URL;
+        $('liveSyncPill').textContent = state.guestMode ? 'Mod Pantas' : 'Live';
+
+        renderModulesGrid();
+        renderModulView();
+        renderAppsView();
+        renderLockQuickApps();
+      }
+
+      function renderModulesGrid() {
+        $('mModulesGrid').innerHTML = state.modulesMeta.map(function (m) {
+          var cnt = (state.stats.counts && state.stats.counts[m.key]) || 0;
+          return '<button type="button" class="mod-tile-btn" onclick="window._mOpenMod(\'' + esc(m.key) + '\')">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+              '<span class="mod-tile-icon" style="background:linear-gradient(135deg,' + esc(m.color) + ',' + esc(m.a2) + ');"><i class="bi ' + esc(m.icon) + '"></i></span>' +
+              '<span class="badge-p b-muted">' + (m.isWeeklyRph ? (cnt + '/42') : cnt) + '</span>' +
+            '</div>' +
+            '<div>' +
+              '<div style="font-size:0.84rem; font-weight:800; line-height:1.25;">' + m.no + '. ' + esc(m.tabName) + '</div>' +
+              '<div style="font-size:0.68rem; color:#94A3B8; margin-top:3px; line-height:1.3;">' + esc(m.summary) + '</div>' +
+            '</div>' +
+          '</button>';
+        }).join('');
+      }
+
+      function renderModulView() {
+        var mod = state.modulesMeta.find(function (m) { return m.key === state.activeModKey; }) || state.modulesMeta[0];
+        if (!mod) return;
+
+        $('mModChips').innerHTML = state.modulesMeta.map(function (m) {
+          return '<button type="button" class="chip-btn' + (m.key === mod.key ? ' active' : '') + '" onclick="window._mSelectMod(\'' + esc(m.key) + '\')">' +
+            m.no + '. ' + esc(m.tabName) + '</button>';
+        }).join('');
+
+        $('mActiveModTitle').textContent = mod.no + '. ' + mod.tabName;
+        $('mActiveModSub').textContent = mod.summary;
+        $('mActiveModFolderLink').href = mod.folderUrl || state.systemInfo.rootFolderUrl || 'https://drive.google.com/';
+
+        var filters = mod.isWeeklyRph
+          ? ['SEMUA', 'Telah Hantar', 'Disahkan', 'Menunggu Semakan', 'Perlu Pembetulan', 'Belum Hantar']
+          : ['SEMUA'].concat((mod.dropdowns && mod.dropdowns[2]) || []);
+        $('mSubFilterChips').innerHTML = filters.map(function (f) {
+          return '<button type="button" class="chip-btn' + (state.subFilter === f ? ' active' : '') + '" style="padding:0.32rem 0.68rem; font-size:0.7rem;" onclick="window._mSetFilter(\'' + esc(f) + '\')">' + (f === 'SEMUA' ? 'Semua' : esc(f)) + '</button>';
+        }).join('');
+
+        var rows = (state.data && state.data[mod.key]) || [];
+        var q = state.search.trim().toLowerCase();
+        var filtered = rows.filter(function (r) {
+          if (state.subFilter !== 'SEMUA') {
+            if (mod.isWeeklyRph) {
+              if (state.subFilter === 'Telah Hantar' || state.subFilter === 'Belum Hantar') { if (r.Status_Hantar !== state.subFilter) return false; }
+              else if (r.Status_Pengesahan !== state.subFilter) return false;
+            } else if (r[mod.headers[1]] !== state.subFilter) return false;
+          }
+          if (q) {
+            var hay = mod.headers.map(function (h) { return r[h] || ''; }).join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        var listEl = $('mRecordsList');
+        if (!filtered.length) {
+          listEl.innerHTML =
+            '<div class="glass-box" style="padding:1.8rem 1rem; text-align:center;">' +
+              '<i class="bi ' + esc(mod.icon) + '" style="font-size:2rem; color:#64748B;"></i>' +
+              '<div style="font-weight:800; margin-top:0.5rem;">' + (state.guestMode ? 'Log masuk PIN untuk muat data Drive & Sheet' : 'Tiada rekod ditemui') + '</div>' +
+              '<div style="font-size:0.75rem; color:#94A3B8; margin:0.3rem 0 0.85rem;">Tekan butang + di bawah untuk tambah rekod atau muat naik fail.</div>' +
+              (state.guestMode ? '<button type="button" class="btn-neon" onclick="window._mLock()">Log Masuk PIN</button>' : '<button type="button" class="btn-neon" onclick="window._mOpenAddRec()">+ Tambah Rekod</button>') +
+            '</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(function (r) {
+          if (mod.isWeeklyRph) {
+            var isV = r.Status_Pengesahan === 'Disahkan', isF = r.Status_Pengesahan === 'Perlu Pembetulan';
+            return '<div class="item-card' + (isV ? ' verified' : (isF ? ' fix' : '')) + '">' +
+              '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; margin-bottom:0.45rem;">' +
+                '<div><div style="font-weight:800; font-size:0.92rem;">' + esc(r.Minggu || r.ID_Rekod) + '</div>' +
+                '<div style="font-size:0.7rem; color:#94A3B8;">' + esc((r.Tarikh_Mula || 'Tarikh belum diisi') + (r.Tarikh_Akhir ? ' → ' + r.Tarikh_Akhir : '')) + '</div></div>' +
+                '<div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">' +
+                  '<span class="badge-p ' + (r.Status_Hantar === 'Telah Hantar' ? 'b-blue' : 'b-muted') + '">' + esc(r.Status_Hantar || 'Belum Hantar') + '</span>' +
+                  '<span class="badge-p ' + (isV ? 'b-green' : (isF ? 'b-red' : 'b-amber')) + '">' + esc(r.Status_Pengesahan || 'Menunggu Semakan') + '</span>' +
+                '</div>' +
+              '</div>' +
+              (r.Subjek || r.Kelas ? '<div style="font-size:0.78rem; font-weight:700; margin-bottom:2px;">' + esc(r.Subjek || '') + (r.Kelas ? ' • ' + esc(r.Kelas) : '') + '</div>' : '') +
+              '<div style="font-size:0.75rem; color:#CBD5E1; margin-bottom:0.55rem;">' + esc(r.Tajuk_SK_SP || 'Belum diisi.') + '</div>' +
+              (r.Disahkan_Oleh ? '<div style="font-size:0.7rem; color:#86EFAC; background:rgba(34,197,94,0.12); padding:0.45rem 0.6rem; border-radius:0.7rem; margin-bottom:0.55rem;"><i class="bi bi-patch-check-fill"></i> ' + esc(r.Disahkan_Oleh) + (r.Ulasan_Pentadbir ? ' — “' + esc(r.Ulasan_Pentadbir) + '”' : '') + '</div>' : '') +
+              '<div style="display:flex; flex-wrap:wrap; gap:0.4rem;">' +
+                '<button type="button" class="btn-pill-sm btn-pill-blue" style="flex:1;" onclick="window._mEditRec(\'rph\',\'' + esc(r.ID_Rekod) + '\')"><i class="bi bi-pencil-square"></i> Isi / Fail</button>' +
+                '<button type="button" class="btn-pill-sm btn-pill-green" onclick="window._mOpenVerify(\'' + esc(r.ID_Rekod) + '\')"><i class="bi bi-patch-check-fill"></i> Sah</button>' +
+                (r._previewUrl ? '<button type="button" class="btn-pill-sm" onclick="window._mPreview(\'' + esc(r.Nama_Fail || r.Minggu) + '\',\'' + esc(r._previewUrl) + '\',\'' + esc(r.URL_Fail) + '\')"><i class="bi bi-eye"></i></button>' : '') +
+                '<button type="button" class="btn-pill-sm btn-pill-red" onclick="window._mDeleteRec(\'rph\',\'' + esc(r.ID_Rekod) + '\')"><i class="bi bi-arrow-counterclockwise"></i></button>' +
+              '</div></div>';
+          }
+
+          var cat = r[mod.headers[1]] || mod.tabName;
+          var title = r.Perkara_Jawatan || r.Tajuk_Dokumen || r.Nama_Murid_Kumpulan || r.Kelas_Subjek || r.Subjek || r.ID_Rekod;
+          var note = r.Butiran_Kelayakan || r.Aktiviti_Catatan || r.Catatan || r.Skor_Dapatan || r.Pelan_Intervensi || '';
+          return '<div class="item-card">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">' +
+              '<span class="badge-p b-blue">' + esc(cat) + '</span>' +
+              '<span style="font-size:0.66rem; color:#64748B;">' + esc(r.ID_Rekod) + '</span>' +
+            '</div>' +
+            '<div style="font-weight:800; font-size:0.9rem; margin-bottom:0.25rem;">' + esc(title) + '</div>' +
+            (note ? '<div style="font-size:0.75rem; color:#CBD5E1; margin-bottom:0.45rem;">' + esc(note) + '</div>' : '') +
+            (r.Nama_Fail ? '<div style="font-size:0.72rem; color:#7DD3FC; margin-bottom:0.5rem;"><i class="bi bi-paperclip"></i> ' + esc(r.Nama_Fail) + '</div>' : '') +
+            '<div style="display:flex; gap:0.4rem;">' +
+              (r._previewUrl ? '<button type="button" class="btn-pill-sm btn-pill-blue" onclick="window._mPreview(\'' + esc(r.Nama_Fail || title) + '\',\'' + esc(r._previewUrl) + '\',\'' + esc(r.URL_Fail) + '\')"><i class="bi bi-eye"></i> Lihat</button>' : '') +
+              '<button type="button" class="btn-pill-sm" style="flex:1;" onclick="window._mEditRec(\'' + esc(mod.key) + '\',\'' + esc(r.ID_Rekod) + '\')"><i class="bi bi-pencil"></i> Kemaskini</button>' +
+              '<button type="button" class="btn-pill-sm btn-pill-red" onclick="window._mDeleteRec(\'' + esc(mod.key) + '\',\'' + esc(r.ID_Rekod) + '\')"><i class="bi bi-trash"></i></button>' +
+            '</div></div>';
+        }).join('');
+      }
+
+      function renderAppsView() {
+        var el = $('mAppsList');
+        el.innerHTML = state.apps.map(function (a) {
+          var col = a.warna || '#2563EB';
+          var mode = state.appCardModes[a.id] || (a.previewStatus === 'ok' ? 'live' : 'visual');
+          var live = (mode === 'live' && /^https?:\/\//i.test(a.url));
+          var previewHtml = live
+            ? '<iframe class="app-m-iframe" src="' + esc(a.url) + '" loading="lazy" referrerpolicy="no-referrer"></iframe>'
+            : '<div style="height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:1rem; text-align:center; background:radial-gradient(circle at 25% 20%,' + esc(col) + '55, rgba(6,9,19,0.96) 74%);">' +
+                '<div style="width:52px;height:52px;border-radius:1rem;background:linear-gradient(135deg,' + esc(col) + ',#0F172A);display:flex;align-items:center;justify-content:center;font-size:1.45rem;color:#FFF;border:1px solid rgba(255,255,255,0.34);margin-bottom:0.55rem;"><i class="bi ' + esc(a.ikon || 'bi-app-indicator') + '"></i></div>' +
+                '<div style="font-weight:800; font-size:0.95rem;">' + esc(a.nama) + '</div>' +
+                '<div style="font-size:0.72rem; color:#CBD5E1; margin-top:3px;">' + esc(a.keterangan || '') + '</div>' +
+              '</div>';
+
+          return '<div class="app-m-card">' +
+            '<div class="app-m-preview">' + previewHtml + '</div>' +
+            '<div style="padding:0.85rem;">' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.35rem;">' +
+                '<div style="font-weight:800; font-size:0.95rem;">' + esc(a.nama) + '</div>' +
+                '<button type="button" class="btn-pill-sm" style="font-size:0.66rem; padding:0.25rem 0.6rem;" onclick="window._mToggleAppPrev(\'' + esc(a.id) + '\')">' + (live ? 'Kad Visual' : 'Cuba Live') + '</button>' +
+              '</div>' +
+              '<div style="font-size:0.74rem; color:#94A3B8; margin-bottom:0.75rem;">' + esc(a.keterangan || '') + '</div>' +
+              '<div style="display:flex; gap:0.45rem;">' +
+                '<a href="' + esc(a.url) + '" target="_blank" rel="noopener" class="btn-neon" style="flex:1; padding:0.62rem; font-size:0.8rem; background:linear-gradient(135deg,' + esc(col) + ',#1E293B); box-shadow:0 8px 20px ' + esc(col) + '44;">' +
+                  '<i class="bi bi-box-arrow-up-right"></i> Buka Aplikasi' +
+                '</a>' +
+                '<button type="button" class="btn-tactile" style="padding:0.55rem 0.72rem;" onclick="window._mPreview(\'' + esc(a.nama) + '\',\'' + esc(a.url) + '\',\'' + esc(a.url) + '\')"><i class="bi bi-arrows-fullscreen"></i></button>' +
+                (!state.guestMode ? '<button type="button" class="btn-tactile" style="padding:0.55rem 0.72rem;" onclick="window._mEditApp(\'' + esc(a.id) + '\')"><i class="bi bi-pencil"></i></button>' : '') +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      /* ================== BOTTOM SHEETS & CRUD ================== */
+
+      function populateFormFields(modKey, existing) {
+        var schema = FORM_SCHEMAS[modKey] || [];
+        $('mDynamicFields').innerHTML = schema.map(function (f) {
+          var val = existing ? (existing[f.name] || '') : '';
+          var html = '';
+          if (f.type === 'select') {
+            html = '<select class="f-input" data-f="' + esc(f.name) + '">' +
+              (f.options || []).map(function (o) { return '<option value="' + esc(o) + '"' + (val === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') +
+            '</select>';
+          } else if (f.type === 'weekSelect') {
+            var opts = '';
+            for (var w = 1; w <= 42; w++) { var lbl = 'Minggu ' + w; opts += '<option value="' + lbl + '"' + (val === lbl ? ' selected' : '') + '>' + lbl + '</option>'; }
+            html = '<select class="f-input" data-f="' + esc(f.name) + '">' + opts + '</select>';
+          } else if (f.type === 'textarea') {
+            html = '<textarea class="f-input" rows="2" data-f="' + esc(f.name) + '">' + esc(val) + '</textarea>';
+          } else {
+            html = '<input type="' + esc(f.type || 'text') + '" class="f-input" data-f="' + esc(f.name) + '" value="' + esc(val) + '"' + (f.required ? ' required' : '') + '>';
+          }
+          return '<div class="f-group"><label class="f-label">' + esc(f.label) + '</label>' + html + '</div>';
+        }).join('');
+      }
+
+      function openRecordSheet(modKey, existing) {
+        if (state.guestMode) { toast('Sila log masuk PIN untuk simpan ke Drive & Sheet.', true); return; }
+        var sel = $('mFormModSelect');
+        sel.innerHTML = state.modulesMeta.map(function (m) {
+          return '<option value="' + esc(m.key) + '"' + (m.key === modKey ? ' selected' : '') + '>' + m.no + '. ' + esc(m.tabName) + '</option>';
+        }).join('');
+        $('mEditRecId').value = existing ? existing.ID_Rekod : '';
+        $('mFileInput').value = '';
+        $('sheetRecTitle').textContent = existing ? 'Kemaskini Rekod' : 'Tambah Rekod e-BRM';
+        populateFormFields(modKey, existing);
+        state.sheetOpen = true;
+        $('recordSheetBackdrop').classList.add('open');
+      }
+
+      function readBase64(file) {
+        return new Promise(function (resolve, reject) {
+          var rd = new FileReader();
+          rd.onload = function () { var s = String(rd.result || ''); resolve(s.indexOf(',') !== -1 ? s.split(',')[1] : s); };
+          rd.onerror = function () { reject(new Error('Gagal membaca fail.')); };
+          rd.readAsDataURL(file);
+        });
+      }
+
+      async function silentRefresh(force) {
+        if (state.guestMode || !state.pin) return;
+        var ic = $('mSyncIcon');
+        ic.classList.add('spinning');
+        try {
+          var res = await apiCall(force ? 'syncDrive' : 'init', { forceSync: !!force });
+          applyServerPayload(res.data || {});
+          renderAllViews();
+          if (force) toast(res.message || 'Drive & Sheet disegerakkan!');
+        } catch (err) {
+          if (force) toast(err.message, true);
+        } finally { ic.classList.remove('spinning'); }
+      }
+
+      function startSilentSync() {
+        clearInterval(state.pollTimer);
+        state.pollTimer = setInterval(function () {
+          if (document.visibilityState === 'visible' && !state.sheetOpen && !state.guestMode) silentRefresh(false);
+        }, 25000);
+      }
+
+      /* ================== GLOBAL HANDLERS ================== */
+      window._mCloseSheets = function () {
+        state.sheetOpen = false;
+        ['recordSheetBackdrop','verifySheetBackdrop','appSheetBackdrop','previewSheetBackdrop'].forEach(function (id) { $(id).classList.remove('open'); });
+        $('mPrevFrame').src = 'about:blank';
+      };
+      window._mLock = lockApp;
+      window._mOpenMod = function (k) { state.activeModKey = k; state.subFilter = 'SEMUA'; switchTab('modul'); };
+      window._mSelectMod = function (k) { state.activeModKey = k; state.subFilter = 'SEMUA'; renderModulView(); };
+      window._mSetFilter = function (f) { state.subFilter = f; renderModulView(); };
+      window._mOpenAddRec = function () { openRecordSheet(state.activeModKey, null); };
+      window._mEditRec = function (k, id) {
+        var row = ((state.data && state.data[k]) || []).find(function (r) { return r.ID_Rekod === id; });
+        openRecordSheet(k, row || null);
+      };
+      window._mOpenVerify = function (id) {
+        if (state.guestMode) { toast('Sila log masuk PIN dahulu.', true); return; }
+        var row = ((state.data && state.data.rph) || []).find(function (r) { return r.ID_Rekod === id; });
+        if (!row) return;
+        $('mVerifyId').value = row.ID_Rekod;
+        $('mVerifySub').textContent = row.Minggu || row.ID_Rekod;
+        $('mVerifyStatus').value = row.Status_Pengesahan || 'Disahkan';
+        $('mVerifyBy').value = row.Disahkan_Oleh || '';
+        $('mVerifyComment').value = row.Ulasan_Pentadbir || '';
+        state.sheetOpen = true;
+        $('verifySheetBackdrop').classList.add('open');
+      };
+      window._mDeleteRec = async function (k, id) {
+        if (!confirm(k === 'rph' ? 'Tetapkan semula ' + id + '?' : 'Padam rekod ' + id + '?')) return;
+        try {
+          var res = await apiCall('deleteRecord', { moduleKey: k, idRekod: id });
+          state.data[k] = (res.data && res.data.rows) || state.data[k];
+          await silentRefresh(false);
+          toast(res.message || 'Dipadam.');
+        } catch (err) { toast(err.message, true); }
+      };
+      window._mToggleAppPrev = function (id) {
+        var app = state.apps.find(function (a) { return a.id === id; });
+        var cur = state.appCardModes[id] || ((app && app.previewStatus === 'ok') ? 'live' : 'visual');
+        state.appCardModes[id] = cur === 'live' ? 'visual' : 'live';
+        renderAppsView();
+      };
+      window._mEditApp = function (id) {
+        var a = state.apps.find(function (x) { return x.id === id; });
+        $('mAppSheetTitle').textContent = a ? 'Kemaskini Web App' : 'Tambah Web App';
+        $('mAppId').value = a ? a.id : '';
+        $('mAppNama').value = a ? a.nama : '';
+        $('mAppUrl').value = a ? a.url : '';
+        $('mAppDesc').value = a ? (a.keterangan || '') : '';
+        $('mAppKat').value = a ? (a.kategori || 'Web App') : 'Web App';
+        $('mAppWarna').value = a ? (a.warna || '#2563EB') : '#2563EB';
+        state.sheetOpen = true;
+        $('appSheetBackdrop').classList.add('open');
+      };
+      window._mPreview = function (title, prevUrl, extUrl) {
+        $('mPrevTitle').textContent = title || 'Pratonton';
+        $('mPrevFrame').src = prevUrl || 'about:blank';
+        $('mPrevExt').href = extUrl || prevUrl || '#';
+        state.sheetOpen = true;
+        $('previewSheetBackdrop').classList.add('open');
+      };
+
+      /* ================== INIT EVENTS ================== */
+      function init() {
+        renderLockQuickApps();
+
+        document.querySelectorAll('.num-key[data-num]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (state.pinEntry.length >= 6) return;
+            state.pinEntry += btn.getAttribute('data-num');
+            updatePinDots();
+            if (state.pinEntry.length === 6) tryUnlock(state.pinEntry);
+          });
+        });
+        $('pinDelBtn').addEventListener('click', function () { state.pinEntry = state.pinEntry.slice(0, -1); updatePinDots(); });
+        $('pinClearBtn').addEventListener('click', function () { state.pinEntry = ''; updatePinDots(); $('lockErrorMsg').textContent = ''; });
+
+        $('btnGuestApps').addEventListener('click', function () {
+          state.guestMode = true;
+          enterApp();
+          switchTab('apps');
+        });
+
+        document.querySelectorAll('.dock-tab').forEach(function (b) {
+          b.addEventListener('click', function () { switchTab(b.getAttribute('data-tab')); });
+        });
+        $('mBtnGotoApps').addEventListener('click', function () { switchTab('apps'); });
+        $('mBtnFabAdd').addEventListener('click', function () {
+          if (state.activeTab === 'apps') window._mEditApp('');
+          else openRecordSheet(state.activeModKey, null);
+        });
+        $('mBtnAddApp').addEventListener('click', function () {
+          if (state.guestMode) { toast('Sila log masuk PIN untuk tambah Web App ke Sheet.', true); return; }
+          window._mEditApp('');
+        });
+        $('mBtnSync').addEventListener('click', function () {
+          if (state.guestMode) { lockApp(); return; }
+          silentRefresh(true);
+        });
+        $('mBtnLock').addEventListener('click', lockApp);
+        $('mSearchInput').addEventListener('input', function () { state.search = this.value; renderModulView(); });
+        $('mFormModSelect').addEventListener('change', function () { populateFormFields(this.value, null); });
+
+        $('mRecordForm').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var btn = $('mBtnSaveRec'); btn.disabled = true;
+          try {
+            var mk = $('mFormModSelect').value;
+            var fields = {};
+            $('mDynamicFields').querySelectorAll('[data-f]').forEach(function (inp) { fields[inp.getAttribute('data-f')] = inp.value; });
+            var payload = { moduleKey: mk, idRekod: $('mEditRecId').value || '', fields: fields };
+            var fInp = $('mFileInput');
+            if (fInp.files && fInp.files[0]) {
+              if (fInp.files[0].size > 15 * 1024 * 1024) throw new Error('Saiz fail melebihi 15MB.');
+              payload.fileDataBase64 = await readBase64(fInp.files[0]);
+              payload.fileName = fInp.files[0].name;
+              payload.mimeType = fInp.files[0].type || 'application/octet-stream';
+            }
+            var res = await apiCall('saveRecord', payload);
+            state.data[mk] = (res.data && res.data.rows) || state.data[mk];
+            window._mCloseSheets();
+            await silentRefresh(false);
+            toast(res.message || 'Disimpan!');
+          } catch (err) { toast(err.message, true); } finally { btn.disabled = false; }
+        });
+
+        $('mVerifyForm').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var btn = $('mBtnSaveVerify'); btn.disabled = true;
+          try {
+            var res = await apiCall('verifyRph', {
+              idRekod: $('mVerifyId').value, statusPengesahan: $('mVerifyStatus').value,
+              disahkanOleh: $('mVerifyBy').value, ulasanPentadbir: $('mVerifyComment').value
+            });
+            state.data.rph = (res.data && res.data.rows) || state.data.rph;
+            window._mCloseSheets();
+            await silentRefresh(false);
+            toast(res.message || 'Disahkan!');
+          } catch (err) { toast(err.message, true); } finally { btn.disabled = false; }
+        });
+
+        $('mAppForm').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var btn = $('mBtnSaveApp'); btn.disabled = true;
+          try {
+            var res = await apiCall('saveAppItem', {
+              id: $('mAppId').value, nama: $('mAppNama').value, url: $('mAppUrl').value,
+              keterangan: $('mAppDesc').value, kategori: $('mAppKat').value, warna: $('mAppWarna').value, aktif: true
+            });
+            state.apps = (res.data && res.data.apps) || state.apps;
+            window._mCloseSheets();
+            renderAllViews();
+            toast(res.message || 'Pautan Web App disimpan!');
+          } catch (err) { toast(err.message, true); } finally { btn.disabled = false; }
+        });
+
+        ['recordSheetBackdrop','verifySheetBackdrop','appSheetBackdrop','previewSheetBackdrop'].forEach(function (id) {
+          $(id).addEventListener('click', function (ev) { if (ev.target === this) window._mCloseSheets(); });
+        });
+
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible' && !state.guestMode && state.pin) silentRefresh(false);
+        });
+
+        // Auto-unlock jika sesi PIN masih aktif
+        var savedPin = sessionStorage.getItem(PIN_KEY);
+        if (savedPin) {
+          tryUnlock(savedPin);
+        }
+
+        // Daftar Service Worker
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+          navigator.serviceWorker.addEventListener('controllerchange', function () { window.location.reload(); });
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
