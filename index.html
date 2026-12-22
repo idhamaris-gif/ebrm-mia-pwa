@@ -409,12 +409,80 @@
       display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-size: 0.95rem;
     }
 
+    /* Efek Loading Aurora (Bar Shimmer Atas & Overlay Cincin Neon) */
+    .m-top-load {
+      position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 200;
+      background: rgba(255,255,255,0.08); overflow: hidden; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+    }
+    .m-top-load.active { opacity: 1; }
+    .m-top-load::after {
+      content: ""; position: absolute; inset: 0; width: 44%;
+      background: linear-gradient(90deg, transparent, var(--a1), #38BDF8, var(--a2), transparent);
+      animation: mBarSlide 1.1s cubic-bezier(0.4,0,0.2,1) infinite;
+    }
+    @keyframes mBarSlide { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
+
+    .m-loader-overlay {
+      position: fixed; inset: 0; z-index: 180;
+      background: rgba(6, 9, 19, 0.84); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      display: none; flex-direction: column; align-items: center; justify-content: center; gap: 0.9rem; padding: 1.5rem;
+    }
+    .m-loader-overlay.show { display: flex; }
+    .m-ring-spin {
+      width: 78px; height: 78px; border-radius: 999px; padding: 4px;
+      background: conic-gradient(from 0deg, var(--a1), #38BDF8, #4ADE80, var(--a2), var(--a1));
+      animation: spinA 1s linear infinite;
+      box-shadow: 0 0 32px var(--glow);
+    }
+    .m-ring-core {
+      width: 100%; height: 100%; border-radius: 999px; background: #0B1120;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .m-ring-core img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+    .m-pulse-dots { display: flex; gap: 6px; }
+    .m-pulse-dots span {
+      width: 7px; height: 7px; border-radius: 999px; background: #38BDF8;
+      animation: mPulse 1.1s ease-in-out infinite;
+    }
+    .m-pulse-dots span:nth-child(2) { animation-delay: 0.18s; background: #F0027F; }
+    .m-pulse-dots span:nth-child(3) { animation-delay: 0.36s; background: #4ADE80; }
+    @keyframes mPulse { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.35; } 40% { transform: scale(1.25); opacity: 1; } }
+
+    /* Kotak Pratonton Fail Visual Pada Kad Rekod */
+    .m-file-preview {
+      position: relative; width: 100%; height: 136px; border-radius: 0.95rem; overflow: hidden;
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.85));
+      border: 1px solid rgba(255,255,255,0.14); margin: 0.45rem 0 0.6rem; cursor: pointer;
+    }
+    .m-file-preview img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+    .m-file-fallback {
+      width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 0.65rem; text-align: center;
+    }
+    .m-file-type {
+      position: absolute; top: 8px; left: 8px; z-index: 3;
+      font-size: 0.62rem; font-weight: 800; padding: 0.16rem 0.5rem; border-radius: 999px; color: #FFFFFF;
+    }
+    .m-file-cta {
+      position: absolute; bottom: 8px; right: 8px; z-index: 3;
+      background: rgba(6, 9, 19, 0.86); border: 1px solid rgba(255,255,255,0.24);
+      color: #FFFFFF; font-size: 0.66rem; font-weight: 700; padding: 0.22rem 0.6rem; border-radius: 999px;
+      backdrop-filter: blur(8px);
+    }
+
     .hidden { display: none !important; }
     @keyframes spinA { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     .spinning { display: inline-block; animation: spinA 0.85s linear infinite; }
   </style>
 </head>
 <body>
+  <div id="mTopLoadBar" class="m-top-load"></div>
+  <div id="mFullLoader" class="m-loader-overlay">
+    <div class="m-ring-spin"><div class="m-ring-core"><img src="https://i.postimg.cc/qv0PQGJV/1.png" alt="MIA"></div></div>
+    <div id="mLoaderTitle" style="font-size:0.95rem; font-weight:800; color:#FFFFFF; text-align:center;">Memuatkan data e-BRM MIA...</div>
+    <div id="mLoaderSub" style="font-size:0.74rem; color:#94A3B8; text-align:center;">Menyegerakkan Google Drive &amp; Sheet</div>
+    <div class="m-pulse-dots"><span></span><span></span><span></span></div>
+  </div>
   <div class="aurora"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
   <div id="toastBar" class="toast-bar">Berjaya!</div>
 
@@ -614,6 +682,7 @@
         <div class="f-group">
           <label class="f-label"><i class="bi bi-paperclip"></i> Lampiran Fail / Gambar (Pilihan)</label>
           <input type="file" id="mFileInput" class="f-input" style="padding:0.5rem;">
+          <div id="mLocalFilePreview" class="hidden" style="margin-top:0.5rem;"></div>
         </div>
         <button type="submit" id="mBtnSaveRec" class="btn-neon" style="width:100%; padding:0.82rem;">
           <i class="bi bi-cloud-arrow-up-fill"></i> Simpan ke Drive &amp; Sheet
@@ -865,8 +934,21 @@
         }
       }
 
+      function setTopLoading(on) {
+        var el = $('mTopLoadBar');
+        if (el) el.classList.toggle('active', !!on);
+      }
+
+      function setFullLoader(on, title, sub) {
+        var el = $('mFullLoader');
+        if (title && $('mLoaderTitle')) $('mLoaderTitle').textContent = title;
+        if (sub && $('mLoaderSub')) $('mLoaderSub').textContent = sub;
+        if (el) el.classList.toggle('show', !!on);
+      }
+
       async function tryUnlock(pinCode) {
-        $('lockErrorMsg').textContent = 'Mengesahkan PIN & menyegerak...';
+        $('lockErrorMsg').textContent = '';
+        setFullLoader(true, 'Mengesahkan PIN e-BRM MIA...', 'Memuatkan 7 modul Drive & Google Sheet');
         state.pin = pinCode;
         try {
           var res = await apiCall('init', { forceSync: false });
@@ -880,6 +962,8 @@
           state.pinEntry = '';
           updatePinDots();
           $('lockErrorMsg').textContent = err.message;
+        } finally {
+          setFullLoader(false);
         }
       }
 
@@ -1242,6 +1326,36 @@
           return;
         }
 
+      function buildMobileFilePreview(r, fallbackTitle) {
+        if (!r || (!r.File_ID && !r.Nama_Fail)) return '';
+        var ext = String(r._fileExt || (String(r.Nama_Fail || '').split('.').pop() || '')).toLowerCase();
+        var t = { label: ext ? ext.toUpperCase() : 'FAIL', icon: 'bi-file-earmark-text-fill', bg: '#0EA5E9' };
+        if (ext === 'pdf') t = { label: 'PDF', icon: 'bi-file-earmark-pdf-fill', bg: '#EF4444' };
+        else if (['jpg','jpeg','png','webp','gif'].indexOf(ext) !== -1) t = { label: 'IMEJ', icon: 'bi-file-earmark-image-fill', bg: '#EC4899' };
+        else if (['doc','docx'].indexOf(ext) !== -1) t = { label: 'WORD', icon: 'bi-file-earmark-word-fill', bg: '#2563EB' };
+        else if (['xls','xlsx','csv'].indexOf(ext) !== -1) t = { label: 'EXCEL', icon: 'bi-file-earmark-excel-fill', bg: '#16A34A' };
+        else if (['ppt','pptx'].indexOf(ext) !== -1) t = { label: 'SLIDE', icon: 'bi-file-earmark-ppt-fill', bg: '#EA580C' };
+
+        var thumb = r._thumbUrl || (r.File_ID ? ('https://drive.google.com/thumbnail?id=' + r.File_ID + '&sz=w800') : '');
+        var prevUrl = r._previewUrl || (r.File_ID ? ('https://drive.google.com/file/d/' + r.File_ID + '/preview') : r.URL_Fail);
+        var title = r.Nama_Fail || fallbackTitle || 'Dokumen';
+
+        return '<div class="m-file-preview" onclick="window._mPreview(\'' + esc(title) + '\',\'' + esc(prevUrl) + '\',\'' + esc(r.URL_Fail || prevUrl) + '\')">' +
+          '<span class="m-file-type" style="background:' + t.bg + ';">' + esc(t.label) + '</span>' +
+          (thumb
+            ? '<img src="' + esc(thumb) + '" alt="' + esc(title) + '" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">' +
+              '<div class="m-file-fallback" style="display:none; background:radial-gradient(circle at 25% 20%,' + t.bg + '44, rgba(9,14,28,0.96) 75%);">' +
+                '<i class="bi ' + t.icon + '" style="font-size:2rem; color:' + t.bg + '; margin-bottom:4px;"></i>' +
+                '<div style="font-size:0.74rem; font-weight:700; color:#FFF; max-width:92%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + esc(title) + '</div>' +
+              '</div>'
+            : '<div class="m-file-fallback" style="background:radial-gradient(circle at 25% 20%,' + t.bg + '44, rgba(9,14,28,0.96) 75%);">' +
+                '<i class="bi ' + t.icon + '" style="font-size:2rem; color:' + t.bg + '; margin-bottom:4px;"></i>' +
+                '<div style="font-size:0.74rem; font-weight:700; color:#FFF; max-width:92%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + esc(title) + '</div>' +
+              '</div>') +
+          '<span class="m-file-cta"><i class="bi bi-eye-fill"></i> Pratonton</span>' +
+        '</div>';
+      }
+
         listEl.innerHTML = filtered.map(function (r) {
           if (mod.isWeeklyRph) {
             var isV = r.Status_Pengesahan === 'Disahkan', isF = r.Status_Pengesahan === 'Perlu Pembetulan';
@@ -1254,6 +1368,7 @@
                   '<span class="badge-p ' + (isV ? 'b-green' : (isF ? 'b-red' : 'b-amber')) + '">' + esc(r.Status_Pengesahan || 'Menunggu Semakan') + '</span>' +
                 '</div>' +
               '</div>' +
+              buildMobileFilePreview(r, r.Minggu) +
               (r.Subjek || r.Kelas ? '<div style="font-size:0.78rem; font-weight:700; margin-bottom:2px;">' + esc(r.Subjek || '') + (r.Kelas ? ' • ' + esc(r.Kelas) : '') + '</div>' : '') +
               '<div style="font-size:0.75rem; color:#CBD5E1; margin-bottom:0.55rem;">' + esc(r.Tajuk_SK_SP || 'Belum diisi.') + '</div>' +
               (r.Disahkan_Oleh ? '<div style="font-size:0.7rem; color:#86EFAC; background:rgba(34,197,94,0.12); padding:0.45rem 0.6rem; border-radius:0.7rem; margin-bottom:0.55rem;"><i class="bi bi-patch-check-fill"></i> ' + esc(r.Disahkan_Oleh) + (r.Ulasan_Pentadbir ? ' — “' + esc(r.Ulasan_Pentadbir) + '”' : '') + '</div>' : '') +
@@ -1273,9 +1388,9 @@
               '<span class="badge-p b-blue">' + esc(cat) + '</span>' +
               '<span style="font-size:0.66rem; color:#64748B;">' + esc(r.ID_Rekod) + '</span>' +
             '</div>' +
+            buildMobileFilePreview(r, title) +
             '<div style="font-weight:800; font-size:0.9rem; margin-bottom:0.25rem;">' + esc(title) + '</div>' +
             (note ? '<div style="font-size:0.75rem; color:#CBD5E1; margin-bottom:0.45rem;">' + esc(note) + '</div>' : '') +
-            (r.Nama_Fail ? '<div style="font-size:0.72rem; color:#7DD3FC; margin-bottom:0.5rem;"><i class="bi bi-paperclip"></i> ' + esc(r.Nama_Fail) + '</div>' : '') +
             '<div style="display:flex; gap:0.4rem;">' +
               (r._previewUrl ? '<button type="button" class="btn-pill-sm btn-pill-blue" onclick="window._mPreview(\'' + esc(r.Nama_Fail || title) + '\',\'' + esc(r._previewUrl) + '\',\'' + esc(r.URL_Fail) + '\')"><i class="bi bi-eye"></i> Lihat</button>' : '') +
               '<button type="button" class="btn-pill-sm" style="flex:1;" onclick="window._mEditRec(\'' + esc(mod.key) + '\',\'' + esc(r.ID_Rekod) + '\')"><i class="bi bi-pencil"></i> Kemaskini</button>' +
@@ -1350,6 +1465,14 @@
         }).join('');
         $('mEditRecId').value = existing ? existing.ID_Rekod : '';
         $('mFileInput').value = '';
+        var lPrev = $('mLocalFilePreview');
+        if (existing && existing.Nama_Fail) {
+          lPrev.classList.remove('hidden');
+          lPrev.innerHTML = '<div style="font-size:0.74rem; color:#7DD3FC; padding:0.5rem 0.7rem; border-radius:0.8rem; background:rgba(14,165,233,0.12); border:1px solid rgba(56,189,248,0.28);"><i class="bi bi-check-circle-fill"></i> Fail semasa: <strong>' + esc(existing.Nama_Fail) + '</strong></div>';
+        } else {
+          lPrev.classList.add('hidden');
+          lPrev.innerHTML = '';
+        }
         $('sheetRecTitle').textContent = existing ? 'Kemaskini Rekod' : 'Tambah Rekod e-BRM';
         populateFormFields(modKey, existing);
         state.sheetOpen = true;
@@ -1369,6 +1492,7 @@
         if (state.guestMode || !state.pin) return;
         var ic = $('mSyncIcon');
         ic.classList.add('spinning');
+        setTopLoading(true);
         try {
           var res = await apiCall(force ? 'syncDrive' : 'init', { forceSync: !!force });
           applyServerPayload(res.data || {});
@@ -1376,14 +1500,17 @@
           if (force) toast(res.message || 'Drive & Sheet disegerakkan!');
         } catch (err) {
           if (force) toast(err.message, true);
-        } finally { ic.classList.remove('spinning'); }
+        } finally {
+          setTopLoading(false);
+          ic.classList.remove('spinning');
+        }
       }
 
       function startSilentSync() {
         clearInterval(state.pollTimer);
         state.pollTimer = setInterval(function () {
           if (document.visibilityState === 'visible' && !state.sheetOpen && !state.guestMode) silentRefresh(false);
-        }, 25000);
+        }, 30000);
       }
 
       /* ================== GLOBAL HANDLERS ================== */
@@ -1415,12 +1542,13 @@
       };
       window._mDeleteRec = async function (k, id) {
         if (!confirm(k === 'rph' ? 'Tetapkan semula ' + id + '?' : 'Padam rekod ' + id + '?')) return;
+        setFullLoader(true, 'Memadam rekod...', 'Mengemaskini Google Drive & Sheet');
         try {
           var res = await apiCall('deleteRecord', { moduleKey: k, idRekod: id });
           state.data[k] = (res.data && res.data.rows) || state.data[k];
           await silentRefresh(false);
           toast(res.message || 'Dipadam.');
-        } catch (err) { toast(err.message, true); }
+        } catch (err) { toast(err.message, true); } finally { setFullLoader(false); }
       };
       window._mToggleAppPrev = function (id) {
         var app = state.apps.find(function (a) { return a.id === id; });
@@ -1513,16 +1641,44 @@
         $('mSearchInput').addEventListener('input', function () { state.search = this.value; renderModulView(); });
         $('mFormModSelect').addEventListener('change', function () { populateFormFields(this.value, null); });
 
+        // Live Local File Preview sebaik fail dipilih dari telefon
+        $('mFileInput').addEventListener('change', function () {
+          var box = $('mLocalFilePreview');
+          var f = this.files && this.files[0];
+          if (!f) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+          box.classList.remove('hidden');
+          var kb = Math.max(1, Math.round(f.size / 1024));
+          if (/^image\//i.test(f.type)) {
+            var reader = new FileReader();
+            reader.onload = function () {
+              box.innerHTML = '<div style="border-radius:0.9rem; overflow:hidden; border:1px solid rgba(255,255,255,0.2); background:#0B1120;">' +
+                '<img src="' + reader.result + '" style="width:100%; max-height:150px; object-fit:cover; display:block;">' +
+                '<div style="padding:0.4rem 0.65rem; font-size:0.72rem; color:#86EFAC; font-weight:700;"><i class="bi bi-image-fill"></i> ' + esc(f.name) + ' (' + kb + ' KB)</div>' +
+              '</div>';
+            };
+            reader.readAsDataURL(f);
+          } else {
+            box.innerHTML = '<div style="padding:0.6rem 0.75rem; border-radius:0.9rem; background:rgba(14,165,233,0.14); border:1px solid rgba(56,189,248,0.34); display:flex; align-items:center; gap:0.6rem;">' +
+              '<i class="bi bi-file-earmark-check-fill" style="font-size:1.5rem; color:#38BDF8;"></i>' +
+              '<div style="min-width:0;"><div style="font-size:0.76rem; font-weight:700; color:#FFF; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + esc(f.name) + '</div>' +
+              '<div style="font-size:0.68rem; color:#94A3B8;">Sedia dimuat naik • ' + kb + ' KB</div></div>' +
+            '</div>';
+          }
+        });
+
         $('mRecordForm').addEventListener('submit', async function (e) {
           e.preventDefault();
           var btn = $('mBtnSaveRec'); btn.disabled = true;
+          var fInp = $('mFileInput');
+          var hasFile = !!(fInp.files && fInp.files[0]);
+          btn.innerHTML = '<i class="bi bi-arrow-repeat spinning"></i> Menyimpan...';
+          setFullLoader(true, hasFile ? 'Memuat naik fail ke Google Drive...' : 'Menyimpan rekod e-BRM...', hasFile ? fInp.files[0].name : 'Mengemaskini Google Sheet');
           try {
             var mk = $('mFormModSelect').value;
             var fields = {};
             $('mDynamicFields').querySelectorAll('[data-f]').forEach(function (inp) { fields[inp.getAttribute('data-f')] = inp.value; });
             var payload = { moduleKey: mk, idRekod: $('mEditRecId').value || '', fields: fields };
-            var fInp = $('mFileInput');
-            if (fInp.files && fInp.files[0]) {
+            if (hasFile) {
               if (fInp.files[0].size > 15 * 1024 * 1024) throw new Error('Saiz fail melebihi 15MB.');
               payload.fileDataBase64 = await readBase64(fInp.files[0]);
               payload.fileName = fInp.files[0].name;
@@ -1533,12 +1689,17 @@
             window._mCloseSheets();
             await silentRefresh(false);
             toast(res.message || 'Disimpan!');
-          } catch (err) { toast(err.message, true); } finally { btn.disabled = false; }
+          } catch (err) { toast(err.message, true); } finally {
+            setFullLoader(false);
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-cloud-arrow-up-fill"></i> Simpan ke Drive &amp; Sheet';
+          }
         });
 
         $('mVerifyForm').addEventListener('submit', async function (e) {
           e.preventDefault();
           var btn = $('mBtnSaveVerify'); btn.disabled = true;
+          setFullLoader(true, 'Merekod pengesahan pentadbir...', 'Mengemaskini RPH Mingguan di Sheet');
           try {
             var res = await apiCall('verifyRph', {
               idRekod: $('mVerifyId').value, statusPengesahan: $('mVerifyStatus').value,
@@ -1548,12 +1709,13 @@
             window._mCloseSheets();
             await silentRefresh(false);
             toast(res.message || 'Disahkan!');
-          } catch (err) { toast(err.message, true); } finally { btn.disabled = false; }
+          } catch (err) { toast(err.message, true); } finally { setFullLoader(false); btn.disabled = false; }
         });
 
         $('mAppForm').addEventListener('submit', async function (e) {
           e.preventDefault();
           var btn = $('mBtnSaveApp'); btn.disabled = true;
+          setFullLoader(true, 'Menyimpan pautan Web App...', 'Menyegerakkan tab Hab Aplikasi');
           try {
             var res = await apiCall('saveAppItem', {
               id: $('mAppId').value, nama: $('mAppNama').value, url: $('mAppUrl').value,
@@ -1563,7 +1725,7 @@
             window._mCloseSheets();
             renderAllViews();
             toast(res.message || 'Pautan Web App disimpan!');
-          } catch (err) { toast(err.message, true); } finally { btn.disabled = false; }
+          } catch (err) { toast(err.message, true); } finally { setFullLoader(false); btn.disabled = false; }
         });
 
         ['recordSheetBackdrop','verifySheetBackdrop','appSheetBackdrop','previewSheetBackdrop'].forEach(function (id) {
