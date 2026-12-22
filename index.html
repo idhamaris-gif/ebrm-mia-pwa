@@ -356,15 +356,58 @@
 
     .toast-bar {
       position: fixed; top: calc(0.85rem + env(safe-area-inset-top, 0px)); left: 50%;
-      transform: translateX(-50%) translateY(-130%); z-index: 120;
+      transform: translateX(-50%) translateY(-210%); opacity: 0; pointer-events: none; z-index: 120;
       max-width: 90vw; padding: 0.65rem 1.05rem; border-radius: 999px;
       font-size: 0.8rem; font-weight: 700; color: #FFFFFF;
       background: linear-gradient(135deg, #16A34A, #0D9488);
       box-shadow: 0 12px 30px rgba(0,0,0,0.5);
-      transition: transform 0.26s cubic-bezier(0.22,1,0.36,1);
+      transition: transform 0.26s cubic-bezier(0.22,1,0.36,1), opacity 0.22s ease;
     }
-    .toast-bar.show { transform: translateX(-50%) translateY(0); }
+    .toast-bar.show { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
     .toast-bar.err { background: linear-gradient(135deg, #DC2626, #BE123C); }
+
+    /* Papan Pemuka Harian Utama (Ganti Senarai 7 Modul) */
+    .apps-orbit-row {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.42rem;
+    }
+    .app-orbit-item {
+      display: flex; flex-direction: column; align-items: center; gap: 0.34rem;
+      text-decoration: none; color: #E2E8F0; padding: 0.42rem 0.2rem;
+      border-radius: 1rem; transition: transform 0.16s ease, background 0.16s ease;
+    }
+    .app-orbit-item:active { transform: scale(0.92); background: rgba(255,255,255,0.08); }
+    .app-orbit-icon {
+      width: 46px; height: 46px; border-radius: 1.05rem;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.25rem; color: #FFFFFF;
+      border: 1px solid rgba(255,255,255,0.3);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.42), 0 8px 18px rgba(0,0,0,0.42);
+    }
+    .app-orbit-label {
+      font-size: 0.63rem; font-weight: 700; text-align: center; line-height: 1.15;
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    .prog-track {
+      height: 7px; border-radius: 999px; background: rgba(255,255,255,0.1);
+      overflow: hidden; display: flex;
+    }
+    .prog-fill-green { background: linear-gradient(90deg, #22C55E, #10B981); transition: width 0.5s ease; }
+    .prog-fill-blue  { background: linear-gradient(90deg, #38BDF8, #2563EB); transition: width 0.5s ease; }
+    .prog-fill-amber { background: linear-gradient(90deg, #F59E0B, #EC4899); transition: width 0.5s ease; }
+
+    .recent-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.65rem;
+      padding: 0.68rem 0.78rem; border-radius: 1rem;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 0.48rem; cursor: pointer; transition: transform 0.14s ease, border-color 0.16s ease;
+    }
+    .recent-row:last-child { margin-bottom: 0; }
+    .recent-row:active { transform: scale(0.98); border-color: rgba(255,255,255,0.28); }
+    .recent-ico {
+      width: 36px; height: 36px; border-radius: 0.85rem; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-size: 0.95rem;
+    }
 
     .hidden { display: none !important; }
     @keyframes spinA { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
@@ -458,7 +501,7 @@
           </div>
 
           <!-- Pautan Terus Drive & Sheet -->
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.55rem; margin-bottom:0.95rem;">
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.55rem; margin-bottom:0.85rem;">
             <a id="mLinkDrive" href="https://drive.google.com/" target="_blank" rel="noopener" class="btn-tactile">
               <i class="bi bi-google" style="color:#38BDF8;"></i> Folder Drive
             </a>
@@ -467,12 +510,29 @@
             </a>
           </div>
 
-          <!-- Grid 7 Modul e-BRM -->
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.55rem;">
-            <span style="font-size:0.82rem; font-weight:800;">7 Modul Rasmi e-BRM</span>
-            <button type="button" id="mBtnGotoApps" class="btn-pill-sm btn-pill-blue"><i class="bi bi-grid-1x2-fill"></i> 5 Web App</button>
+          <!-- 1. Jalur Ikon Pantas 5 Web App MIA -->
+          <div class="glass-box" style="padding:0.78rem 0.72rem; margin-bottom:0.8rem;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.5rem;">
+              <span style="font-size:0.76rem; font-weight:800;"><i class="bi bi-rocket-takeoff-fill" style="color:#38BDF8;"></i> Lancaran Pantas Web App</span>
+              <button type="button" id="mBtnGotoApps" class="btn-pill-sm btn-pill-blue" style="padding:0.2rem 0.62rem; font-size:0.66rem;">Lihat Semua</button>
+            </div>
+            <div id="mHomeAppsDock" class="apps-orbit-row"></div>
           </div>
-          <div id="mModulesGrid" class="mod-grid"></div>
+
+          <!-- 2. Kad Fokus RPH Minggu Semasa -->
+          <div id="mRphFocusCard" class="glass-box" style="padding:0.9rem; margin-bottom:0.8rem;"></div>
+
+          <!-- 3. Kad Amaran Pintar & Sasaran SPLKPM -->
+          <div id="mSmartAlertsCard" class="glass-box" style="padding:0.85rem; margin-bottom:0.8rem;"></div>
+
+          <!-- 4. Suapan Aktiviti & Rekod Terkini -->
+          <div class="glass-box" style="padding:0.85rem;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.55rem;">
+              <span style="font-size:0.78rem; font-weight:800;"><i class="bi bi-clock-history" style="color:#C084FC;"></i> Aktiviti &amp; Rekod Terkini</span>
+              <button type="button" id="mBtnGotoModul" class="btn-pill-sm" style="padding:0.2rem 0.62rem; font-size:0.66rem;">Buka Modul</button>
+            </div>
+            <div id="mRecentFeed"></div>
+          </div>
         </section>
 
         <!-- TAB 2: MODUL (1-7) -->
@@ -991,26 +1051,147 @@
         $('mLinkSheet').href = (state.systemInfo && state.systemInfo.spreadsheetUrl) || DEFAULT_SHEET_URL;
         $('liveSyncPill').textContent = state.guestMode ? 'Mod Pantas' : 'Live';
 
-        renderModulesGrid();
+        renderHomeDashboard();
         renderModulView();
         renderAppsView();
         renderLockQuickApps();
       }
 
-      function renderModulesGrid() {
-        $('mModulesGrid').innerHTML = state.modulesMeta.map(function (m) {
-          var cnt = (state.stats.counts && state.stats.counts[m.key]) || 0;
-          return '<button type="button" class="mod-tile-btn" onclick="window._mOpenMod(\'' + esc(m.key) + '\')">' +
-            '<div style="display:flex; justify-content:space-between; align-items:center;">' +
-              '<span class="mod-tile-icon" style="background:linear-gradient(135deg,' + esc(m.color) + ',' + esc(m.a2) + ');"><i class="bi ' + esc(m.icon) + '"></i></span>' +
-              '<span class="badge-p b-muted">' + (m.isWeeklyRph ? (cnt + '/42') : cnt) + '</span>' +
-            '</div>' +
-            '<div>' +
-              '<div style="font-size:0.84rem; font-weight:800; line-height:1.25;">' + m.no + '. ' + esc(m.tabName) + '</div>' +
-              '<div style="font-size:0.68rem; color:#94A3B8; margin-top:3px; line-height:1.3;">' + esc(m.summary) + '</div>' +
-            '</div>' +
-          '</button>';
+      function renderHomeDashboard() {
+        // 1. Jalur Ikon Pantas 5 Web App
+        var activeApps = (state.apps || []).filter(function (a) { return a.aktif !== false; }).slice(0, 5);
+        $('mHomeAppsDock').innerHTML = activeApps.map(function (a) {
+          var col = a.warna || '#2563EB';
+          var shortName = String(a.nama || '').replace(/^Hab\s+/i, '').replace(/\s+MIA$/i, '');
+          return '<a href="' + esc(a.url) + '" target="_blank" rel="noopener" class="app-orbit-item">' +
+            '<span class="app-orbit-icon" style="background:linear-gradient(145deg,' + esc(col) + ',#0F172A); box-shadow: inset 0 1px 0 rgba(255,255,255,0.42), 0 8px 18px ' + esc(col) + '44;">' +
+              '<i class="bi ' + esc(a.ikon || 'bi-app-indicator') + '"></i>' +
+            '</span>' +
+            '<span class="app-orbit-label">' + esc(shortName) + '</span>' +
+          '</a>';
         }).join('');
+
+        // 2. Kad Fokus RPH Minggu Semasa
+        var rphRows = (state.data && state.data.rph) || [];
+        var focusRph = rphRows.find(function (r) { return r.Status_Pengesahan === 'Perlu Pembetulan'; })
+          || rphRows.find(function (r) { return r.Status_Hantar !== 'Telah Hantar'; })
+          || rphRows.find(function (r) { return r.Status_Pengesahan !== 'Disahkan'; })
+          || rphRows[0]
+          || { ID_Rekod: 'RPH-M01', Minggu: 'Minggu 1', Status_Hantar: 'Belum Hantar', Status_Pengesahan: 'Menunggu Semakan' };
+
+        var sent = (state.stats && state.stats.rphSent) || 0;
+        var ver = (state.stats && state.stats.rphVerified) || 0;
+        var totalW = (state.stats && state.stats.rphTotalWeeks) || 42;
+        var verPct = Math.min(100, Math.round((ver / totalW) * 100));
+        var sentPct = Math.min(100 - verPct, Math.max(0, Math.round(((sent - ver) / totalW) * 100)));
+        var isFix = focusRph.Status_Pengesahan === 'Perlu Pembetulan';
+
+        $('mRphFocusCard').innerHTML =
+          '<div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.45rem;">' +
+            '<span style="font-size:0.76rem; font-weight:800;"><i class="bi bi-journal-check" style="color:#4ADE80;"></i> Fokus RPH Semasa</span>' +
+            '<span class="badge-p ' + (isFix ? 'b-red' : (focusRph.Status_Hantar === 'Telah Hantar' ? 'b-blue' : 'b-amber')) + '">' +
+              esc(isFix ? 'Perlu Pembetulan' : (focusRph.Status_Hantar || 'Belum Hantar')) +
+            '</span>' +
+          '</div>' +
+          '<div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:0.35rem;">' +
+            '<div style="font-size:1.02rem; font-weight:800;">' + esc(focusRph.Minggu || 'Minggu 1') +
+              (focusRph.Subjek ? ' <span style="font-size:0.78rem; color:#CBD5E1; font-weight:600;">• ' + esc(focusRph.Subjek) + '</span>' : '') +
+            '</div>' +
+            '<span style="font-size:0.7rem; color:#94A3B8; font-weight:700;">' + sent + '/' + totalW + ' Hantar • ' + ver + ' Sah</span>' +
+          '</div>' +
+          '<div class="prog-track" style="margin-bottom:0.72rem;">' +
+            '<div class="prog-fill-green" style="width:' + verPct + '%;"></div>' +
+            '<div class="prog-fill-blue" style="width:' + sentPct + '%;"></div>' +
+          '</div>' +
+          '<div style="display:flex; gap:0.45rem;">' +
+            '<button type="button" class="btn-neon" style="flex:1; padding:0.58rem 0.75rem; font-size:0.78rem; border-radius:0.9rem;" onclick="window._mEditRec(\'rph\',\'' + esc(focusRph.ID_Rekod) + '\')">' +
+              '<i class="bi bi-cloud-arrow-up-fill"></i> Isi / Muat Naik' +
+            '</button>' +
+            '<button type="button" class="btn-pill-sm btn-pill-green" style="padding:0.54rem 0.85rem; border-radius:0.9rem;" onclick="window._mOpenVerify(\'' + esc(focusRph.ID_Rekod) + '\')">' +
+              '<i class="bi bi-patch-check-fill"></i> Sah' +
+            '</button>' +
+          '</div>';
+
+        // 3. Kad Amaran Pintar & Sasaran SPLKPM (42 Jam/Tahun)
+        var fixCount = rphRows.filter(function (r) { return r.Status_Pengesahan === 'Perlu Pembetulan'; }).length;
+        var pmnRows = (state.data && state.data.pemantauan) || [];
+        var followUpCount = pmnRows.filter(function (r) { return r.Status === 'Susulan Diperlukan' || r.Status === 'Dalam Tindakan'; }).length;
+        var ladapHrs = (state.stats && state.stats.totalLadapHours) || 0;
+        var ladapTarget = 42;
+        var ladapPct = Math.min(100, Math.round((ladapHrs / ladapTarget) * 100));
+
+        var alertsHtml = '';
+        if (fixCount > 0) {
+          alertsHtml +=
+            '<div onclick="window._mOpenModFilter(\'rph\',\'Perlu Pembetulan\')" style="display:flex; align-items:center; justify-content:space-between; padding:0.52rem 0.7rem; border-radius:0.85rem; background:rgba(239,68,68,0.16); border:1px solid rgba(248,113,113,0.35); margin-bottom:0.5rem; cursor:pointer;">' +
+              '<span style="font-size:0.74rem; font-weight:700; color:#FCA5A5;"><i class="bi bi-exclamation-triangle-fill"></i> ' + fixCount + ' RPH Perlu Pembetulan</span>' +
+              '<i class="bi bi-chevron-right" style="color:#FCA5A5; font-size:0.75rem;"></i>' +
+            '</div>';
+        }
+        if (followUpCount > 0) {
+          alertsHtml +=
+            '<div onclick="window._mOpenMod(\'pemantauan\')" style="display:flex; align-items:center; justify-content:space-between; padding:0.52rem 0.7rem; border-radius:0.85rem; background:rgba(245,158,11,0.16); border:1px solid rgba(251,191,36,0.35); margin-bottom:0.5rem; cursor:pointer;">' +
+              '<span style="font-size:0.74rem; font-weight:700; color:#FDE68A;"><i class="bi bi-clipboard2-pulse"></i> ' + followUpCount + ' Log Pemantauan Perlu Susulan</span>' +
+              '<i class="bi bi-chevron-right" style="color:#FDE68A; font-size:0.75rem;"></i>' +
+            '</div>';
+        }
+
+        $('mSmartAlertsCard').innerHTML =
+          alertsHtml +
+          '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">' +
+            '<span style="font-size:0.75rem; font-weight:800;"><i class="bi bi-award-fill" style="color:#FBBF24;"></i> Sasaran Jam Kredit SPLKPM</span>' +
+            '<span style="font-size:0.72rem; font-weight:800; color:#FDE68A;">' + ladapHrs + ' / ' + ladapTarget + ' Jam (' + ladapPct + '%)</span>' +
+          '</div>' +
+          '<div class="prog-track">' +
+            '<div class="prog-fill-amber" style="width:' + ladapPct + '%;"></div>' +
+          '</div>';
+
+        // 4. Suapan Aktiviti & Rekod Terkini (3 Item Terakhir)
+        var recent = [];
+        state.modulesMeta.forEach(function (m) {
+          var rows = (state.data && state.data[m.key]) || [];
+          rows.forEach(function (r) {
+            if (m.isWeeklyRph && !r.Subjek && !r.Tajuk_SK_SP && !r.Nama_Fail && r.Status_Hantar === 'Belum Hantar') return;
+            var title = r.Perkara_Jawatan || r.Tajuk_Dokumen || r.Nama_Murid_Kumpulan || r.Kelas_Subjek || (m.isWeeklyRph ? ((r.Minggu || r.ID_Rekod) + (r.Subjek ? ' • ' + r.Subjek : '')) : r.Subjek) || r.ID_Rekod;
+            recent.push({
+              modKey: m.key,
+              modName: m.tabName,
+              icon: m.icon,
+              color: m.color,
+              a2: m.a2,
+              id: r.ID_Rekod,
+              title: title,
+              sub: r.Nama_Fail || r[m.headers[1]] || m.tabName,
+              ts: r.Kemaskini_Terakhir || '',
+              previewUrl: r._previewUrl || '',
+              urlFail: r.URL_Fail || ''
+            });
+          });
+        });
+
+        recent.sort(function (a, b) { return String(b.ts).localeCompare(String(a.ts)); });
+        var top3 = recent.slice(0, 3);
+        var feedEl = $('mRecentFeed');
+
+        if (!top3.length) {
+          feedEl.innerHTML = '<div style="font-size:0.75rem; color:#94A3B8; text-align:center; padding:0.7rem 0;">Tiada rekod terkini. Tekan butang <strong>+</strong> untuk mula menambah rekod.</div>';
+        } else {
+          feedEl.innerHTML = top3.map(function (it) {
+            var clickAttr = it.previewUrl
+              ? 'window._mPreview(\'' + esc(it.title) + '\',\'' + esc(it.previewUrl) + '\',\'' + esc(it.urlFail) + '\')'
+              : 'window._mEditRec(\'' + esc(it.modKey) + '\',\'' + esc(it.id) + '\')';
+            return '<div class="recent-row" onclick="' + clickAttr + '">' +
+              '<div style="display:flex; align-items:center; gap:0.65rem; min-width:0; flex:1;">' +
+                '<span class="recent-ico" style="background:linear-gradient(135deg,' + esc(it.color) + ',' + esc(it.a2) + ');"><i class="bi ' + esc(it.icon) + '"></i></span>' +
+                '<div style="min-width:0; flex:1;">' +
+                  '<div style="font-size:0.8rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + esc(it.title) + '</div>' +
+                  '<div style="font-size:0.68rem; color:#94A3B8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + esc(it.modName) + ' • ' + esc(it.sub) + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<i class="bi ' + (it.previewUrl ? 'bi-eye' : 'bi-chevron-right') + '" style="color:#94A3B8; font-size:0.85rem;"></i>' +
+            '</div>';
+          }).join('');
+        }
       }
 
       function renderModulView() {
@@ -1259,6 +1440,11 @@
         state.sheetOpen = true;
         $('appSheetBackdrop').classList.add('open');
       };
+      window._mOpenModFilter = function (k, flt) {
+        state.activeModKey = k;
+        state.subFilter = flt || 'SEMUA';
+        switchTab('modul');
+      };
       window._mPreview = function (title, prevUrl, extUrl) {
         $('mPrevTitle').textContent = title || 'Pratonton';
         $('mPrevFrame').src = prevUrl || 'about:blank';
@@ -1270,6 +1456,24 @@
       /* ================== INIT EVENTS ================== */
       function init() {
         renderLockQuickApps();
+
+        // Sokongan leret jari (Touch Swipe) pada kotak Hero 3D
+        var touchStartX = 0;
+        var stageEl = $('heroStage');
+        stageEl.addEventListener('touchstart', function (ev) {
+          if (ev.touches && ev.touches[0]) touchStartX = ev.touches[0].clientX;
+        }, { passive: true });
+        stageEl.addEventListener('touchend', function (ev) {
+          if (!ev.changedTouches || !ev.changedTouches[0]) return;
+          var dx = ev.changedTouches[0].clientX - touchStartX;
+          if (Math.abs(dx) < 34) return;
+          var total = getSlides().length;
+          if (!total) return;
+          state.heroIdx = dx < 0 ? ((state.heroIdx + 1) % total) : ((state.heroIdx - 1 + total) % total);
+          pickRandomAnim();
+          layoutHero();
+          startHeroTimer();
+        }, { passive: true });
 
         document.querySelectorAll('.num-key[data-num]').forEach(function (btn) {
           btn.addEventListener('click', function () {
@@ -1292,6 +1496,7 @@
           b.addEventListener('click', function () { switchTab(b.getAttribute('data-tab')); });
         });
         $('mBtnGotoApps').addEventListener('click', function () { switchTab('apps'); });
+        $('mBtnGotoModul').addEventListener('click', function () { switchTab('modul'); });
         $('mBtnFabAdd').addEventListener('click', function () {
           if (state.activeTab === 'apps') window._mEditApp('');
           else openRecordSheet(state.activeModKey, null);
