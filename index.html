@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <style>
     :root {
@@ -718,9 +719,14 @@
                 <div id="mActiveModTitle" style="font-size:1rem; font-weight:800;">Profil &amp; Tugas</div>
                 <div id="mActiveModSub" style="font-size:0.72rem; color:#94A3B8; margin-top:2px;">Maklumat diri &amp; senarai tugas</div>
               </div>
-              <a id="mActiveModFolderLink" href="#" target="_blank" rel="noopener" class="btn-pill-sm">
-                <i class="bi bi-folder2-open" style="color:#FBBF24;"></i> Drive
-              </a>
+              <div style="display:flex; gap:0.35rem; align-items:center; flex-shrink:0;">
+                <button type="button" id="mBtnImportSmartRph" class="btn-pill-sm btn-pill-green hidden" style="padding:0.34rem 0.65rem; font-size:0.7rem;">
+                  <i class="bi bi-cloud-download-fill"></i> Import
+                </button>
+                <a id="mActiveModFolderLink" href="#" target="_blank" rel="noopener" class="btn-pill-sm">
+                  <i class="bi bi-folder2-open" style="color:#FBBF24;"></i> Drive
+                </a>
+              </div>
             </div>
             <div style="margin-top:0.65rem; display:flex; gap:0.45rem;">
               <input id="mSearchInput" type="search" class="f-input" style="padding:0.52rem 0.8rem; font-size:0.8rem;" placeholder="Cari rekod dalam modul ini...">
@@ -856,16 +862,93 @@
     </div>
   </div>
 
-  <!-- BOTTOM SHEET PRATONTON -->
-  <div id="previewSheetBackdrop" class="sheet-backdrop">
-    <div class="bottom-sheet" style="max-height:92dvh;">
+  <!-- BOTTOM SHEET IMPORT SMART RPH -->
+  <div id="importRphSheetBackdrop" class="sheet-backdrop">
+    <div class="bottom-sheet" style="max-height:90dvh;">
       <div class="sheet-handle"></div>
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.65rem;">
-        <div id="mPrevTitle" style="font-size:0.9rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Pratonton</div>
-        <div style="display:flex; gap:0.4rem;">
-          <a id="mPrevExt" href="#" target="_blank" rel="noopener" class="btn-pill-sm btn-pill-blue"><i class="bi bi-box-arrow-up-right"></i> Buka</a>
-          <button type="button" class="icon-circle-btn" style="width:32px;height:32px;" onclick="window._mCloseSheets()"><i class="bi bi-x-lg"></i></button>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+        <div>
+          <div style="font-size:0.98rem; font-weight:800; color:#86EFAC;"><i class="bi bi-cloud-download-fill"></i> Import dari Smart RPH</div>
+          <div style="font-size:0.7rem; color:#94A3B8;">Salin RPH siap ke folder Minggu 1–42 e-BRM</div>
         </div>
+        <button type="button" class="icon-circle-btn" onclick="window._mCloseSheets()"><i class="bi bi-x-lg"></i></button>
+      </div>
+
+      <div class="f-group">
+        <label class="f-label">Pautan / ID Sheet E-RPH Pintar Pro v2</label>
+        <div style="display:flex; gap:0.4rem;">
+          <input type="text" id="mSmartRphUrl" class="f-input" style="font-size:0.76rem; padding:0.55rem 0.7rem;" value="1u54IPnMOXFumM8q2epIOLWJeMI8z_Kft46QLpaHdngA">
+          <button type="button" id="mBtnScanSmartRph" class="btn-neon" style="padding:0.5rem 0.85rem; font-size:0.76rem; border-radius:0.85rem; flex-shrink:0; background:linear-gradient(135deg,#16A34A,#0D9488);">
+            <i class="bi bi-search"></i> Imbas
+          </button>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-bottom:0.65rem;">
+        <div class="f-group" style="margin-bottom:0;">
+          <label class="f-label">Format Fail</label>
+          <select id="mSmartRphFormat" class="f-input" style="font-size:0.76rem; padding:0.48rem 0.6rem;">
+            <option value="sheet">Google Sheet</option>
+            <option value="pdf">Fail PDF</option>
+          </select>
+        </div>
+        <div class="f-group" style="margin-bottom:0;">
+          <label class="f-label">Status Awal</label>
+          <select id="mSmartRphStatus" class="f-input" style="font-size:0.76rem; padding:0.48rem 0.6rem;">
+            <option value="Draf">Draf</option>
+            <option value="Telah Hantar">Telah Hantar</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="mSmartRphMeta" class="hidden" style="font-size:0.72rem; color:#7DD3FC; margin-bottom:0.5rem;"></div>
+      <div id="mSmartRphWeeks" style="display:flex; flex-direction:column; gap:0.5rem; max-height:36dvh; overflow-y:auto;">
+        <div style="font-size:0.76rem; color:#94A3B8; text-align:center; padding:1rem 0;">Tekan <strong>Imbas</strong> untuk menyemak minggu RPH sedia ada.</div>
+      </div>
+
+      <div id="mSmartRphManualBox" class="hidden" style="margin-top:0.7rem; padding:0.72rem; border-radius:0.95rem; background:rgba(14,165,233,0.1); border:1px solid rgba(56,189,248,0.28);">
+        <div style="font-size:0.74rem; font-weight:800; color:#7DD3FC; margin-bottom:0.35rem;"><i class="bi bi-info-circle-fill"></i> Import Salinan Sheet Semasa</div>
+        <div style="display:flex; gap:0.45rem; align-items:center;">
+          <select id="mSmartRphFallbackWeek" class="f-input" style="flex:1; font-size:0.78rem; padding:0.48rem 0.6rem;"></select>
+          <button type="button" id="mBtnImportFallbackWeek" class="btn-neon" style="padding:0.5rem 0.85rem; font-size:0.74rem; border-radius:0.85rem; flex-shrink:0;">
+            <i class="bi bi-cloud-arrow-down-fill"></i> Import
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET PRATONTON (DENGAN KUNCI SKROL PINTAR) -->
+  <div id="previewSheetBackdrop" class="sheet-backdrop">
+    <div class="bottom-sheet" style="max-height:94dvh; display:flex; flex-direction:column;">
+      <div class="sheet-handle"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; margin-bottom:0.5rem;">
+        <div id="mPrevTitle" style="font-size:0.88rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; min-width:0;">Pratonton</div>
+        <div style="display:flex; gap:0.32rem; flex-shrink:0;">
+          <button type="button" id="mPrevClassBtn" class="btn-pill-sm btn-pill-green hidden" style="padding:0.28rem 0.56rem; font-size:0.68rem;" title="Kongsi ke Classroom"><i class="bi bi-mortarboard-fill"></i></button>
+          <a id="mPrevExt" href="#" target="_blank" rel="noopener" class="btn-pill-sm btn-pill-blue" style="padding:0.28rem 0.6rem; font-size:0.7rem;"><i class="bi bi-box-arrow-up-right"></i> Buka</a>
+          <button type="button" class="icon-circle-btn" style="width:30px;height:30px;" onclick="window._mCloseSheets()"><i class="bi bi-x-lg"></i></button>
+        </div>
+      </div>
+      <div id="mPrevToolbar" class="hidden" style="display:flex; align-items:center; justify-content:space-between; gap:0.35rem; padding:0.38rem 0.5rem; margin-bottom:0.5rem; border-radius:0.8rem; background:rgba(8,13,26,0.9); border:1px solid rgba(255,255,255,0.12); flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:0.35rem;">
+          <span id="mPrevPageBadge" class="badge-p b-blue" style="font-size:0.66rem;">Hal 1/1</span>
+          <button type="button" id="mPrevLockBtn" class="btn-pill-sm btn-pill-green" style="padding:0.22rem 0.55rem; font-size:0.66rem;"><i class="bi bi-lock-fill"></i> Kunci</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.28rem;">
+          <button type="button" id="mPrevZoomOut" class="btn-pill-sm" style="padding:0.22rem 0.48rem; font-size:0.7rem;"><i class="bi bi-dash-lg"></i></button>
+          <button type="button" id="mPrevZoomIn" class="btn-pill-sm" style="padding:0.22rem 0.48rem; font-size:0.7rem;"><i class="bi bi-plus-lg"></i></button>
+          <button type="button" id="mPrevTopBtn" class="btn-pill-sm" style="padding:0.22rem 0.48rem; font-size:0.68rem;"><i class="bi bi-skip-start-fill"></i></button>
+          <button type="button" id="mPrevModeBtn" class="btn-pill-sm" style="padding:0.22rem 0.52rem; font-size:0.66rem;">Drive</button>
+        </div>
+      </div>
+      <div id="mPrevSmartWrap" class="hidden" style="width:100%; height:68dvh; overflow-y:auto; -webkit-overflow-scrolling:touch; border:1px solid rgba(255,255,255,0.14); border-radius:1rem; background:#0F172A; padding:0.5rem;">
+        <div id="mPrevLoading" class="hidden" style="text-align:center; padding:2.5rem 0.8rem; font-size:0.76rem; color:#94A3B8;">
+          <i class="bi bi-arrow-repeat spinning" style="font-size:1.6rem; color:#38BDF8; display:block; margin-bottom:0.45rem;"></i>
+          Memuatkan pratonton pintar &amp; memulihkan kedudukan skrol terakhir...
+        </div>
+        <div id="mPrevPages" style="display:flex; flex-direction:column; align-items:center; gap:0.65rem;"></div>
+        <img id="mPrevImg" src="" alt="Pratonton imej" class="hidden" style="width:100%; height:auto; border-radius:0.6rem; display:block;">
       </div>
       <iframe id="mPrevFrame" src="about:blank" style="width:100%; height:68dvh; border:1px solid rgba(255,255,255,0.16); border-radius:1rem; background:#FFFFFF;"></iframe>
     </div>
@@ -1386,13 +1469,16 @@
             '<div class="prog-fill-green" style="width:' + verPct + '%;"></div>' +
             '<div class="prog-fill-blue" style="width:' + sentPct + '%;"></div>' +
           '</div>' +
-          '<div style="display:flex; gap:0.45rem;">' +
-            '<button type="button" class="btn-neon" style="flex:1; padding:0.58rem 0.75rem; font-size:0.78rem; border-radius:0.9rem;" onclick="window._mEditRec(\'rph\',\'' + esc(focusRph.ID_Rekod) + '\')">' +
+          '<div style="display:flex; flex-wrap:wrap; gap:0.42rem;">' +
+            '<button type="button" class="btn-neon" style="flex:1; min-width:130px; padding:0.56rem 0.72rem; font-size:0.76rem; border-radius:0.9rem;" onclick="window._mEditRec(\'rph\',\'' + esc(focusRph.ID_Rekod) + '\')">' +
               '<i class="bi bi-cloud-arrow-up-fill"></i> Isi / Muat Naik' +
             '</button>' +
-            '<button type="button" class="btn-pill-sm btn-pill-green" style="padding:0.54rem 0.85rem; border-radius:0.9rem;" onclick="window._mOpenVerify(\'' + esc(focusRph.ID_Rekod) + '\')">' +
-              '<i class="bi bi-patch-check-fill"></i> Sah' +
+            '<button type="button" class="btn-pill-sm btn-pill-green" style="padding:0.52rem 0.72rem; border-radius:0.9rem; font-size:0.74rem;" onclick="window._mOpenImportSmartRph()">' +
+              '<i class="bi bi-cloud-download-fill"></i> Import RPH' +
             '</button>' +
+            ((focusRph.File_ID || focusRph.URL_Fail)
+              ? '<button type="button" class="btn-pill-sm" style="padding:0.52rem 0.68rem; border-radius:0.9rem; background:rgba(16,185,129,0.22); color:#6EE7B7; border-color:rgba(16,185,129,0.4);" onclick="window._mShareClassroom(\'' + esc(focusRph.ID_Rekod) + '\')" title="Kongsi ke Classroom"><i class="bi bi-mortarboard-fill"></i></button>'
+              : '<button type="button" class="btn-pill-sm btn-pill-green" style="padding:0.52rem 0.72rem; border-radius:0.9rem;" onclick="window._mOpenVerify(\'' + esc(focusRph.ID_Rekod) + '\')"><i class="bi bi-patch-check-fill"></i> Sah</button>') +
           '</div>';
 
         // 3. Kad Amaran Pintar & Sasaran SPLKPM (42 Jam/Tahun)
@@ -1447,7 +1533,8 @@
               sub: r.Nama_Fail || r[m.headers[1]] || m.tabName,
               ts: r.Kemaskini_Terakhir || '',
               previewUrl: r._previewUrl || '',
-              urlFail: r.URL_Fail || ''
+              urlFail: r.URL_Fail || '',
+              fileId: r.File_ID || ''
             });
           });
         });
@@ -1461,7 +1548,7 @@
         } else {
           feedEl.innerHTML = top3.map(function (it) {
             var clickAttr = it.previewUrl
-              ? 'window._mPreview(\'' + esc(it.title) + '\',\'' + esc(it.previewUrl) + '\',\'' + esc(it.urlFail) + '\')'
+              ? 'window._mPreview(\'' + esc(it.title) + '\',\'' + esc(it.previewUrl) + '\',\'' + esc(it.urlFail) + '\',\'' + esc(it.fileId) + '\')'
               : 'window._mEditRec(\'' + esc(it.modKey) + '\',\'' + esc(it.id) + '\')';
             return '<div class="recent-row" onclick="' + clickAttr + '">' +
               '<div style="display:flex; align-items:center; gap:0.65rem; min-width:0; flex:1;">' +
@@ -1489,6 +1576,7 @@
         $('mActiveModTitle').textContent = mod.no + '. ' + mod.tabName;
         $('mActiveModSub').textContent = mod.summary;
         $('mActiveModFolderLink').href = mod.folderUrl || state.systemInfo.rootFolderUrl || 'https://drive.google.com/';
+        $('mBtnImportSmartRph').classList.toggle('hidden', !mod.isWeeklyRph);
 
         var filters = mod.isWeeklyRph
           ? ['SEMUA', 'Telah Hantar', 'Disahkan', 'Menunggu Semakan', 'Perlu Pembetulan', 'Belum Hantar']
@@ -1531,15 +1619,16 @@
         var t = { label: ext ? ext.toUpperCase() : 'FAIL', icon: 'bi-file-earmark-text-fill', bg: '#0EA5E9' };
         if (ext === 'pdf') t = { label: 'PDF', icon: 'bi-file-earmark-pdf-fill', bg: '#EF4444' };
         else if (['jpg','jpeg','png','webp','gif'].indexOf(ext) !== -1) t = { label: 'IMEJ', icon: 'bi-file-earmark-image-fill', bg: '#EC4899' };
-        else if (['doc','docx'].indexOf(ext) !== -1) t = { label: 'WORD', icon: 'bi-file-earmark-word-fill', bg: '#2563EB' };
-        else if (['xls','xlsx','csv'].indexOf(ext) !== -1) t = { label: 'EXCEL', icon: 'bi-file-earmark-excel-fill', bg: '#16A34A' };
-        else if (['ppt','pptx'].indexOf(ext) !== -1) t = { label: 'SLIDE', icon: 'bi-file-earmark-ppt-fill', bg: '#EA580C' };
+        else if (ext === 'gsheet' || ['xls','xlsx','csv'].indexOf(ext) !== -1) t = { label: ext === 'gsheet' ? 'SHEET' : 'EXCEL', icon: 'bi-file-earmark-spreadsheet-fill', bg: '#16A34A' };
+        else if (ext === 'gdoc' || ['doc','docx'].indexOf(ext) !== -1) t = { label: ext === 'gdoc' ? 'DOCS' : 'WORD', icon: 'bi-file-earmark-word-fill', bg: '#2563EB' };
+        else if (ext === 'gslides' || ['ppt','pptx'].indexOf(ext) !== -1) t = { label: 'SLIDE', icon: 'bi-file-earmark-ppt-fill', bg: '#EA580C' };
 
         var thumb = r._thumbUrl || (r.File_ID ? ('https://drive.google.com/thumbnail?id=' + r.File_ID + '&sz=w800') : '');
         var prevUrl = r._previewUrl || (r.File_ID ? ('https://drive.google.com/file/d/' + r.File_ID + '/preview') : r.URL_Fail);
         var title = r.Nama_Fail || fallbackTitle || 'Dokumen';
+        var fid = r.File_ID || '';
 
-        return '<div class="m-file-preview" onclick="window._mPreview(\'' + esc(title) + '\',\'' + esc(prevUrl) + '\',\'' + esc(r.URL_Fail || prevUrl) + '\')">' +
+        return '<div class="m-file-preview" onclick="window._mPreview(\'' + esc(title) + '\',\'' + esc(prevUrl) + '\',\'' + esc(r.URL_Fail || prevUrl) + '\',\'' + esc(fid) + '\')">' +
           '<span class="m-file-type" style="background:' + t.bg + ';">' + esc(t.label) + '</span>' +
           (thumb
             ? '<img src="' + esc(thumb) + '" alt="' + esc(title) + '" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">' +
@@ -1558,6 +1647,7 @@
         listEl.innerHTML = filtered.map(function (r) {
           if (mod.isWeeklyRph) {
             var isV = r.Status_Pengesahan === 'Disahkan', isF = r.Status_Pengesahan === 'Perlu Pembetulan';
+            var hasFile = !!(r.File_ID || r.URL_Fail);
             return '<div class="item-card' + (isV ? ' verified' : (isF ? ' fix' : '')) + '">' +
               '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; margin-bottom:0.45rem;">' +
                 '<div><div style="font-weight:800; font-size:0.92rem;">' + esc(r.Minggu || r.ID_Rekod) + '</div>' +
@@ -1571,10 +1661,11 @@
               (r.Subjek || r.Kelas ? '<div style="font-size:0.78rem; font-weight:700; margin-bottom:2px;">' + esc(r.Subjek || '') + (r.Kelas ? ' • ' + esc(r.Kelas) : '') + '</div>' : '') +
               '<div style="font-size:0.75rem; color:#CBD5E1; margin-bottom:0.55rem;">' + esc(r.Tajuk_SK_SP || 'Belum diisi.') + '</div>' +
               (r.Disahkan_Oleh ? '<div style="font-size:0.7rem; color:#86EFAC; background:rgba(34,197,94,0.12); padding:0.45rem 0.6rem; border-radius:0.7rem; margin-bottom:0.55rem;"><i class="bi bi-patch-check-fill"></i> ' + esc(r.Disahkan_Oleh) + (r.Ulasan_Pentadbir ? ' — “' + esc(r.Ulasan_Pentadbir) + '”' : '') + '</div>' : '') +
-              '<div style="display:flex; flex-wrap:wrap; gap:0.4rem;">' +
-                '<button type="button" class="btn-pill-sm btn-pill-blue" style="flex:1;" onclick="window._mEditRec(\'rph\',\'' + esc(r.ID_Rekod) + '\')"><i class="bi bi-pencil-square"></i> Isi / Fail</button>' +
+              '<div style="display:flex; flex-wrap:wrap; gap:0.38rem;">' +
+                '<button type="button" class="btn-pill-sm btn-pill-blue" style="flex:1; min-width:92px;" onclick="window._mEditRec(\'rph\',\'' + esc(r.ID_Rekod) + '\')"><i class="bi bi-pencil-square"></i> Isi / Fail</button>' +
                 '<button type="button" class="btn-pill-sm btn-pill-green" onclick="window._mOpenVerify(\'' + esc(r.ID_Rekod) + '\')"><i class="bi bi-patch-check-fill"></i> Sah</button>' +
-                (r._previewUrl ? '<button type="button" class="btn-pill-sm" onclick="window._mPreview(\'' + esc(r.Nama_Fail || r.Minggu) + '\',\'' + esc(r._previewUrl) + '\',\'' + esc(r.URL_Fail) + '\')"><i class="bi bi-eye"></i></button>' : '') +
+                (hasFile ? '<button type="button" class="btn-pill-sm" style="background:rgba(16,185,129,0.2);color:#6EE7B7;border-color:rgba(16,185,129,0.4);" onclick="window._mShareClassroom(\'' + esc(r.ID_Rekod) + '\')" title="Kongsi ke Classroom"><i class="bi bi-mortarboard-fill"></i> Classroom</button>' : '') +
+                (r._previewUrl ? '<button type="button" class="btn-pill-sm" onclick="window._mPreview(\'' + esc(r.Nama_Fail || r.Minggu) + '\',\'' + esc(r._previewUrl) + '\',\'' + esc(r.URL_Fail) + '\',\'' + esc(r.File_ID || '') + '\')"><i class="bi bi-eye"></i></button>' : '') +
                 '<button type="button" class="btn-pill-sm btn-pill-red" onclick="window._mDeleteRec(\'rph\',\'' + esc(r.ID_Rekod) + '\')"><i class="bi bi-arrow-counterclockwise"></i></button>' +
               '</div></div>';
           }
@@ -1591,7 +1682,7 @@
             '<div style="font-weight:800; font-size:0.9rem; margin-bottom:0.25rem;">' + esc(title) + '</div>' +
             (note ? '<div style="font-size:0.75rem; color:#CBD5E1; margin-bottom:0.45rem;">' + esc(note) + '</div>' : '') +
             '<div style="display:flex; gap:0.4rem;">' +
-              (r._previewUrl ? '<button type="button" class="btn-pill-sm btn-pill-blue" onclick="window._mPreview(\'' + esc(r.Nama_Fail || title) + '\',\'' + esc(r._previewUrl) + '\',\'' + esc(r.URL_Fail) + '\')"><i class="bi bi-eye"></i> Lihat</button>' : '') +
+              (r._previewUrl ? '<button type="button" class="btn-pill-sm btn-pill-blue" onclick="window._mPreview(\'' + esc(r.Nama_Fail || title) + '\',\'' + esc(r._previewUrl) + '\',\'' + esc(r.URL_Fail) + '\',\'' + esc(r.File_ID || '') + '\')"><i class="bi bi-eye"></i> Lihat</button>' : '') +
               '<button type="button" class="btn-pill-sm" style="flex:1;" onclick="window._mEditRec(\'' + esc(mod.key) + '\',\'' + esc(r.ID_Rekod) + '\')"><i class="bi bi-pencil"></i> Kemaskini</button>' +
               '<button type="button" class="btn-pill-sm btn-pill-red" onclick="window._mDeleteRec(\'' + esc(mod.key) + '\',\'' + esc(r.ID_Rekod) + '\')"><i class="bi bi-trash"></i></button>' +
             '</div></div>';
@@ -1712,11 +1803,344 @@
         }, 30000);
       }
 
+      /* ================== SMART RPH IMPORT, CLASSROOM & PRATONTON PINTAR (PWA) ================== */
+      var M_PREV_POS_KEY = 'ebrm_preview_pos_v1';
+      var mPrevMem = {};
+      var mPrevMemOrder = [];
+      var mpState = {
+        fileId: '', title: '', prevUrl: '', extUrl: '',
+        mode: 'smart', pdfDoc: null, zoom: 1.0, totalPages: 0,
+        curPage: 1, locked: true, observer: null, saveTimer: null,
+        restoring: false, renderedPages: {}
+      };
+
+      function mLoadPrevAll() {
+        try { return JSON.parse(localStorage.getItem(M_PREV_POS_KEY) || '{}') || {}; }
+        catch (e) { return {}; }
+      }
+      function mGetPrevPos(fid) {
+        if (!fid) return { locked: true, page: 1, scrollTop: 0, scrollRatio: 0, zoom: 1.0 };
+        var item = mLoadPrevAll()[fid];
+        return item ? Object.assign({ locked: true, page: 1, scrollTop: 0, scrollRatio: 0, zoom: 1.0 }, item) : { locked: true, page: 1, scrollTop: 0, scrollRatio: 0, zoom: 1.0 };
+      }
+      function mSavePrevPos(fid, patch) {
+        if (!fid) return;
+        try {
+          var all = mLoadPrevAll();
+          var prev = all[fid] || { locked: true, page: 1, scrollTop: 0, scrollRatio: 0, zoom: 1.0 };
+          all[fid] = Object.assign({}, prev, patch, { updatedAt: Date.now() });
+          var keys = Object.keys(all);
+          if (keys.length > 100) {
+            keys.sort(function (a, b) { return (all[a].updatedAt || 0) - (all[b].updatedAt || 0); });
+            while (keys.length > 100) delete all[keys.shift()];
+          }
+          localStorage.setItem(M_PREV_POS_KEY, JSON.stringify(all));
+        } catch (e) {}
+      }
+      function mB64ToBytes(b64) {
+        var bin = atob(b64), len = bin.length, arr = new Uint8Array(len);
+        for (var i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
+        return arr;
+      }
+      function mCachePreview(fid, data) {
+        if (!fid) return;
+        mPrevMem[fid] = data;
+        mPrevMemOrder = mPrevMemOrder.filter(function (k) { return k !== fid; });
+        mPrevMemOrder.push(fid);
+        while (mPrevMemOrder.length > 6) delete mPrevMem[mPrevMemOrder.shift()];
+      }
+      function mUpdateLockBtn() {
+        var btn = $('mPrevLockBtn');
+        if (mpState.locked) {
+          btn.className = 'btn-pill-sm btn-pill-green';
+          btn.innerHTML = '<i class="bi bi-lock-fill"></i> Kunci';
+        } else {
+          btn.className = 'btn-pill-sm';
+          btn.innerHTML = '<i class="bi bi-unlock-fill"></i> Bebas';
+        }
+      }
+      function mDetectPage() {
+        var wrap = $('mPrevSmartWrap');
+        var slots = $('mPrevPages').children;
+        if (!slots.length) return 1;
+        var mid = wrap.scrollTop + Math.min(wrap.clientHeight * 0.35, 140);
+        for (var i = 0; i < slots.length; i++) {
+          var t = slots[i].offsetTop, b = t + slots[i].offsetHeight;
+          if (mid >= t && mid <= b) return i + 1;
+        }
+        return mpState.curPage || 1;
+      }
+      function mPersistPrevPos() {
+        if (!mpState.fileId || mpState.restoring || mpState.mode !== 'smart') return;
+        var wrap = $('mPrevSmartWrap');
+        var maxScroll = Math.max(1, wrap.scrollHeight - wrap.clientHeight);
+        mpState.curPage = mDetectPage();
+        $('mPrevPageBadge').textContent = 'Hal ' + mpState.curPage + '/' + (mpState.totalPages || 1);
+        if (mpState.locked) {
+          mSavePrevPos(mpState.fileId, {
+            locked: true,
+            page: mpState.curPage,
+            scrollTop: Math.round(wrap.scrollTop),
+            scrollRatio: Math.max(0, Math.min(1, wrap.scrollTop / maxScroll)),
+            zoom: mpState.zoom
+          });
+        }
+      }
+      function mTeardownPdf() {
+        if (mpState.observer) { try { mpState.observer.disconnect(); } catch (e) {} mpState.observer = null; }
+        clearTimeout(mpState.saveTimer);
+        mpState.pdfDoc = null;
+        mpState.renderedPages = {};
+        $('mPrevPages').innerHTML = '';
+        $('mPrevImg').classList.add('hidden');
+        $('mPrevImg').src = '';
+      }
+      function mSwitchPrevIframe() {
+        mpState.mode = 'iframe';
+        $('mPrevSmartWrap').classList.add('hidden');
+        $('mPrevFrame').classList.remove('hidden');
+        $('mPrevFrame').src = mpState.prevUrl || 'about:blank';
+        $('mPrevModeBtn').textContent = 'Pintar';
+      }
+      async function mRenderPdfPage(pageNum, slotEl, scale) {
+        if (!mpState.pdfDoc || mpState.renderedPages[pageNum]) return;
+        mpState.renderedPages[pageNum] = true;
+        try {
+          var page = await mpState.pdfDoc.getPage(pageNum);
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          var vpCss = page.getViewport({ scale: scale });
+          var vpReal = page.getViewport({ scale: scale * dpr });
+          var canvas = document.createElement('canvas');
+          canvas.width = Math.floor(vpReal.width);
+          canvas.height = Math.floor(vpReal.height);
+          canvas.style.width = Math.floor(vpCss.width) + 'px';
+          canvas.style.height = Math.floor(vpCss.height) + 'px';
+          canvas.style.display = 'block';
+          canvas.style.background = '#FFFFFF';
+          canvas.style.borderRadius = '6px';
+          await page.render({ canvasContext: canvas.getContext('2d'), viewport: vpReal }).promise;
+          slotEl.innerHTML = '';
+          slotEl.appendChild(canvas);
+        } catch (err) {
+          mpState.renderedPages[pageNum] = false;
+        }
+      }
+      async function mMountPdfDoc(bytes, restorePos) {
+        if (typeof pdfjsLib === 'undefined') { mSwitchPrevIframe(); return; }
+        var wrap = $('mPrevSmartWrap');
+        var pagesEl = $('mPrevPages');
+        if (mpState.observer) { try { mpState.observer.disconnect(); } catch (e) {} }
+        mpState.renderedPages = {};
+        pagesEl.innerHTML = '';
+
+        var doc;
+        try {
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          doc = await pdfjsLib.getDocument({ data: bytes.slice(0) }).promise;
+        } catch (workerErr) {
+          doc = await pdfjsLib.getDocument({ data: bytes.slice(0), disableWorker: true }).promise;
+        }
+        mpState.pdfDoc = doc;
+        mpState.totalPages = doc.numPages;
+
+        var availW = Math.max(240, wrap.clientWidth - 20);
+        var slots = [];
+        for (var p = 1; p <= doc.numPages; p++) {
+          var page = await doc.getPage(p);
+          var baseVp = page.getViewport({ scale: 1 });
+          var fitScale = (availW / baseVp.width) * mpState.zoom;
+          var vp = page.getViewport({ scale: fitScale });
+          var slot = document.createElement('div');
+          slot.className = 'pdf-page-slot';
+          slot.setAttribute('data-page', String(p));
+          slot.setAttribute('data-scale', String(fitScale));
+          slot.style.width = Math.floor(vp.width) + 'px';
+          slot.style.minHeight = Math.floor(vp.height) + 'px';
+          slot.style.background = 'rgba(255,255,255,0.06)';
+          slot.style.borderRadius = '6px';
+          slot.style.display = 'flex';
+          slot.style.alignItems = 'center';
+          slot.style.justifyContent = 'center';
+          slot.innerHTML = '<span style="font-size:0.72rem; color:#94A3B8;">Hal ' + p + '</span>';
+          pagesEl.appendChild(slot);
+          slots.push({ pageNum: p, el: slot });
+        }
+
+        mpState.restoring = true;
+        $('mPrevLoading').classList.add('hidden');
+        if (mpState.locked && restorePos && (restorePos.scrollTop > 0 || restorePos.scrollRatio > 0)) {
+          var targetScroll = restorePos.scrollTop > 0
+            ? restorePos.scrollTop
+            : Math.round(restorePos.scrollRatio * Math.max(0, wrap.scrollHeight - wrap.clientHeight));
+          wrap.scrollTop = Math.min(targetScroll, Math.max(0, wrap.scrollHeight - wrap.clientHeight));
+          mpState.curPage = restorePos.page || mDetectPage();
+          toast('Dipulihkan ke Halaman ' + mpState.curPage);
+        } else {
+          wrap.scrollTop = 0;
+          mpState.curPage = 1;
+        }
+        $('mPrevPageBadge').textContent = 'Hal ' + mpState.curPage + '/' + doc.numPages;
+        setTimeout(function () { mpState.restoring = false; }, 120);
+
+        mpState.observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            mRenderPdfPage(
+              parseInt(entry.target.getAttribute('data-page'), 10),
+              entry.target,
+              parseFloat(entry.target.getAttribute('data-scale')) || 1
+            );
+          });
+        }, { root: wrap, rootMargin: '450px 0px' });
+        slots.forEach(function (s) { mpState.observer.observe(s.el); });
+      }
+      async function mOpenSmartPreview() {
+        mpState.mode = 'smart';
+        $('mPrevModeBtn').textContent = 'Drive';
+        $('mPrevFrame').classList.add('hidden');
+        $('mPrevFrame').src = 'about:blank';
+        $('mPrevSmartWrap').classList.remove('hidden');
+        $('mPrevPages').innerHTML = '';
+        $('mPrevImg').classList.add('hidden');
+        $('mPrevLoading').classList.remove('hidden');
+
+        var pos = mGetPrevPos(mpState.fileId);
+        mpState.locked = pos.locked !== false;
+        mpState.zoom = Math.max(0.7, Math.min(2.2, pos.zoom || 1.0));
+        mUpdateLockBtn();
+
+        try {
+          var data = mPrevMem[mpState.fileId];
+          if (!data) {
+            var res = await apiCall('getFilePreview', { fileId: mpState.fileId });
+            data = res.data || {};
+            if (data.mode === 'pdf' && data.base64) {
+              data._bytes = mB64ToBytes(data.base64);
+              delete data.base64;
+            }
+            mCachePreview(mpState.fileId, data);
+          }
+
+          if (data.mode === 'image' && data.base64) {
+            $('mPrevLoading').classList.add('hidden');
+            var img = $('mPrevImg');
+            img.src = 'data:' + (data.mimeType || 'image/png') + ';base64,' + data.base64;
+            img.classList.remove('hidden');
+            $('mPrevPageBadge').textContent = 'IMEJ';
+            if (mpState.locked && pos.scrollTop > 0) {
+              setTimeout(function () { $('mPrevSmartWrap').scrollTop = pos.scrollTop; }, 60);
+            }
+            return;
+          }
+          if (data.mode === 'pdf' && data._bytes) {
+            await mMountPdfDoc(data._bytes, pos);
+            return;
+          }
+          mSwitchPrevIframe();
+        } catch (err) {
+          mSwitchPrevIframe();
+        }
+      }
+
+      async function mRunScanSmartRph() {
+        var btn = $('mBtnScanSmartRph');
+        var listEl = $('mSmartRphWeeks');
+        var metaEl = $('mSmartRphMeta');
+        var manualBox = $('mSmartRphManualBox');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="bi bi-arrow-repeat spinning"></i>';
+        listEl.innerHTML = '<div style="font-size:0.74rem; color:#94A3B8; text-align:center; padding:1rem 0;">Mengimbas Sheet E-RPH Pintar Pro v2...</div>';
+        metaEl.classList.add('hidden');
+        manualBox.classList.add('hidden');
+        try {
+          var res = await apiCall('scanSmartRph', { sheetUrl: $('mSmartRphUrl').value.trim() });
+          var d = res.data || {};
+          metaEl.innerHTML = '<i class="bi bi-check-circle-fill" style="color:#4ADE80;"></i> <strong>' + esc(d.sourceName || 'Smart RPH') + '</strong> • ' + (d.totalTabs || 0) + ' tab' + (d.hasPengesahan ? ' • +Pengesahan' : '');
+          metaEl.classList.remove('hidden');
+
+          var weeks = d.weeks || [];
+          if (!weeks.length) {
+            listEl.innerHTML = '<div style="padding:0.7rem; border-radius:0.85rem; background:rgba(245,158,11,0.14); border:1px solid rgba(251,191,36,0.35); font-size:0.73rem; color:#FDE68A;">Tiada tab minggu (cth: M1 ISNIN...) dijumpai lagi. Guna <strong>Import Salinan Sheet Semasa</strong> di bawah.</div>';
+          } else {
+            listEl.innerHTML = weeks.map(function (wk) {
+              return '<div style="padding:0.72rem; border-radius:0.9rem; background:rgba(15,23,42,0.88); border:1px solid rgba(255,255,255,0.14); display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">' +
+                '<div style="min-width:0; flex:1;">' +
+                  '<div style="font-size:0.82rem; font-weight:800;">Minggu ' + wk.weekNum + ' <span class="badge-p b-blue" style="font-size:0.62rem;">' + wk.tabCount + ' tab</span>' + (wk.alreadyImported ? ' <span class="badge-p b-amber" style="font-size:0.6rem;">Ganti</span>' : '') + '</div>' +
+                  '<div style="font-size:0.68rem; color:#94A3B8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + esc((wk.subjekList || []).join(', ') || wk.tarikhMula || 'RPH Mingguan') + '</div>' +
+                '</div>' +
+                '<button type="button" class="btn-pill-sm btn-pill-green" style="padding:0.36rem 0.72rem; font-size:0.72rem;" onclick="window._mImportSmartWeek(' + wk.weekNum + ',\'weekTabs\')"><i class="bi bi-cloud-download-fill"></i> Import</button>' +
+              '</div>';
+            }).join('');
+          }
+          manualBox.classList.remove('hidden');
+        } catch (err) {
+          listEl.innerHTML = '<div style="padding:0.7rem; border-radius:0.85rem; background:rgba(239,68,68,0.14); border:1px solid rgba(248,113,113,0.35); font-size:0.73rem; color:#FCA5A5;">⚠️ ' + esc(err.message) + '</div>';
+          manualBox.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="bi bi-search"></i> Imbas';
+        }
+      }
+
       /* ================== GLOBAL HANDLERS ================== */
       window._mCloseSheets = function () {
+        mPersistPrevPos();
+        mTeardownPdf();
+        document.body.style.overflow = '';
         state.sheetOpen = false;
-        ['recordSheetBackdrop','verifySheetBackdrop','appSheetBackdrop','previewSheetBackdrop'].forEach(function (id) { $(id).classList.remove('open'); });
+        ['recordSheetBackdrop','verifySheetBackdrop','appSheetBackdrop','previewSheetBackdrop','importRphSheetBackdrop'].forEach(function (id) { $(id).classList.remove('open'); });
         $('mPrevFrame').src = 'about:blank';
+      };
+      window._mOpenImportSmartRph = function () {
+        if (state.guestMode) { toast('Sila log masuk PIN untuk import RPH.', true); return; }
+        var sel = $('mSmartRphFallbackWeek');
+        if (!sel.options.length) {
+          for (var w = 1; w <= 42; w++) {
+            var opt = document.createElement('option');
+            opt.value = String(w);
+            opt.textContent = 'Minggu ' + w;
+            sel.appendChild(opt);
+          }
+        }
+        document.body.style.overflow = 'hidden';
+        state.sheetOpen = true;
+        $('importRphSheetBackdrop').classList.add('open');
+        mRunScanSmartRph();
+      };
+      window._mImportSmartWeek = async function (weekNum, mode) {
+        var fmt = $('mSmartRphFormat').value || 'sheet';
+        var st = $('mSmartRphStatus').value || 'Draf';
+        setFullLoader(true, 'Mengimport RPH Minggu ' + weekNum + '...', 'Menyalin ke folder 04_RPH_Mingguan & Sheet');
+        try {
+          var res = await apiCall('importSmartRphWeek', {
+            sheetUrl: $('mSmartRphUrl').value.trim(),
+            weekNum: weekNum,
+            exportFormat: fmt,
+            mode: mode || 'weekTabs',
+            statusHantar: st
+          });
+          if (res.data && res.data.rows) state.data.rph = res.data.rows;
+          window._mCloseSheets();
+          await silentRefresh(false);
+          toast(res.message || ('RPH Minggu ' + weekNum + ' berjaya diimport!'));
+        } catch (err) {
+          toast(err.message, true);
+        } finally {
+          setFullLoader(false);
+        }
+      };
+      window._mShareClassroom = function (idRekod) {
+        var row = ((state.data && state.data.rph) || []).find(function (r) { return r.ID_Rekod === idRekod; });
+        if (!row) { toast('Rekod RPH tidak ditemui.', true); return; }
+        var url = row.URL_Fail || (row.File_ID ? ('https://drive.google.com/file/d/' + row.File_ID + '/view') : '');
+        if (!url) { toast('Tiada fail RPH dilampirkan.', true); return; }
+        var title = 'e-BRM ' + (row.Minggu || row.ID_Rekod) + (row.Subjek ? (' • ' + row.Subjek) : '');
+        var body = (row.Kelas ? ('Kelas: ' + row.Kelas + '\n') : '') + (row.Tajuk_SK_SP || 'Fail RPH Mingguan e-BRM MIA');
+        var shareUrl = 'https://classroom.google.com/share?url=' + encodeURIComponent(url) +
+          '&title=' + encodeURIComponent(title) +
+          '&body=' + encodeURIComponent(body.slice(0, 260));
+        window.open(shareUrl, '_blank', 'noopener');
+        toast('Google Classroom dibuka!');
       };
       window._mLock = lockApp;
       window._mOpenMod = function (k) { state.activeModKey = k; state.subFilter = 'SEMUA'; switchTab('modul'); };
@@ -1772,12 +2196,31 @@
         state.subFilter = flt || 'SEMUA';
         switchTab('modul');
       };
-      window._mPreview = function (title, prevUrl, extUrl) {
-        $('mPrevTitle').textContent = title || 'Pratonton';
-        $('mPrevFrame').src = prevUrl || 'about:blank';
-        $('mPrevExt').href = extUrl || prevUrl || '#';
+      window._mPreview = function (title, prevUrl, extUrl, fileId) {
+        mTeardownPdf();
+        mpState.title = title || 'Pratonton';
+        mpState.prevUrl = prevUrl || 'about:blank';
+        mpState.extUrl = extUrl || prevUrl || '#';
+        mpState.fileId = String(fileId || '').trim();
+
+        $('mPrevTitle').textContent = mpState.title;
+        $('mPrevExt').href = mpState.extUrl;
+
+        var useSmart = !!mpState.fileId && !state.guestMode && !!state.pin;
+        $('mPrevToolbar').classList.toggle('hidden', !useSmart);
+        $('mPrevClassBtn').classList.toggle('hidden', !mpState.fileId);
+
+        document.body.style.overflow = 'hidden';
         state.sheetOpen = true;
         $('previewSheetBackdrop').classList.add('open');
+
+        if (useSmart) {
+          mOpenSmartPreview();
+        } else {
+          $('mPrevSmartWrap').classList.add('hidden');
+          $('mPrevFrame').classList.remove('hidden');
+          $('mPrevFrame').src = mpState.prevUrl;
+        }
       };
 
       /* ================== INIT EVENTS ================== */
@@ -2111,7 +2554,52 @@
           } catch (err) { toast(err.message, true); } finally { setFullLoader(false); btn.disabled = false; }
         });
 
-        ['recordSheetBackdrop','verifySheetBackdrop','appSheetBackdrop','previewSheetBackdrop'].forEach(function (id) {
+        $('mBtnImportSmartRph').addEventListener('click', window._mOpenImportSmartRph);
+        $('mBtnScanSmartRph').addEventListener('click', mRunScanSmartRph);
+        $('mBtnImportFallbackWeek').addEventListener('click', function () {
+          window._mImportSmartWeek(parseInt($('mSmartRphFallbackWeek').value, 10) || 1, 'allNonSystem');
+        });
+        $('mPrevLockBtn').addEventListener('click', function () {
+          mpState.locked = !mpState.locked;
+          mUpdateLockBtn();
+          if (mpState.fileId) mSavePrevPos(mpState.fileId, { locked: mpState.locked });
+          toast(mpState.locked ? 'Kedudukan skrol dikunci!' : 'Kunci posisi dimatikan.');
+        });
+        $('mPrevTopBtn').addEventListener('click', function () {
+          $('mPrevSmartWrap').scrollTop = 0;
+          mpState.curPage = 1;
+          mPersistPrevPos();
+        });
+        $('mPrevZoomIn').addEventListener('click', async function () {
+          if (!mPrevMem[mpState.fileId] || !mPrevMem[mpState.fileId]._bytes) return;
+          mPersistPrevPos();
+          mpState.zoom = Math.min(2.2, +(mpState.zoom + 0.2).toFixed(1));
+          mSavePrevPos(mpState.fileId, { zoom: mpState.zoom });
+          await mMountPdfDoc(mPrevMem[mpState.fileId]._bytes, mGetPrevPos(mpState.fileId));
+        });
+        $('mPrevZoomOut').addEventListener('click', async function () {
+          if (!mPrevMem[mpState.fileId] || !mPrevMem[mpState.fileId]._bytes) return;
+          mPersistPrevPos();
+          mpState.zoom = Math.max(0.7, +(mpState.zoom - 0.2).toFixed(1));
+          mSavePrevPos(mpState.fileId, { zoom: mpState.zoom });
+          await mMountPdfDoc(mPrevMem[mpState.fileId]._bytes, mGetPrevPos(mpState.fileId));
+        });
+        $('mPrevModeBtn').addEventListener('click', function () {
+          if (mpState.mode === 'smart') mSwitchPrevIframe();
+          else mOpenSmartPreview();
+        });
+        $('mPrevClassBtn').addEventListener('click', function () {
+          if (!mpState.extUrl || mpState.extUrl === '#') return;
+          var shareUrl = 'https://classroom.google.com/share?url=' + encodeURIComponent(mpState.extUrl) +
+            '&title=' + encodeURIComponent(mpState.title || 'Fail e-BRM MIA');
+          window.open(shareUrl, '_blank', 'noopener');
+        });
+        $('mPrevSmartWrap').addEventListener('scroll', function () {
+          clearTimeout(mpState.saveTimer);
+          mpState.saveTimer = setTimeout(mPersistPrevPos, 150);
+        }, { passive: true });
+
+        ['recordSheetBackdrop','verifySheetBackdrop','appSheetBackdrop','previewSheetBackdrop','importRphSheetBackdrop'].forEach(function (id) {
           $(id).addEventListener('click', function (ev) { if (ev.target === this) window._mCloseSheets(); });
         });
 
