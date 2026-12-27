@@ -580,10 +580,10 @@
         <button type="button" class="num-key sub" id="pinDelBtn"><i class="bi bi-backspace"></i></button>
       </div>
 
-      <!-- Pintasan Terus 5 Web App di Skrin Kunci -->
+      <!-- Pintasan Terus Web App di Skrin Kunci -->
       <div class="lock-quick-apps">
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.55rem;">
-          <span style="font-size:0.72rem; font-weight:800; color:#E2E8F0;"><i class="bi bi-rocket-takeoff-fill" style="color:#38BDF8;"></i> Pintasan 5 Web App MIA</span>
+          <span style="font-size:0.72rem; font-weight:800; color:#E2E8F0;"><i class="bi bi-rocket-takeoff-fill" style="color:#38BDF8;"></i> Pintasan <span id="lockAppsCount">6</span> Web App MIA</span>
           <button type="button" id="btnGuestApps" class="btn-pill-sm btn-pill-blue" style="padding:0.22rem 0.6rem; font-size:0.68rem;">Buka Hab App</button>
         </div>
         <div class="lock-apps-scroll" id="lockQuickAppsStrip"></div>
@@ -600,7 +600,7 @@
               <span>e-BRM MIA</span>
               <span id="liveSyncPill" class="badge-p b-green" style="font-size:0.62rem;">Live</span>
             </div>
-            <div id="mHeaderSub" style="font-size:0.7rem; color:#94A3B8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">SMK Bagan Terap • 7 Modul &amp; 5 App</div>
+            <div id="mHeaderSub" style="font-size:0.7rem; color:#94A3B8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">SMK Bagan Terap • 7 Modul &amp; <span id="mHeaderAppsCount">6</span> App</div>
           </div>
         </div>
         <div style="display:flex; align-items:center; gap:0.42rem;">
@@ -616,93 +616,105 @@
             <div id="heroFlashRing" class="hero-flash-ring"></div>
             <div id="heroStage" class="hero-stage" style="width:100%;"></div>
           </div>
-          <div id="heroDots" class="dots-bar" style="margin-bottom:0.9rem;"></div>
+          <div id="heroDots" class="dots-bar" style="margin-bottom:0.7rem;"></div>
 
-          <!-- KPI Pantas -->
-          <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:0.55rem; margin-bottom:0.85rem;">
-            <div class="glass-box" style="padding:0.72rem; text-align:center;">
-              <div style="font-size:0.66rem; color:#94A3B8; font-weight:600;">Rekod</div>
-              <div id="mKpiTotal" style="font-size:1.3rem; font-weight:800; margin-top:2px;">0</div>
+          <!-- Ringkasan KPI + Pautan Drive & Sheet (1 Kad Padat & Kemas) -->
+          <div class="glass-box" style="padding:0.65rem 0.72rem; margin-bottom:0.68rem;">
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:0.4rem; text-align:center;">
+              <div>
+                <div style="font-size:0.63rem; color:#94A3B8; font-weight:600;">Rekod</div>
+                <div id="mKpiTotal" style="font-size:1.18rem; font-weight:800; line-height:1.2;">0</div>
+              </div>
+              <div style="border-left:1px solid rgba(255,255,255,0.08); border-right:1px solid rgba(255,255,255,0.08);">
+                <div style="font-size:0.63rem; color:#94A3B8; font-weight:600;">RPH Sah</div>
+                <div id="mKpiRph" style="font-size:1.18rem; font-weight:800; color:#86EFAC; line-height:1.2;">0/42</div>
+              </div>
+              <div>
+                <div style="font-size:0.63rem; color:#94A3B8; font-weight:600;">SPLKPM</div>
+                <div id="mKpiLadap" style="font-size:1.18rem; font-weight:800; color:#FDE68A; line-height:1.2;">0j</div>
+              </div>
             </div>
-            <div class="glass-box" style="padding:0.72rem; text-align:center;">
-              <div style="font-size:0.66rem; color:#94A3B8; font-weight:600;">RPH Sah</div>
-              <div id="mKpiRph" style="font-size:1.3rem; font-weight:800; color:#86EFAC; margin-top:2px;">0/42</div>
-            </div>
-            <div class="glass-box" style="padding:0.72rem; text-align:center;">
-              <div style="font-size:0.66rem; color:#94A3B8; font-weight:600;">SPLKPM</div>
-              <div id="mKpiLadap" style="font-size:1.3rem; font-weight:800; color:#FDE68A; margin-top:2px;">0j</div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.45rem; margin-top:0.55rem; padding-top:0.52rem; border-top:1px solid rgba(255,255,255,0.08);">
+              <a id="mLinkDrive" href="https://drive.google.com/" target="_blank" rel="noopener" class="btn-tactile" style="padding:0.42rem 0.6rem; font-size:0.73rem;">
+                <i class="bi bi-google" style="color:#38BDF8;"></i> Folder Drive
+              </a>
+              <a id="mLinkSheet" href="https://docs.google.com/spreadsheets/d/1oieLlR1WP822eBhLqBGIWGXEUN4kuD3kGNjrG4d3l9s/edit" target="_blank" rel="noopener" class="btn-tactile" style="padding:0.42rem 0.6rem; font-size:0.73rem;">
+                <i class="bi bi-file-earmark-spreadsheet-fill" style="color:#4ADE80;"></i> Google Sheet
+              </a>
             </div>
           </div>
 
-          <!-- Pautan Terus Drive & Sheet -->
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.55rem; margin-bottom:0.85rem;">
-            <a id="mLinkDrive" href="https://drive.google.com/" target="_blank" rel="noopener" class="btn-tactile">
-              <i class="bi bi-google" style="color:#38BDF8;"></i> Folder Drive
-            </a>
-            <a id="mLinkSheet" href="https://docs.google.com/spreadsheets/d/1oieLlR1WP822eBhLqBGIWGXEUN4kuD3kGNjrG4d3l9s/edit" target="_blank" rel="noopener" class="btn-tactile">
-              <i class="bi bi-file-earmark-spreadsheet-fill" style="color:#4ADE80;"></i> Google Sheet
-            </a>
-          </div>
+          <!-- PEMBANTU AI MIA (BOLEH LIPAT — RINGKAS DI PAPARAN UTAMA) -->
+          <div class="glass-box" style="padding:0.68rem 0.8rem; margin-bottom:0.68rem; border-color:rgba(236,72,153,0.32);">
+            <div id="mAiToggleHeader" style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; cursor:pointer;">
+              <div style="display:flex; align-items:center; gap:0.48rem; min-width:0;">
+                <span style="width:28px; height:28px; border-radius:9px; background:linear-gradient(135deg,#EC4899,#8B5CF6); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
+                  <i class="bi bi-stars" style="color:#FFF; font-size:0.82rem;"></i>
+                </span>
+                <div style="min-width:0;">
+                  <div style="font-size:0.78rem; font-weight:800; line-height:1.15;">Pembantu AI MIA</div>
+                  <div style="font-size:0.65rem; color:#94A3B8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Auto-simpan 1 ayat, OCR sijil &amp; tanya rekod</div>
+                </div>
+              </div>
+              <button type="button" id="mAiToggleBtn" class="btn-pill-sm" style="padding:0.24rem 0.62rem; font-size:0.66rem; flex-shrink:0;">
+                <i class="bi bi-chevron-down" id="mAiToggleIcon"></i> Buka
+              </button>
+            </div>
 
-          <!-- PEMBANTU AI MIA (AUTO-SIMPAN 1 AYAT, KAMERA OCR & TANYA REKOD) -->
-          <div class="glass-box" style="padding:0.88rem; margin-bottom:0.85rem; border-color:rgba(236,72,153,0.32);">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:0.4rem; margin-bottom:0.55rem;">
-              <span style="font-size:0.78rem; font-weight:800; display:inline-flex; align-items:center; gap:5px;">
-                <i class="bi bi-stars" style="color:#F472B6;"></i> Pembantu AI MIA
-              </span>
-              <div style="display:flex; gap:4px;">
+            <div id="mAiCollapsibleBody" class="hidden" style="margin-top:0.6rem; padding-top:0.58rem; border-top:1px solid rgba(255,255,255,0.08);">
+              <div style="display:flex; gap:4px; margin-bottom:0.5rem;">
                 <button type="button" id="mAiTabSave" class="chip-btn active" style="padding:0.24rem 0.62rem; font-size:0.66rem;">⚡ Auto-Simpan</button>
                 <button type="button" id="mAiTabAsk" class="chip-btn" style="padding:0.24rem 0.62rem; font-size:0.66rem;">💬 Tanya AI</button>
               </div>
-            </div>
 
-            <form id="mAiForm" style="display:flex; gap:0.38rem; align-items:center;">
-              <input type="file" id="mAiCamInput" accept="image/*" capture="environment" class="hidden">
-              <button type="button" id="mAiCamBtn" class="icon-circle-btn" style="width:38px; height:38px; flex-shrink:0;" title="Snap Sijil / Surat (OCR)">
-                <i class="bi bi-camera-fill" style="color:#38BDF8;"></i>
-              </button>
-              <button type="button" id="mAiMicBtn" class="icon-circle-btn" style="width:38px; height:38px; flex-shrink:0;" title="Cakap Arahan (Suara BM)">
-                <i class="bi bi-mic-fill" style="color:#F472B6;"></i>
-              </button>
-              <input type="text" id="mAiInput" class="f-input" style="padding:0.56rem 0.72rem; font-size:0.79rem; min-width:0;" placeholder="Taip / cakap: Relief kelas 5 Sains...">
-              <button type="submit" id="mAiSendBtn" class="btn-neon" style="padding:0.56rem 0.82rem; border-radius:0.85rem; flex-shrink:0;">
-                <i class="bi bi-send-fill"></i>
-              </button>
-            </form>
+              <form id="mAiForm" style="display:flex; gap:0.38rem; align-items:center;">
+                <input type="file" id="mAiCamInput" accept="image/*" capture="environment" class="hidden">
+                <button type="button" id="mAiCamBtn" class="icon-circle-btn" style="width:36px; height:36px; flex-shrink:0;" title="Snap Sijil / Surat (OCR)">
+                  <i class="bi bi-camera-fill" style="color:#38BDF8;"></i>
+                </button>
+                <button type="button" id="mAiMicBtn" class="icon-circle-btn" style="width:36px; height:36px; flex-shrink:0;" title="Cakap Arahan (Suara BM)">
+                  <i class="bi bi-mic-fill" style="color:#F472B6;"></i>
+                </button>
+                <input type="text" id="mAiInput" class="f-input" style="padding:0.52rem 0.7rem; font-size:0.78rem; min-width:0;" placeholder="Taip / cakap: Relief kelas 5 Sains...">
+                <button type="submit" id="mAiSendBtn" class="btn-neon" style="padding:0.52rem 0.78rem; border-radius:0.85rem; flex-shrink:0;">
+                  <i class="bi bi-send-fill"></i>
+                </button>
+              </form>
 
-            <div id="mAiCamTag" class="hidden" style="font-size:0.7rem; color:#7DD3FC; margin-top:0.42rem;"></div>
+              <div id="mAiCamTag" class="hidden" style="font-size:0.7rem; color:#7DD3FC; margin-top:0.42rem;"></div>
 
-            <div class="chips-scroll" style="margin-top:0.5rem;">
-              <button type="button" class="chip-btn" style="padding:0.26rem 0.64rem; font-size:0.66rem;" onclick="window._mAiSample('save','Relief kelas 5 Sains waktu 3-4 ganti Cikgu Siti, murid buat latihan rumusan')">⚡ Relief 5 Sains</button>
-              <button type="button" class="chip-btn" style="padding:0.26rem 0.64rem; font-size:0.66rem;" onclick="window._mAiSample('save','Sijil Bengkel AI Pendidikan PPD 6 jam hari ini')">🏅 Sijil LADAP 6j</button>
-              <button type="button" class="chip-btn" style="padding:0.26rem 0.64rem; font-size:0.66rem;" onclick="window._mAiSample('ask','Berapa jam SPLKPM saya dan minggu RPH mana belum dihantar?')">📊 Status e-BRM</button>
-              <button type="button" class="chip-btn" style="padding:0.26rem 0.64rem; font-size:0.66rem;" onclick="window._mAiSample('ask','Sediakan laporan ringkas mingguan e-BRM saya untuk dihantar ke PK Pentadbiran')">📝 Laporan</button>
-            </div>
-
-            <div id="mAiReplyBox" class="hidden" style="margin-top:0.6rem; padding:0.72rem; border-radius:0.9rem; background:rgba(6,10,22,0.86); border:1px solid rgba(255,255,255,0.16); font-size:0.76rem; line-height:1.48; white-space:pre-wrap;">
-              <div id="mAiReplyText"></div>
-              <div id="mAiAuthHint" class="hidden" style="margin-top:0.55rem; padding-top:0.5rem; border-top:1px dashed rgba(255,255,255,0.14);">
-                <a href="https://script.google.com/d/1dBSal1Xxzq8t3NZaFgbhtU5StRagvhH92RdKmrLVDxy2BIzJvdEAgWbl/edit" target="_blank" rel="noopener" class="btn-pill-sm btn-pill-blue" style="display:inline-flex; align-items:center; gap:5px; text-decoration:none; padding:0.32rem 0.72rem; font-size:0.68rem;">
-                  <i class="bi bi-lightning-charge-fill"></i> Aktifkan Claude Penuh (Run aiTestConnection)
-                </a>
+              <div class="chips-scroll" style="margin-top:0.48rem;">
+                <button type="button" class="chip-btn" style="padding:0.24rem 0.6rem; font-size:0.65rem;" onclick="window._mAiSample('save','Relief kelas 5 Sains waktu 3-4 ganti Cikgu Siti, murid buat latihan rumusan')">⚡ Relief 5 Sains</button>
+                <button type="button" class="chip-btn" style="padding:0.24rem 0.6rem; font-size:0.65rem;" onclick="window._mAiSample('save','Sijil Bengkel AI Pendidikan PPD 6 jam hari ini')">🏅 Sijil LADAP 6j</button>
+                <button type="button" class="chip-btn" style="padding:0.24rem 0.6rem; font-size:0.65rem;" onclick="window._mAiSample('ask','Berapa jam SPLKPM saya dan minggu RPH mana belum dihantar?')">📊 Status e-BRM</button>
+                <button type="button" class="chip-btn" style="padding:0.24rem 0.6rem; font-size:0.65rem;" onclick="window._mAiSample('ask','Sediakan laporan ringkas mingguan e-BRM saya untuk dihantar ke PK Pentadbiran')">📝 Laporan</button>
               </div>
-              <div style="display:flex; justify-content:flex-end; gap:0.4rem; margin-top:0.5rem;">
-                <button type="button" id="mAiCopyBtn" class="btn-pill-sm btn-pill-blue" style="padding:0.22rem 0.6rem; font-size:0.66rem;"><i class="bi bi-clipboard"></i> Salin</button>
-                <button type="button" id="mAiCloseReply" class="btn-pill-sm" style="padding:0.22rem 0.6rem; font-size:0.66rem;">Tutup</button>
+
+              <div id="mAiReplyBox" class="hidden" style="margin-top:0.55rem; padding:0.7rem; border-radius:0.9rem; background:rgba(6,10,22,0.86); border:1px solid rgba(255,255,255,0.16); font-size:0.76rem; line-height:1.48; white-space:pre-wrap;">
+                <div id="mAiReplyText"></div>
+                <div id="mAiAuthHint" class="hidden" style="margin-top:0.55rem; padding-top:0.5rem; border-top:1px dashed rgba(255,255,255,0.14);">
+                  <a href="https://script.google.com/d/1dBSal1Xxzq8t3NZaFgbhtU5StRagvhH92RdKmrLVDxy2BIzJvdEAgWbl/edit" target="_blank" rel="noopener" class="btn-pill-sm btn-pill-blue" style="display:inline-flex; align-items:center; gap:5px; text-decoration:none; padding:0.32rem 0.72rem; font-size:0.68rem;">
+                    <i class="bi bi-lightning-charge-fill"></i> Aktifkan Claude Penuh (Run aiTestConnection)
+                  </a>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:0.4rem; margin-top:0.5rem;">
+                  <button type="button" id="mAiCopyBtn" class="btn-pill-sm btn-pill-blue" style="padding:0.22rem 0.6rem; font-size:0.66rem;"><i class="bi bi-clipboard"></i> Salin</button>
+                  <button type="button" id="mAiCloseReply" class="btn-pill-sm" style="padding:0.22rem 0.6rem; font-size:0.66rem;">Tutup</button>
+                </div>
               </div>
             </div>
           </div>
 
           <!-- 1. Kad Fokus RPH Minggu Semasa -->
-          <div id="mRphFocusCard" class="glass-box" style="padding:0.9rem; margin-bottom:0.8rem;"></div>
+          <div id="mRphFocusCard" class="glass-box" style="padding:0.82rem; margin-bottom:0.68rem;"></div>
 
-          <!-- 2. Kad Amaran Pintar & Sasaran SPLKPM -->
-          <div id="mSmartAlertsCard" class="glass-box" style="padding:0.85rem; margin-bottom:0.8rem;"></div>
+          <!-- 2. Jalur Amaran Pintar & Sasaran SPLKPM (Ringkas) -->
+          <div id="mSmartAlertsCard" class="glass-box" style="padding:0.72rem 0.82rem; margin-bottom:0.68rem;"></div>
 
           <!-- 3. Suapan Aktiviti & Rekod Terkini -->
-          <div class="glass-box" style="padding:0.85rem;">
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.55rem;">
-              <span style="font-size:0.78rem; font-weight:800;"><i class="bi bi-clock-history" style="color:#C084FC;"></i> Aktiviti &amp; Rekod Terkini</span>
+          <div class="glass-box" style="padding:0.8rem;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.5rem;">
+              <span style="font-size:0.76rem; font-weight:800;"><i class="bi bi-clock-history" style="color:#C084FC;"></i> Aktiviti Terkini</span>
               <button type="button" id="mBtnGotoModul" class="btn-pill-sm" style="padding:0.2rem 0.62rem; font-size:0.66rem;">Buka Modul</button>
             </div>
             <div id="mRecentFeed"></div>
@@ -737,11 +749,11 @@
           <div id="mRecordsList"></div>
         </section>
 
-        <!-- TAB 3: HAB APLIKASI (5 WEB APP) -->
+        <!-- TAB 3: HAB APLIKASI (WEB APP MIA) -->
         <section id="viewApps" class="hidden">
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.75rem;">
             <div>
-              <div style="font-size:1.05rem; font-weight:800;">Hab 5 Web App MIA</div>
+              <div style="font-size:1.05rem; font-weight:800;">Hab <span id="mAppsCountTitle">6</span> Web App MIA</div>
               <div style="font-size:0.72rem; color:#94A3B8;">Auto-segerak dengan tab Hab Aplikasi di Sheet</div>
             </div>
             <button type="button" id="mBtnAddApp" class="btn-neon" style="padding:0.48rem 0.85rem; font-size:0.76rem; border-radius:999px;">
@@ -985,7 +997,8 @@
         { id: 'APP-02', nama: 'Studio MIA', keterangan: 'Studio pembina prompt & alat produktiviti AI peribadi MIA.', url: 'https://script.google.com/macros/s/AKfycbz73RBnud_UiFU388FCqYdo2beEaaECsoNARxATnKf7irwowfknX5LZ6gU1OC-4wKI/exec', ikon: 'bi-magic', warna: '#8B5CF6', kategori: 'AI & Produktiviti', aktif: true, susunan: 2, previewStatus: 'ok' },
         { id: 'APP-03', nama: 'Panitia PJPK', keterangan: 'Portal pengurusan panitia, aset dan aktiviti PJPK sekolah.', url: 'https://script.google.com/macros/s/AKfycbz2H67q4rjKg6yCI4CCx-Is9UrRwDVApM2Wu8TyWnA0lruAdmF1aP4ZA7nchDlySAJn/exec', ikon: 'bi-dribbble', warna: '#EA580C', kategori: 'Panitia PJPK', aktif: true, susunan: 3, previewStatus: 'ok' },
         { id: 'APP-04', nama: 'RPM PJPK', keterangan: 'Tapak Rancangan Pengajaran Mingguan PJPK secara digital.', url: 'https://idhamaris-gif.github.io/tapak-rpm-pjk-digital/', ikon: 'bi-clipboard2-pulse', warna: '#0EA5E9', kategori: 'Kurikulum PJPK', aktif: true, susunan: 4, previewStatus: 'ok' },
-        { id: 'APP-05', nama: 'Smart RPH MIA', keterangan: 'Penjana dan simpanan Rancangan Pengajaran Harian pintar MIA.', url: 'https://script.google.com/macros/s/AKfycbwCwRM-0ST9olmj05qXpkhsCbPQwxEpObQt05fa74hOLM3bzxiUWbgqSRgtRrr88nZz/exec', ikon: 'bi-journal-richtext', warna: '#16A34A', kategori: 'RPH Digital', aktif: true, susunan: 5, previewStatus: 'visual' }
+        { id: 'APP-05', nama: 'Smart RPH MIA', keterangan: 'Penjana dan simpanan Rancangan Pengajaran Harian pintar MIA.', url: 'https://script.google.com/macros/s/AKfycbwCwRM-0ST9olmj05qXpkhsCbPQwxEpObQt05fa74hOLM3bzxiUWbgqSRgtRrr88nZz/exec', ikon: 'bi-journal-richtext', warna: '#16A34A', kategori: 'RPH Digital', aktif: true, susunan: 5, previewStatus: 'visual' },
+        { id: 'APP-06', nama: 'Sistem Analisis Prestasi', keterangan: 'Analisis keputusan peperiksaan, TOV/ETR dan prestasi murid.', url: 'https://script.google.com/macros/s/AKfycby9oHYdXF2vs4ep42wLCPJlkc9D_Jb8xO584YdO0SjixcEnaINbvymbV6OITdw72zlo/exec', ikon: 'bi-graph-up-arrow', warna: '#14B8A6', kategori: 'Analisis Prestasi', aktif: true, susunan: 6, previewStatus: 'visual' }
       ];
 
       var FORM_SCHEMAS = {
@@ -1209,11 +1222,12 @@
             stat: m.isWeeklyRph ? (((state.stats.counts && state.stats.counts[m.key]) || 0) + '/42M') : (((state.stats.counts && state.stats.counts[m.key]) || 0) + ' Rekod')
           };
         });
+        var appList = (state.apps && state.apps.length) ? state.apps : DEFAULT_APPS;
         list.push({
-          key: 'apps', tag: 'Hab Web App', title: '5 Aplikasi Binaan MIA',
-          sub: 'Hab Bitara BM, Studio MIA, Panitia PJPK, RPM PJPK & Smart RPH MIA',
+          key: 'apps', tag: 'Hab Web App', title: appList.length + ' Aplikasi Binaan MIA',
+          sub: appList.map(function (a) { return a.nama; }).join(', '),
           icon: 'bi-grid-1x2-fill', a1: '#2563EB', a2: '#06B6D4', photo: MIA_PHOTOS[4],
-          stat: state.apps.length + ' App'
+          stat: appList.length + ' App'
         });
         return list;
       }
@@ -1690,6 +1704,10 @@
       }
 
       function renderAppsView() {
+        var cnt = String((state.apps && state.apps.length) || DEFAULT_APPS.length);
+        ['lockAppsCount', 'mHeaderAppsCount', 'mAppsCountTitle'].forEach(function (id) {
+          var n = $(id); if (n) n.textContent = cnt;
+        });
         var el = $('mAppsList');
         el.innerHTML = state.apps.map(function (a) {
           var col = a.warna || '#2563EB';
@@ -2274,6 +2292,21 @@
         var mAiBusy = false;
         var mVoiceRec = null;
         var mVoiceActive = false;
+
+        function toggleMobileAi(forceOpen) {
+          var body = $('mAiCollapsibleBody');
+          var btn = $('mAiToggleBtn');
+          if (!body) return;
+          var willOpen = (typeof forceOpen === 'boolean') ? forceOpen : body.classList.contains('hidden');
+          body.classList.toggle('hidden', !willOpen);
+          if (btn) btn.innerHTML = '<i class="bi ' + (willOpen ? 'bi-chevron-up' : 'bi-chevron-down') + '" id="mAiToggleIcon"></i> ' + (willOpen ? 'Tutup' : 'Buka');
+          if (willOpen && $('mAiInput')) setTimeout(function () { $('mAiInput').focus(); }, 60);
+        }
+        $('mAiToggleHeader').addEventListener('click', function (ev) {
+          if (ev.target && ev.target.closest && ev.target.closest('#mAiToggleBtn')) return;
+          toggleMobileAi();
+        });
+        $('mAiToggleBtn').addEventListener('click', function () { toggleMobileAi(); });
 
         function setAiMode(mode) {
           mAiMode = mode;

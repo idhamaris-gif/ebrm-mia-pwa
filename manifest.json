@@ -1,7 +1,7 @@
 {
   "name": "e-BRM MIA — Buku Rekod Mengajar Digital",
   "short_name": "e-BRM MIA",
-  "description": "Aplikasi Mudah Alih Khas Telefon untuk e-BRM 7 Modul, RPH 42 Minggu & Hab 5 Web App Muhd Idham Aris.",
+  "description": "Aplikasi Mudah Alih Khas Telefon untuk e-BRM 7 Modul, RPH 42 Minggu & Hab 6 Web App Muhd Idham Aris.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -29,7 +29,7 @@
       "url": "./?tab=modul&mod=rph"
     },
     {
-      "name": "Hab 5 Web App MIA",
+      "name": "Hab 6 Web App MIA",
       "short_name": "Hab App",
       "url": "./?tab=apps"
     }
