@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#060913">
+  <meta name="theme-color" content="#070B14">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>e-BRM MIA • Mobile PWA</title>
@@ -15,18 +15,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
   <style>
     :root {
-      --bg: #060913;
+      --bg: #070B14;
       --surface: rgba(16, 24, 44, 0.78);
       --surface-strong: rgba(12, 18, 34, 0.94);
       --border: rgba(255, 255, 255, 0.14);
       --text: #F8FAFC;
       --muted: #94A3B8;
-      --a1: #F0027F;
-      --a2: #7C3AED;
-      --glow: rgba(240, 2, 127, 0.44);
+      --a1: #059669;
+      --a2: #10B981;
+      --glow: rgba(16, 185, 129, 0.36);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -41,7 +44,7 @@
     /* Aurora Latar Khas Telefon */
     .aurora {
       position: fixed; inset: 0; z-index: -2; pointer-events: none; overflow: hidden;
-      background: radial-gradient(circle at 20% 10%, rgba(30, 41, 59, 0.6), #060913 72%);
+      background: radial-gradient(circle at 20% 10%, rgba(20, 32, 54, 0.56), #070B14 72%);
     }
     .orb {
       position: absolute; border-radius: 999px; filter: blur(85px); opacity: 0.52;
@@ -196,81 +199,213 @@
       backdrop-filter: blur(16px);
     }
 
-    /* Pentas Hero BESAR — 100% Bebas Z-Clipping / Terpotong di Chrome Android */
-    .hero-stage {
-      position: relative; height: 278px;
-      width: 100%;
-      margin: 0.1rem 0 0.6rem; overflow: hidden;
-      border-radius: 1.65rem;
+    /* ================= PENTAS WARNA GARANG PENUH + BLUR FOKUS ================= */
+    .vivid-hero-stage {
+      position: relative;
+      margin: -0.85rem -0.9rem 0.92rem -0.9rem;
+      border-radius: 0 0 28px 28px;
+      overflow: hidden;
+      min-height: 266px;
+      padding: 1.05rem 1.05rem 0.72rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(135deg, #059669 0%, #10b981 50%, #047857 100%);
+      box-shadow: 0 22px 46px -12px rgba(16, 185, 129, 0.32);
+      transition: background 0.8s ease, box-shadow 0.8s ease;
+      user-select: none;
+      touch-action: pan-y;
     }
-    .hero-flash-ring {
-      display: none;
+    .vivid-bg-layer {
+      position: absolute; inset: 0; z-index: 0;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      pointer-events: none;
     }
-
-    .hero-card {
-      position: absolute; inset: 0;
-      width: 100%; height: 100%; border-radius: 1.65rem;
-      padding: 1.15rem 1.2rem; color: #FFFFFF;
-      border: 1.5px solid rgba(255,255,255,0.28);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 16px 36px -10px rgba(2,6,23,0.65);
-      display: flex; flex-direction: column; justify-content: space-between;
-      transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.56s ease;
-      cursor: pointer; overflow: hidden;
-      opacity: 0; visibility: hidden; pointer-events: none; z-index: 1;
-      transform: translate3d(38px, 0, 0) scale(0.96);
+    .vivid-bg-layer.is-on { opacity: 1; }
+    .vivid-glow-tr {
+      position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      background: radial-gradient(circle at 88% 10%, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.10) 28%, transparent 58%);
     }
-    .hero-card.is-active {
-      opacity: 1; visibility: visible; pointer-events: auto; z-index: 10;
-      transform: translate3d(0, 0, 0) scale(1);
+    .vivid-glow-tl {
+      position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      background:
+        radial-gradient(circle at 10% 6%, rgba(255,255,255,0.18) 0%, transparent 48%),
+        linear-gradient(180deg, transparent 62%, rgba(7,11,20,0.28) 100%);
     }
-    .hero-card.is-leaving {
-      opacity: 0; visibility: visible; pointer-events: none; z-index: 5;
+    .vivid-hero-content {
+      position: relative; z-index: 3;
+      display: flex; flex-direction: column; gap: 0.55rem;
+      opacity: 1;
+      filter: blur(0px);
+      transform: translateY(0px) scale(1);
+      transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, filter, transform;
     }
-    /* Kilauan Cahaya Lembut (Tanpa overflow pelik) */
-    .hero-card::before {
-      content: ""; position: absolute; inset: 0;
-      background: radial-gradient(circle at 85% 15%, rgba(255,255,255,0.24), transparent 52%);
-      pointer-events: none; z-index: 1;
+    .vivid-hero-content.is-blur-out {
+      opacity: 0;
+      filter: blur(10px);
+      transform: translateY(-8px) scale(0.98);
+      transition-duration: 0.22s;
     }
-    .hero-spark {
-      position: absolute; border-radius: 999px; pointer-events: none; z-index: 1;
-      background: radial-gradient(circle, rgba(255,255,255,0.55), rgba(255,255,255,0) 70%);
+    .vivid-hero-content.is-blur-enter {
+      opacity: 0;
+      filter: blur(10px);
+      transform: translateY(10px) scale(0.98);
+      transition: none !important;
     }
-    .hero-spark.s1 { width: 96px; height: 96px; top: -24px; right: 24%; opacity: 0.22; }
-    .hero-spark.s2 { width: 68px; height: 68px; bottom: -18px; left: 12%; opacity: 0.18; }
-
-    .hero-face-wrap {
-      position: relative; width: 124px; height: 168px; flex-shrink: 0;
-      display: flex; align-items: flex-end; justify-content: center; z-index: 3;
+    .vivid-top-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.45rem;
     }
-    .hero-face-halo {
-      position: absolute; inset: 10px 4px 2px 4px; border-radius: 1.2rem;
-      background: rgba(255,255,255,0.16);
+    .vivid-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.68rem; font-weight: 800; letter-spacing: 0.01em;
+      color: #FFFFFF;
+      padding: 0.26rem 0.68rem; border-radius: 999px;
+      background: rgba(255,255,255,0.22);
       border: 1px solid rgba(255,255,255,0.32);
-      transform: rotate(-3deg);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     }
-    .hero-face {
-      position: relative; z-index: 2;
-      width: 118px; height: 160px; border-radius: 1.1rem;
+    .vivid-pill-dark {
+      background: rgba(7,11,20,0.34);
+      border-color: rgba(255,255,255,0.22);
+    }
+    .vivid-main-row {
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 0.65rem;
+    }
+    .vivid-text-col {
+      min-width: 0; flex: 1; padding-bottom: 0.25rem;
+    }
+    .vivid-title {
+      font-size: 1.32rem; font-weight: 800; color: #FFFFFF;
+      line-height: 1.14; letter-spacing: -0.02em;
+      text-shadow: 0 4px 16px rgba(7,11,20,0.24);
+    }
+    .vivid-sub {
+      font-size: 0.77rem; color: rgba(255,255,255,0.94);
+      line-height: 1.38; margin: 0.42rem 0 0.85rem;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .vivid-cta-btn {
+      background: #FFFFFF; color: #0F172A; font-family: inherit;
+      font-weight: 800; font-size: 0.78rem;
+      border: 0; border-radius: 999px;
+      padding: 0.56rem 1.08rem;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      box-shadow: 0 10px 24px rgba(7,11,20,0.28);
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.22,1,0.36,1), opacity 0.16s ease;
+    }
+    .vivid-cta-btn:active { transform: scale(0.94); }
+    .vivid-cutout-wrap {
+      position: relative; width: 122px; height: 164px; flex-shrink: 0;
+      display: flex; align-items: flex-end; justify-content: center;
+      margin-right: -4px; margin-bottom: -8px;
+    }
+    .vivid-cutout-img {
+      width: 122px; height: 164px;
       object-fit: cover; object-position: top center;
-      border: 1.5px solid rgba(255,255,255,0.44);
-      box-shadow: 0 12px 24px rgba(0,0,0,0.42);
+      background: transparent; border: 0;
+      border-radius: 22px 22px 0 0;
+      filter: drop-shadow(0 14px 20px rgba(7,11,20,0.44));
+      -webkit-mask-image: linear-gradient(to bottom, #000 66%, rgba(0,0,0,0.82) 82%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 66%, rgba(0,0,0,0.82) 82%, transparent 100%);
       animation: faceLevitate 5.5s ease-in-out infinite;
     }
     @keyframes faceLevitate {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-4px); }
     }
-    .hero-float-ico {
-      position: absolute; top: 0; right: -4px; z-index: 4;
-      width: 34px; height: 34px; border-radius: 0.78rem;
-      background: rgba(15,23,42,0.45); border: 1px solid rgba(255,255,255,0.42);
-      display: flex; align-items: center; justify-content: center; font-size: 0.98rem;
-      box-shadow: 0 6px 14px rgba(0,0,0,0.28);
+    @media (max-width: 375px) {
+      .vivid-hero-stage { min-height: 250px; padding: 0.95rem 0.9rem 0.65rem; }
+      .vivid-title { font-size: 1.18rem; }
+      .vivid-cutout-wrap, .vivid-cutout-img { width: 106px; height: 146px; }
     }
-    .dots-bar { display: flex; justify-content: center; gap: 6px; }
-    .dot-pill { width: 7px; height: 7px; border-radius: 999px; background: rgba(255,255,255,0.28); border: 0; padding: 0; transition: all 0.3s ease; }
-    .dot-pill.active { width: 26px; background: #FFFFFF; box-shadow: 0 0 10px rgba(255,255,255,0.65); }
+    .vivid-progress-bar {
+      position: relative; z-index: 4;
+      display: flex; align-items: center; gap: 5px;
+      margin-top: 0.55rem;
+    }
+    .vivid-seg-btn {
+      flex: 1; border: 0; background: transparent;
+      padding: 8px 0; cursor: pointer;
+      display: flex; align-items: center;
+    }
+    .vivid-seg-track {
+      width: 100%; height: 3.5px; border-radius: 999px;
+      background: rgba(255,255,255,0.28); overflow: hidden;
+    }
+    .vivid-seg-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: #FFFFFF;
+      box-shadow: 0 0 8px rgba(255,255,255,0.6);
+    }
+
+    /* ================= PEMBANTU AI MIA UNIVERSAL MULTIMODAL ================= */
+    .ai-mode-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.34rem;
+      margin-bottom: 0.55rem;
+    }
+    .ai-mode-btn {
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.05); color: #CBD5E1;
+      font-family: inherit; font-weight: 700; font-size: 0.66rem;
+      padding: 0.44rem 0.28rem; border-radius: 0.78rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      cursor: pointer; transition: all 0.16s ease; text-align: center; line-height: 1.15;
+    }
+    .ai-mode-btn i { font-size: 0.9rem; }
+    .ai-mode-btn.active {
+      background: linear-gradient(135deg, #7e22ce, #ec4899);
+      border-color: rgba(255,255,255,0.34); color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(168,85,247,0.34);
+    }
+    .ai-dropzone {
+      border: 1.5px dashed rgba(168,85,247,0.52);
+      background: linear-gradient(145deg, rgba(126,34,206,0.14), rgba(15,23,42,0.56));
+      border-radius: 0.95rem; padding: 0.62rem 0.7rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      cursor: pointer; transition: border-color 0.18s ease, background 0.18s ease;
+      margin-bottom: 0.48rem;
+    }
+    .ai-dropzone:active, .ai-dropzone.drag-over {
+      border-color: #EC4899; background: rgba(236,72,153,0.18);
+    }
+    .ai-chips-wrap {
+      display: flex; flex-wrap: wrap; gap: 0.34rem; margin-bottom: 0.48rem;
+    }
+    .ai-file-chip {
+      display: inline-flex; align-items: center; gap: 0.32rem; max-width: 100%;
+      padding: 0.28rem 0.46rem 0.28rem 0.42rem; border-radius: 0.72rem;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+      font-size: 0.66rem; color: #F8FAFC;
+    }
+    .ai-file-chip-name {
+      max-width: 132px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700;
+    }
+    .ai-file-chip-meta { font-size: 0.58rem; color: #94A3B8; white-space: nowrap; }
+    .ai-file-chip-tag {
+      font-size: 0.56rem; font-weight: 800; padding: 0.08rem 0.34rem; border-radius: 999px;
+      background: rgba(168,85,247,0.28); color: #E9D5FF; white-space: nowrap;
+    }
+    .ai-file-chip-rm {
+      border: 0; background: rgba(239,68,68,0.24); color: #FCA5A5;
+      width: 18px; height: 18px; border-radius: 999px; padding: 0;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 0.68rem; cursor: pointer; flex-shrink: 0;
+    }
+    .ai-result-meta {
+      background: rgba(126,34,206,0.16); border: 1px solid rgba(168,85,247,0.34);
+      border-radius: 0.78rem; padding: 0.55rem 0.65rem; margin-bottom: 0.45rem;
+      font-size: 0.7rem; line-height: 1.42; color: #F1F5F9;
+    }
+    .rec-audio-active {
+      background: linear-gradient(135deg, #DC2626, #F43F5E) !important;
+      border-color: rgba(255,255,255,0.65) !important;
+      animation: micPulse 1.1s ease-in-out infinite;
+    }
+    .rec-audio-active i { color: #FFFFFF !important; }
 
     .mic-listening {
       background: linear-gradient(135deg, #EC4899, #EF4444) !important;
@@ -612,11 +747,14 @@
       <main class="m-body">
         <!-- TAB 1: UTAMA -->
         <section id="viewUtama">
-          <div style="position:relative; display:flex; align-items:center; justify-content:center;">
-            <div id="heroFlashRing" class="hero-flash-ring"></div>
-            <div id="heroStage" class="hero-stage" style="width:100%;"></div>
+          <div id="vividHeroStage" class="vivid-hero-stage" role="region" aria-label="Pentas Modul e-BRM MIA">
+            <div id="vividBgA" class="vivid-bg-layer is-on"></div>
+            <div id="vividBgB" class="vivid-bg-layer"></div>
+            <div class="vivid-glow-tr"></div>
+            <div class="vivid-glow-tl"></div>
+            <div id="vividHeroContent" class="vivid-hero-content"></div>
+            <div id="vividProgressBar" class="vivid-progress-bar" role="tablist" aria-label="Kemajuan slaid"></div>
           </div>
-          <div id="heroDots" class="dots-bar" style="margin-bottom:0.7rem;"></div>
 
           <!-- Ringkasan KPI + Pautan Drive & Sheet (1 Kad Padat & Kemas) -->
           <div class="glass-box" style="padding:0.65rem 0.72rem; margin-bottom:0.68rem;">
@@ -644,62 +782,118 @@
             </div>
           </div>
 
-          <!-- PEMBANTU AI MIA (BOLEH LIPAT — RINGKAS DI PAPARAN UTAMA) -->
-          <div class="glass-box" style="padding:0.68rem 0.8rem; margin-bottom:0.68rem; border-color:rgba(236,72,153,0.32);">
-            <div id="mAiToggleHeader" style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; cursor:pointer;">
+          <!-- PEMBANTU AI MIA — UNIVERSAL MULTIMODAL AI -->
+          <div id="mAiCard" class="glass-box" style="padding:0.68rem 0.8rem; margin-bottom:0.68rem; border-color:rgba(168,85,247,0.38);">
+            <div id="mAiToggleHeader" style="display:flex; align-items:center; justify-content:space-between; gap:0.45rem; cursor:pointer;">
               <div style="display:flex; align-items:center; gap:0.48rem; min-width:0;">
-                <span style="width:28px; height:28px; border-radius:9px; background:linear-gradient(135deg,#EC4899,#8B5CF6); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
-                  <i class="bi bi-stars" style="color:#FFF; font-size:0.82rem;"></i>
+                <span style="width:30px; height:30px; border-radius:10px; background:linear-gradient(135deg,#7e22ce,#a855f7,#ec4899); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 6px 14px rgba(168,85,247,0.35);">
+                  <i class="bi bi-stars" style="color:#FFF; font-size:0.86rem;"></i>
                 </span>
                 <div style="min-width:0;">
-                  <div style="font-size:0.78rem; font-weight:800; line-height:1.15;">Pembantu AI MIA</div>
-                  <div style="font-size:0.65rem; color:#94A3B8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Auto-simpan 1 ayat, OCR sijil &amp; tanya rekod</div>
+                  <div style="font-size:0.79rem; font-weight:800; line-height:1.15; display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                    <span>Pembantu AI MIA</span>
+                    <span id="mAiEngineBadge" class="badge-p b-blue" style="font-size:0.56rem; padding:0.1rem 0.42rem;">Universal AI</span>
+                  </div>
+                  <div style="font-size:0.64rem; color:#94A3B8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Semua format (5 fail), URL, suara &amp; Mini-RAG</div>
                 </div>
               </div>
-              <button type="button" id="mAiToggleBtn" class="btn-pill-sm" style="padding:0.24rem 0.62rem; font-size:0.66rem; flex-shrink:0;">
-                <i class="bi bi-chevron-down" id="mAiToggleIcon"></i> Buka
-              </button>
+              <div style="display:flex; align-items:center; gap:0.32rem; flex-shrink:0;">
+                <button type="button" id="mAiCfgBtn" class="icon-circle-btn" style="width:30px; height:30px; font-size:0.78rem;" title="Tetapan Kunci AI"><i class="bi bi-gear-fill"></i></button>
+                <button type="button" id="mAiToggleBtn" class="btn-pill-sm" style="padding:0.24rem 0.58rem; font-size:0.66rem; flex-shrink:0;">
+                  <i class="bi bi-chevron-down" id="mAiToggleIcon"></i> Buka
+                </button>
+              </div>
             </div>
 
-            <div id="mAiCollapsibleBody" class="hidden" style="margin-top:0.6rem; padding-top:0.58rem; border-top:1px solid rgba(255,255,255,0.08);">
-              <div style="display:flex; gap:4px; margin-bottom:0.5rem;">
-                <button type="button" id="mAiTabSave" class="chip-btn active" style="padding:0.24rem 0.62rem; font-size:0.66rem;">⚡ Auto-Simpan</button>
-                <button type="button" id="mAiTabAsk" class="chip-btn" style="padding:0.24rem 0.62rem; font-size:0.66rem;">💬 Tanya AI</button>
+            <div id="mAiCollapsibleBody" class="hidden" style="margin-top:0.62rem; padding-top:0.58rem; border-top:1px solid rgba(255,255,255,0.08);">
+              <!-- 3 Mod Kerja Pantas -->
+              <div class="ai-mode-grid">
+                <button type="button" id="mAiTabSave" class="ai-mode-btn active">
+                  <i class="bi bi-lightning-charge-fill"></i><span>Auto-Simpan</span>
+                </button>
+                <button type="button" id="mAiTabSynth" class="ai-mode-btn">
+                  <i class="bi bi-layers-fill"></i><span>Sintesis (5 Fail)</span>
+                </button>
+                <button type="button" id="mAiTabAsk" class="ai-mode-btn">
+                  <i class="bi bi-search"></i><span>Tanya Mini-RAG</span>
+                </button>
               </div>
 
-              <form id="mAiForm" style="display:flex; gap:0.38rem; align-items:center;">
-                <input type="file" id="mAiCamInput" accept="image/*" capture="environment" class="hidden">
-                <button type="button" id="mAiCamBtn" class="icon-circle-btn" style="width:36px; height:36px; flex-shrink:0;" title="Snap Sijil / Surat (OCR)">
-                  <i class="bi bi-camera-fill" style="color:#38BDF8;"></i>
-                </button>
-                <button type="button" id="mAiMicBtn" class="icon-circle-btn" style="width:36px; height:36px; flex-shrink:0;" title="Cakap Arahan (Suara BM)">
-                  <i class="bi bi-mic-fill" style="color:#F472B6;"></i>
-                </button>
-                <input type="text" id="mAiInput" class="f-input" style="padding:0.52rem 0.7rem; font-size:0.78rem; min-width:0;" placeholder="Taip / cakap: Relief kelas 5 Sains...">
-                <button type="submit" id="mAiSendBtn" class="btn-neon" style="padding:0.52rem 0.78rem; border-radius:0.85rem; flex-shrink:0;">
-                  <i class="bi bi-send-fill"></i>
-                </button>
+              <!-- Preset Sintesis (hanya muncul pada Mod Sintesis) -->
+              <div id="mAiSynthPresetRow" class="chips-scroll hidden" style="margin-bottom:0.46rem;">
+                <button type="button" class="chip-btn active" data-synth-preset="Laporan OPR" style="padding:0.24rem 0.58rem; font-size:0.64rem;">📄 Laporan OPR</button>
+                <button type="button" class="chip-btn" data-synth-preset="Refleksi RPH" style="padding:0.24rem 0.58rem; font-size:0.64rem;">📝 Refleksi RPH</button>
+                <button type="button" class="chip-btn" data-synth-preset="Catatan Evidens PBPPP" style="padding:0.24rem 0.58rem; font-size:0.64rem;">🏆 Evidens PBPPP</button>
+                <button type="button" class="chip-btn" data-synth-preset="Ringkasan Mesyuarat" style="padding:0.24rem 0.58rem; font-size:0.64rem;">🗒️ Ringkasan</button>
+              </div>
+
+              <!-- Kotak Muat Naik Universal (hingga 5 fail pelbagai format) -->
+              <input type="file" id="mAiFileInput" multiple accept="*/*" class="hidden">
+              <div id="mAiDropzone" class="ai-dropzone" role="button" tabindex="0" aria-label="Muat naik sehingga 5 fail pelbagai format">
+                <div style="display:flex; align-items:center; gap:0.5rem; min-width:0;">
+                  <span style="width:32px; height:32px; border-radius:10px; background:rgba(168,85,247,0.28); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
+                    <i class="bi bi-cloud-arrow-up-fill" style="color:#E9D5FF; font-size:1rem;"></i>
+                  </span>
+                  <div style="min-width:0;">
+                    <div style="font-size:0.72rem; font-weight:800; color:#F8FAFC;">Pilih / Campak Apa Sahaja Fail</div>
+                    <div style="font-size:0.6rem; color:#CBD5E1;">PDF, Word, Excel, PPT, Imej, Audio, Video &amp; lain (≤20MB)</div>
+                  </div>
+                </div>
+                <span id="mAiFileCounter" class="badge-p b-muted" style="font-size:0.6rem; flex-shrink:0;">0/5</span>
+              </div>
+              <div id="mAiFileChips" class="ai-chips-wrap hidden"></div>
+
+              <!-- Medan URL Pintar -->
+              <div style="display:flex; align-items:center; gap:0.36rem; margin-bottom:0.46rem;">
+                <span style="width:28px; height:32px; border-radius:0.72rem; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
+                  <i class="bi bi-link-45deg" style="color:#38BDF8; font-size:0.95rem;"></i>
+                </span>
+                <input type="url" id="mAiUrlInput" class="f-input" style="padding:0.42rem 0.65rem; font-size:0.72rem; min-width:0;" placeholder="Tampal pautan web (URL) pilihan untuk dibaca AI...">
+              </div>
+
+              <!-- Borang Arahan + Suara BM + Rakam Audio -->
+              <form id="mAiForm" style="display:flex; flex-direction:column; gap:0.42rem;">
+                <textarea id="mAiInput" rows="2" class="f-input" style="padding:0.5rem 0.68rem; font-size:0.76rem; line-height:1.38; resize:vertical;" placeholder="Taip / tampal mesej WhatsApp / arahan: cth. Relief kelas 5 Sains waktu 3-4..."></textarea>
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:0.38rem;">
+                  <div style="display:flex; align-items:center; gap:0.34rem;">
+                    <button type="button" id="mAiMicBtn" class="icon-circle-btn" style="width:36px; height:36px; flex-shrink:0;" title="Cakap Arahan (Suara BM ke Teks)">
+                      <i class="bi bi-mic-fill" style="color:#F472B6;"></i>
+                    </button>
+                    <button type="button" id="mAiRecAudioBtn" class="icon-circle-btn" style="width:36px; height:36px; flex-shrink:0;" title="Rakam Klip Audio Sebenar (Multimodal)">
+                      <i class="bi bi-soundwave" style="color:#38BDF8;"></i>
+                    </button>
+                    <button type="button" id="mAiCamBtn" class="icon-circle-btn" style="width:36px; height:36px; flex-shrink:0;" title="Lampirkan / Tambah Fail">
+                      <i class="bi bi-paperclip" style="color:#C084FC;"></i>
+                    </button>
+                    <span id="mAiRecLabel" class="hidden" style="font-size:0.64rem; color:#FCA5A5; font-weight:700;">● Rakam...</span>
+                  </div>
+                  <button type="submit" id="mAiSendBtn" class="btn-neon" style="background:linear-gradient(135deg,#7e22ce,#ec4899); padding:0.52rem 0.95rem; border-radius:0.85rem; font-size:0.74rem; flex-shrink:0;">
+                    <i class="bi bi-send-fill"></i> <span id="mAiSendLabel">Auto-Simpan</span>
+                  </button>
+                </div>
               </form>
 
-              <div id="mAiCamTag" class="hidden" style="font-size:0.7rem; color:#7DD3FC; margin-top:0.42rem;"></div>
-
-              <div class="chips-scroll" style="margin-top:0.48rem;">
-                <button type="button" class="chip-btn" style="padding:0.24rem 0.6rem; font-size:0.65rem;" onclick="window._mAiSample('save','Relief kelas 5 Sains waktu 3-4 ganti Cikgu Siti, murid buat latihan rumusan')">⚡ Relief 5 Sains</button>
-                <button type="button" class="chip-btn" style="padding:0.24rem 0.6rem; font-size:0.65rem;" onclick="window._mAiSample('save','Sijil Bengkel AI Pendidikan PPD 6 jam hari ini')">🏅 Sijil LADAP 6j</button>
-                <button type="button" class="chip-btn" style="padding:0.24rem 0.6rem; font-size:0.65rem;" onclick="window._mAiSample('ask','Berapa jam SPLKPM saya dan minggu RPH mana belum dihantar?')">📊 Status e-BRM</button>
-                <button type="button" class="chip-btn" style="padding:0.24rem 0.6rem; font-size:0.65rem;" onclick="window._mAiSample('ask','Sediakan laporan ringkas mingguan e-BRM saya untuk dihantar ke PK Pentadbiran')">📝 Laporan</button>
+              <div class="chips-scroll" style="margin-top:0.46rem;">
+                <button type="button" class="chip-btn" style="padding:0.22rem 0.58rem; font-size:0.63rem;" onclick="window._mAiSample('save','Relief kelas 5 Sains waktu 3-4 ganti Cikgu Siti, murid buat latihan rumusan')">⚡ Relief 5 Sains</button>
+                <button type="button" class="chip-btn" style="padding:0.22rem 0.58rem; font-size:0.63rem;" onclick="window._mAiSample('save','Sijil Bengkel AI Pendidikan PPD 6 jam hari ini')">🏅 Sijil LADAP 6j</button>
+                <button type="button" class="chip-btn" style="padding:0.22rem 0.58rem; font-size:0.63rem;" onclick="window._mAiSample('synth','Gabungkan semua bahan aktiviti hari ini menjadi draf Laporan OPR yang kemas')">🧩 Draf OPR</button>
+                <button type="button" class="chip-btn" style="padding:0.22rem 0.58rem; font-size:0.63rem;" onclick="window._mAiSample('ask','Apakah dokumen DSKP, RPT dan jumlah jam SPLKPM saya buat masa ini?')">🔍 Tanya Rekod</button>
               </div>
 
-              <div id="mAiReplyBox" class="hidden" style="margin-top:0.55rem; padding:0.7rem; border-radius:0.9rem; background:rgba(6,10,22,0.86); border:1px solid rgba(255,255,255,0.16); font-size:0.76rem; line-height:1.48; white-space:pre-wrap;">
-                <div id="mAiReplyText"></div>
-                <div id="mAiAuthHint" class="hidden" style="margin-top:0.55rem; padding-top:0.5rem; border-top:1px dashed rgba(255,255,255,0.14);">
-                  <a href="https://script.google.com/d/1dBSal1Xxzq8t3NZaFgbhtU5StRagvhH92RdKmrLVDxy2BIzJvdEAgWbl/edit" target="_blank" rel="noopener" class="btn-pill-sm btn-pill-blue" style="display:inline-flex; align-items:center; gap:5px; text-decoration:none; padding:0.32rem 0.72rem; font-size:0.68rem;">
-                    <i class="bi bi-lightning-charge-fill"></i> Aktifkan Claude Penuh (Run aiTestConnection)
+              <div id="mAiReplyBox" class="hidden" style="margin-top:0.55rem; padding:0.7rem; border-radius:0.9rem; background:rgba(7,11,20,0.9); border:1px solid rgba(255,255,255,0.16); font-size:0.74rem; line-height:1.48;">
+                <div id="mAiReplyMeta" class="hidden"></div>
+                <div id="mAiReplyText" style="white-space:pre-wrap;"></div>
+                <div id="mAiAuthHint" class="hidden" style="margin-top:0.52rem; padding-top:0.46rem; border-top:1px dashed rgba(255,255,255,0.14); display:flex; flex-wrap:wrap; gap:0.36rem;">
+                  <button type="button" onclick="window._mOpenAiCfg()" class="btn-pill-sm btn-pill-blue" style="padding:0.3rem 0.66rem; font-size:0.65rem;"><i class="bi bi-key-fill"></i> Tetap Kunci Gemini</button>
+                  <a href="https://script.google.com/d/1dBSal1Xxzq8t3NZaFgbhtU5StRagvhH92RdKmrLVDxy2BIzJvdEAgWbl/edit" target="_blank" rel="noopener" class="btn-pill-sm" style="text-decoration:none; padding:0.3rem 0.66rem; font-size:0.65rem;">
+                    <i class="bi bi-lightning-charge-fill"></i> Run aiTestConnection
                   </a>
                 </div>
-                <div style="display:flex; justify-content:flex-end; gap:0.4rem; margin-top:0.5rem;">
-                  <button type="button" id="mAiCopyBtn" class="btn-pill-sm btn-pill-blue" style="padding:0.22rem 0.6rem; font-size:0.66rem;"><i class="bi bi-clipboard"></i> Salin</button>
-                  <button type="button" id="mAiCloseReply" class="btn-pill-sm" style="padding:0.22rem 0.6rem; font-size:0.66rem;">Tutup</button>
+                <div style="display:flex; flex-wrap:wrap; justify-content:flex-end; gap:0.36rem; margin-top:0.5rem;">
+                  <button type="button" id="mAiGotoModBtn" class="btn-pill-sm btn-pill-green hidden" style="padding:0.22rem 0.58rem; font-size:0.64rem;"><i class="bi bi-folder2-open"></i> Buka Modul</button>
+                  <button type="button" id="mAiPrintBtn" class="btn-pill-sm hidden" style="padding:0.22rem 0.58rem; font-size:0.64rem;"><i class="bi bi-printer-fill"></i> Cetak</button>
+                  <button type="button" id="mAiCopyBtn" class="btn-pill-sm btn-pill-blue" style="padding:0.22rem 0.58rem; font-size:0.64rem;"><i class="bi bi-clipboard"></i> Salin</button>
+                  <button type="button" id="mAiCloseReply" class="btn-pill-sm" style="padding:0.22rem 0.58rem; font-size:0.64rem;">Tutup</button>
                 </div>
               </div>
             </div>
@@ -1089,6 +1283,48 @@
     </div>
   </div>
 
+  <!-- BOTTOM SHEET: TETAPAN KUNCI API AI PELAYAN (SELAMAT DI SCRIPT PROPERTIES) -->
+  <div id="aiConfigBackdrop" class="sheet-backdrop">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+        <div>
+          <div style="font-size:0.96rem; font-weight:800;"><i class="bi bi-cpu-fill" style="color:#C084FC;"></i> Tetapan Pembantu AI MIA</div>
+          <div style="font-size:0.68rem; color:#94A3B8;">Kunci disimpan selamat di ScriptProperties pelayan (tidak disimpan di telefon)</div>
+        </div>
+        <button type="button" class="icon-circle-btn" onclick="window._mCloseSheets()"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div id="mAiCfgStatusBox" class="ai-result-meta" style="margin-bottom:0.75rem;">Status pelayan sedang dimuatkan...</div>
+      <form id="mAiCfgForm">
+        <div class="f-group">
+          <label class="f-label">Pembekal AI Utama</label>
+          <select id="mAiCfgProvider" class="f-input">
+            <option value="auto">Automatik (Utamakan Gemini jika kunci wujud)</option>
+            <option value="gemini">Google Gemini 2.5 Flash (Multimodal Penuh: PDF/Audio/Video ≤20MB)</option>
+            <option value="anthropic">Anthropic / Stationine (Claude)</option>
+            <option value="openai">OpenAI-Compatible</option>
+          </select>
+        </div>
+        <div class="f-group">
+          <label class="f-label">Kunci API Gemini (GEMINI_API_KEY) — Disyorkan</label>
+          <input type="password" id="mAiCfgGeminiKey" class="f-input" placeholder="AIza... (biarkan kosong jika tidak ubah)" autocomplete="off">
+        </div>
+        <div class="f-group">
+          <label class="f-label">Model AI</label>
+          <input type="text" id="mAiCfgModel" class="f-input" placeholder="gemini-2.5-flash">
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-top:0.85rem;">
+          <button type="submit" id="mAiCfgSaveBtn" class="btn-neon" style="flex:1; background:linear-gradient(135deg,#7e22ce,#ec4899);">
+            <i class="bi bi-shield-check"></i> Simpan ke Pelayan
+          </button>
+          <button type="button" id="mAiCfgTestBtn" class="btn-tactile" style="padding:0.65rem 0.9rem;">
+            <i class="bi bi-lightning-charge-fill" style="color:#FBBF24;"></i> Uji
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     (function () {
       'use strict';
@@ -1106,14 +1342,14 @@
       ];
 
       var DEFAULT_MODULES = [
-        { key: 'profil', no: 1, tabName: 'Profil & Tugas', icon: 'bi-person-badge', color: '#F0027F', a2: '#7C3AED', summary: 'Maklumat diri, kelayakan, tugas & takwim', headers: ['ID_Rekod','Kategori','Perkara_Jawatan','Bidang','Tarikh_Mula','Tarikh_Tamat','Butiran_Kelayakan','Catatan','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir'], dropdowns: { 2: ['Maklumat Diri','Kelayakan Akademik / Ikhtisas','Tugas Kurikulum','Tugas HEM','Tugas Kokurikulum','Takwim Sekolah'] } },
-        { key: 'jadual', no: 2, tabName: 'Jadual Waktu', icon: 'bi-calendar2-week', color: '#7C3AED', a2: '#2563EB', summary: 'Jadual persendirian, kelas & log relief', headers: ['ID_Rekod','Jenis_Rekod','Hari_Tarikh','Masa_Waktu','Kelas','Subjek','Guru_Diganti','Aktiviti_Catatan','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir'], dropdowns: { 2: ['Jadual Persendirian','Jadual Kelas','Log Kelas Ganti (Relief)'] } },
-        { key: 'kurikulum', no: 3, tabName: 'Kurikulum (DSKP & RPT)', icon: 'bi-book-half', color: '#0EA5E9', a2: '#06B6D4', summary: 'DSKP, RPT subjek/tingkatan & buku teks', headers: ['ID_Rekod','Jenis_Dokumen','Subjek','Tingkatan_Tahun','Tajuk_Dokumen','Penerbit_Sumber','Tahun_Semakan','Catatan','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir'], dropdowns: { 2: ['DSKP','RPT','Buku Teks / Rujukan'] } },
-        { key: 'rph', no: 4, tabName: 'RPH Mingguan', icon: 'bi-journal-check', color: '#16A34A', a2: '#0D9488', isWeeklyRph: true, summary: 'RPH Minggu 1–42 & pengesahan pentadbir', headers: ['ID_Rekod','Minggu','Tarikh_Mula','Tarikh_Akhir','Subjek','Kelas','Tajuk_SK_SP','Status_Hantar','Status_Pengesahan','Disahkan_Oleh','Tarikh_Pengesahan','Ulasan_Pentadbir','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir'], dropdowns: {} },
-        { key: 'pbd', no: 5, tabName: 'Rekod Murid & PBD', icon: 'bi-people-fill', color: '#EA580C', a2: '#F59E0B', summary: 'Senarai murid, TP PBD, markah & intervensi', headers: ['ID_Rekod','Jenis_Rekod','Kelas','Subjek','Nama_Murid_Kumpulan','TP_PBD','Markah_TOV_ETR','Pelan_Intervensi','Catatan','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir'], dropdowns: { 2: ['Senarai Nama Murid','Rekod Transit TP (PBD)','Markah Ujian / Headcount','Log Intervensi'] } },
-        { key: 'pemantauan', no: 6, tabName: 'Log Pemantauan', icon: 'bi-clipboard2-check', color: '#D97706', a2: '#E11D48', summary: 'Pencerapan PdP, semakan buku & ibu bapa', headers: ['ID_Rekod','Jenis_Pemantauan','Tarikh','Kelas_Subjek','Pemantau_Pihak','Skor_Dapatan','Tindakan_Susulan','Status','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir'], dropdowns: { 2: ['Pencerapan PdP','Semakan Buku Latihan','Perjumpaan Ibu Bapa'] } },
-        { key: 'arkib', no: 7, tabName: 'Arkib / Lampiran', icon: 'bi-folder-symlink', color: '#EC4899', a2: '#8B5CF6', summary: 'Sijil LADAP, surat panggilan & bahan sokongan', headers: ['ID_Rekod','Kategori','Tarikh','Tajuk_Dokumen','Penganjur_Sumber','Jam_Kredit_SPLKPM','Catatan','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir'], dropdowns: { 2: ['Sijil Kursus / LADAP','Surat Panggilan Mesyuarat / Bengkel','Bahan Sokongan Lain'] } },
-        { key: 'keberhasilan', no: 8, tabName: 'Borang Keberhasilan', icon: 'bi-trophy-fill', color: '#0D9488', a2: '#0EA5E9', isKeberhasilan: true, summary: 'PBPPP automatik, skor 1–5 & PDF rasmi KPM', headers: ['ID_Rekod','Bidang_Tugas','Sasaran_Keberhasilan','Pencapaian_Pertama','Penilaian_Pertama','Status_Sasaran','Pencapaian_Akhir','Penilaian_Akhir','Catatan','Sumber_Auto','Sasaran_Angka','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir'], dropdowns: { 2: ['Pengurusan Kurikulum / PdP','Pengurusan Hal Ehwal Murid (HEM)','Pengurusan Kokurikulum','Tugas Sampingan / Inovasi'], 6: ['KEKAL','PINDA','GUGUR','TAMBAH'], 10: ['Manual','Auto: RPH 42 Minggu','Auto: Rekod PBD','Auto: Log Pemantauan','Auto: Jam SPLKPM (42j)','Auto: DSKP & RPT (Kurikulum)','Auto: Inovasi Web App MIA'] } }
+        { key: 'profil', no: 1, tabName: 'Profil & Tugas', icon: 'bi-person-badge', color: '#dc2626', a2: '#f43f5e', summary: 'Maklumat diri, kelayakan, tugas & takwim', headers: ['ID_Rekod','Kategori','Perkara_Jawatan','Bidang','Tarikh_Mula','Tarikh_Tamat','Butiran_Kelayakan','Catatan','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir','Indeks_AI'], dropdowns: { 2: ['Maklumat Diri','Kelayakan Akademik / Ikhtisas','Tugas Kurikulum','Tugas HEM','Tugas Kokurikulum','Takwim Sekolah'] } },
+        { key: 'jadual', no: 2, tabName: 'Jadual Waktu', icon: 'bi-calendar2-week', color: '#4338ca', a2: '#0284c7', summary: 'Jadual persendirian, kelas & log relief', headers: ['ID_Rekod','Jenis_Rekod','Hari_Tarikh','Masa_Waktu','Kelas','Subjek','Guru_Diganti','Aktiviti_Catatan','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir','Indeks_AI'], dropdowns: { 2: ['Jadual Persendirian','Jadual Kelas','Log Kelas Ganti (Relief)'] } },
+        { key: 'kurikulum', no: 3, tabName: 'Kurikulum (DSKP & RPT)', icon: 'bi-book-half', color: '#0369a1', a2: '#06b6d4', summary: 'DSKP, RPT subjek/tingkatan & buku teks', headers: ['ID_Rekod','Jenis_Dokumen','Subjek','Tingkatan_Tahun','Tajuk_Dokumen','Penerbit_Sumber','Tahun_Semakan','Catatan','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir','Indeks_AI'], dropdowns: { 2: ['DSKP','RPT','Buku Teks / Rujukan'] } },
+        { key: 'rph', no: 4, tabName: 'RPH Mingguan', icon: 'bi-journal-check', color: '#059669', a2: '#10b981', isWeeklyRph: true, summary: 'RPH Minggu 1–42 & pengesahan pentadbir', headers: ['ID_Rekod','Minggu','Tarikh_Mula','Tarikh_Akhir','Subjek','Kelas','Tajuk_SK_SP','Status_Hantar','Status_Pengesahan','Disahkan_Oleh','Tarikh_Pengesahan','Ulasan_Pentadbir','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir','Indeks_AI'], dropdowns: {} },
+        { key: 'pbd', no: 5, tabName: 'Rekod Murid & PBD', icon: 'bi-people-fill', color: '#c2410c', a2: '#f59e0b', summary: 'Senarai murid, TP PBD, markah & intervensi', headers: ['ID_Rekod','Jenis_Rekod','Kelas','Subjek','Nama_Murid_Kumpulan','TP_PBD','Markah_TOV_ETR','Pelan_Intervensi','Catatan','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir','Indeks_AI'], dropdowns: { 2: ['Senarai Nama Murid','Rekod Transit TP (PBD)','Markah Ujian / Headcount','Log Intervensi'] } },
+        { key: 'pemantauan', no: 6, tabName: 'Log Pemantauan', icon: 'bi-clipboard2-check', color: '#b45309', a2: '#f59e0b', summary: 'Pencerapan PdP, semakan buku & ibu bapa', headers: ['ID_Rekod','Jenis_Pemantauan','Tarikh','Kelas_Subjek','Pemantau_Pihak','Skor_Dapatan','Tindakan_Susulan','Status','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir','Indeks_AI'], dropdowns: { 2: ['Pencerapan PdP','Semakan Buku Latihan','Perjumpaan Ibu Bapa'] } },
+        { key: 'arkib', no: 7, tabName: 'Arkib / Lampiran', icon: 'bi-folder-symlink', color: '#be185d', a2: '#f43f5e', summary: 'Sijil LADAP, surat panggilan & bahan sokongan', headers: ['ID_Rekod','Kategori','Tarikh','Tajuk_Dokumen','Penganjur_Sumber','Jam_Kredit_SPLKPM','Catatan','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir','Indeks_AI'], dropdowns: { 2: ['Sijil Kursus / LADAP','Surat Panggilan Mesyuarat / Bengkel','Bahan Sokongan Lain'] } },
+        { key: 'keberhasilan', no: 8, tabName: 'Borang Keberhasilan', icon: 'bi-trophy-fill', color: '#0f766e', a2: '#0284c7', isKeberhasilan: true, summary: 'PBPPP automatik, skor 1–5 & PDF rasmi KPM', headers: ['ID_Rekod','Bidang_Tugas','Sasaran_Keberhasilan','Pencapaian_Pertama','Penilaian_Pertama','Status_Sasaran','Pencapaian_Akhir','Penilaian_Akhir','Catatan','Sumber_Auto','Sasaran_Angka','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir','Indeks_AI'], dropdowns: { 2: ['Pengurusan Kurikulum / PdP','Pengurusan Hal Ehwal Murid (HEM)','Pengurusan Kokurikulum','Tugas Sampingan / Inovasi'], 6: ['KEKAL','PINDA','GUGUR','TAMBAH'], 10: ['Manual','Auto: RPH 42 Minggu','Auto: Rekod PBD','Auto: Log Pemantauan','Auto: Jam SPLKPM (42j)','Auto: DSKP & RPT (Kurikulum)','Auto: Inovasi Web App MIA'] } }
       ];
 
       var DEFAULT_APPS = [
@@ -1200,7 +1436,19 @@
         ]
       };
 
-      var ANIMS = ['slide', 'scaleFade', 'rise', 'tiltGlide', 'curtain'];
+      var HERO_DURATION_MS = 4500;
+      var VIVID_THEMES = {
+        rph: { grad: 'linear-gradient(135deg, #059669 0%, #10b981 50%, #047857 100%)', shadow: '0 22px 46px -12px rgba(16, 185, 129, 0.32)', a1: '#059669', a2: '#10b981', photo: MIA_PHOTOS[3] },
+        apps: { grad: 'linear-gradient(135deg, #1d4ed8 0%, #2563eb 48%, #06b6d4 100%)', shadow: '0 22px 46px -12px rgba(37, 99, 235, 0.36)', a1: '#1d4ed8', a2: '#06b6d4', photo: MIA_PHOTOS[4] },
+        ai: { grad: 'linear-gradient(135deg, #7e22ce 0%, #a855f7 50%, #ec4899 100%)', shadow: '0 22px 46px -12px rgba(168, 85, 247, 0.34)', a1: '#7e22ce', a2: '#ec4899', photo: MIA_PHOTOS[0] },
+        keberhasilan: { grad: 'linear-gradient(135deg, #0f766e 0%, #0d9488 48%, #0284c7 100%)', shadow: '0 22px 46px -12px rgba(13, 148, 136, 0.34)', a1: '#0f766e', a2: '#0284c7', photo: MIA_PHOTOS[2] },
+        profil: { grad: 'linear-gradient(135deg, #dc2626 0%, #e11d48 50%, #f43f5e 100%)', shadow: '0 22px 46px -12px rgba(244, 63, 94, 0.34)', a1: '#dc2626', a2: '#f43f5e', photo: MIA_PHOTOS[0] },
+        jadual: { grad: 'linear-gradient(135deg, #4338ca 0%, #3b82f6 52%, #0284c7 100%)', shadow: '0 22px 46px -12px rgba(67, 56, 202, 0.34)', a1: '#4338ca', a2: '#0284c7', photo: MIA_PHOTOS[1] },
+        kurikulum: { grad: 'linear-gradient(135deg, #0369a1 0%, #0284c7 48%, #06b6d4 100%)', shadow: '0 22px 46px -12px rgba(2, 132, 199, 0.34)', a1: '#0369a1', a2: '#06b6d4', photo: MIA_PHOTOS[2] },
+        pbd: { grad: 'linear-gradient(135deg, #c2410c 0%, #ea580c 50%, #f59e0b 100%)', shadow: '0 22px 46px -12px rgba(234, 88, 12, 0.34)', a1: '#c2410c', a2: '#f59e0b', photo: MIA_PHOTOS[4] },
+        pemantauan: { grad: 'linear-gradient(135deg, #b45309 0%, #d97706 50%, #f59e0b 100%)', shadow: '0 22px 46px -12px rgba(217, 119, 6, 0.34)', a1: '#b45309', a2: '#f59e0b', photo: MIA_PHOTOS[1] },
+        arkib: { grad: 'linear-gradient(135deg, #be185d 0%, #ec4899 50%, #f43f5e 100%)', shadow: '0 22px 46px -12px rgba(236, 72, 153, 0.34)', a1: '#be185d', a2: '#f43f5e', photo: MIA_PHOTOS[3] }
+      };
 
       var state = {
         pin: '',
@@ -1214,16 +1462,19 @@
         data: {},
         apps: DEFAULT_APPS.slice(),
         appCardModes: {},
+        aiStatus: null,
         keberhasilanMeta: null,
         keberhasilanSummary: null,
         stats: { counts: {}, totalRecords: 0, rphSent: 0, rphVerified: 0, rphTotalWeeks: 42, totalLadapHours: 0 },
         systemInfo: { spreadsheetUrl: DEFAULT_SHEET_URL, rootFolderUrl: 'https://drive.google.com/' },
         heroIdx: 0,
-        prevHeroIdx: -1,
-        heroDir: 1,
-        animMode: 'slide',
-        heroTimer: null,
-        heroLeaveTimer: null,
+        heroActiveBg: 'A',
+        heroElapsed: 0,
+        heroLastTick: 0,
+        heroPaused: false,
+        heroRafId: 0,
+        heroSwapTimer: null,
+        heroBusySwap: false,
         pollTimer: null,
         sheetOpen: false
       };
@@ -1290,7 +1541,7 @@
 
       async function tryUnlock(pinCode) {
         $('lockErrorMsg').textContent = '';
-        setFullLoader(true, 'Mengesahkan PIN e-BRM MIA...', 'Memuatkan 7 modul Drive & Google Sheet');
+        setFullLoader(true, 'Mengesahkan PIN e-BRM MIA...', 'Memuatkan 8 modul Drive & Google Sheet');
         state.pin = pinCode;
         try {
           var res = await apiCall('init', { forceSync: false });
@@ -1320,6 +1571,8 @@
 
       function lockApp() {
         sessionStorage.removeItem(PIN_KEY);
+        if (state.heroRafId) cancelAnimationFrame(state.heroRafId);
+        state.heroRafId = 0;
         state.pin = '';
         state.pinEntry = '';
         state.guestMode = false;
@@ -1329,236 +1582,253 @@
         $('lockScreen').classList.remove('hidden');
       }
 
+      function updateAiEngineBadge() {
+        var b = $('mAiEngineBadge');
+        if (!b) return;
+        var s = state.aiStatus;
+        if (!s || !s.configured) {
+          b.className = 'badge-p b-amber';
+          b.textContent = 'Mod Lokal';
+        } else if (s.provider === 'gemini') {
+          b.className = 'badge-p b-green';
+          b.textContent = 'Gemini Flash';
+        } else {
+          b.className = 'badge-p b-blue';
+          b.textContent = (s.model || 'AI Aktif').slice(0, 14);
+        }
+      }
+
       function applyServerPayload(d) {
         if (d.modulesMeta && d.modulesMeta.length) {
           state.modulesMeta = d.modulesMeta.map(function (m, i) {
             var def = DEFAULT_MODULES.find(function (x) { return x.key === m.key; }) || DEFAULT_MODULES[i] || DEFAULT_MODULES[0];
-            return Object.assign({}, def, m, { color: m.headerColor || def.color, a2: def.a2 });
+            var vt = VIVID_THEMES[m.key];
+            return Object.assign({}, def, m, { color: (vt && vt.a1) || m.headerColor || def.color, a2: (vt && vt.a2) || def.a2 });
           });
         }
         if (d.data) state.data = d.data;
         if (d.apps && d.apps.length) state.apps = d.apps;
+        if (d.aiStatus) { state.aiStatus = d.aiStatus; updateAiEngineBadge(); }
         if (d.stats) state.stats = d.stats;
         if (d.systemInfo) state.systemInfo = d.systemInfo;
         if (d.keberhasilanMeta) state.keberhasilanMeta = d.keberhasilanMeta;
         if (d.keberhasilanSummary) state.keberhasilanSummary = d.keberhasilanSummary;
       }
 
-      /* ================== TEMA & HERO 5 ANIMASI RAWAK ================== */
+      /* ================== PENTAS WARNA GARANG + BLUR FOKUS (4.5s) ================== */
 
       function setTheme(a1, a2, photo) {
         var r = document.documentElement;
-        r.style.setProperty('--a1', a1 || '#F0027F');
-        r.style.setProperty('--a2', a2 || '#7C3AED');
-        r.style.setProperty('--glow', (a1 || '#F0027F') + '66');
-        if (photo) $('mHeaderAvatar').src = photo;
+        r.style.setProperty('--a1', a1 || '#059669');
+        r.style.setProperty('--a2', a2 || '#10b981');
+        r.style.setProperty('--glow', (a1 || '#059669') + '5C');
+        if (photo && $('mHeaderAvatar')) $('mHeaderAvatar').src = photo;
       }
 
       function getSlides() {
-        var list = state.modulesMeta.map(function (m, idx) {
-          return {
-            key: m.key, tag: 'Modul ' + m.no, title: m.tabName, sub: m.summary,
-            icon: m.icon, a1: m.color, a2: m.a2, photo: MIA_PHOTOS[idx % MIA_PHOTOS.length],
-            stat: m.isWeeklyRph ? (((state.stats.counts && state.stats.counts[m.key]) || 0) + '/42M') : (((state.stats.counts && state.stats.counts[m.key]) || 0) + ' Rekod')
-          };
-        });
+        var modMap = {};
+        state.modulesMeta.forEach(function (m) { modMap[m.key] = m; });
         var appList = (state.apps && state.apps.length) ? state.apps : DEFAULT_APPS;
-        list.push({
-          key: 'apps', tag: 'Hab Web App', title: appList.length + ' Aplikasi Binaan MIA',
-          sub: appList.map(function (a) { return a.nama; }).join(', '),
-          icon: 'bi-grid-1x2-fill', a1: '#2563EB', a2: '#06B6D4', photo: MIA_PHOTOS[4],
-          stat: appList.length + ' App'
+        var counts = (state.stats && state.stats.counts) || {};
+        var orderedKeys = ['rph', 'apps', 'ai', 'keberhasilan', 'profil', 'jadual', 'kurikulum', 'pbd', 'pemantauan', 'arkib'];
+        var slides = [];
+
+        orderedKeys.forEach(function (key) {
+          var vt = VIVID_THEMES[key] || VIVID_THEMES.rph;
+          if (key === 'apps') {
+            slides.push({
+              key: 'apps',
+              tag: 'Hab Web App',
+              title: appList.length + ' Aplikasi Binaan MIA',
+              sub: appList.map(function (a) { return a.nama; }).join(', '),
+              icon: 'bi-grid-1x2-fill',
+              stat: appList.length + ' App Aktif',
+              cta: 'Buka Sekarang',
+              grad: vt.grad, shadow: vt.shadow, a1: vt.a1, a2: vt.a2, photo: vt.photo
+            });
+          } else if (key === 'ai') {
+            var aiBadge = (state.aiStatus && state.aiStatus.provider === 'gemini') ? 'Gemini 2.5' : 'Universal AI';
+            slides.push({
+              key: 'ai',
+              tag: 'Pembantu AI MIA',
+              title: 'AI Universal Multimodal',
+              sub: 'Muat naik hingga 5 fail (PDF, Word, Excel, PPT, Imej, Audio, Video), URL, sintesis OPR & tanya rekod Mini-RAG.',
+              icon: 'bi-stars',
+              stat: aiBadge,
+              cta: 'Buka Sekarang',
+              grad: vt.grad, shadow: vt.shadow, a1: vt.a1, a2: vt.a2, photo: vt.photo
+            });
+          } else if (modMap[key]) {
+            var m = modMap[key];
+            slides.push({
+              key: m.key,
+              tag: 'Modul ' + m.no,
+              title: m.tabName,
+              sub: m.summary,
+              icon: m.icon,
+              stat: m.isWeeklyRph ? ((counts[m.key] || 0) + '/42M') : ((counts[m.key] || 0) + ' Rekod'),
+              cta: 'Buka Sekarang',
+              grad: vt.grad, shadow: vt.shadow, a1: vt.a1, a2: vt.a2, photo: vt.photo
+            });
+          }
         });
-        return list;
+        return slides;
+      }
+
+      function renderHeroSlideContent(s) {
+        var box = $('vividHeroContent');
+        if (!box || !s) return;
+        box.innerHTML =
+          '<div class="vivid-top-row">' +
+            '<span class="vivid-pill"><i class="bi ' + esc(s.icon) + '"></i> ' + esc(s.tag) + '</span>' +
+            '<span class="vivid-pill vivid-pill-dark">' + esc(s.stat) + '</span>' +
+          '</div>' +
+          '<div class="vivid-main-row">' +
+            '<div class="vivid-text-col">' +
+              '<div class="vivid-title">' + esc(s.title) + '</div>' +
+              '<div class="vivid-sub">' + esc(s.sub) + '</div>' +
+              '<button type="button" class="vivid-cta-btn" id="vividHeroCta">' +
+                '<i class="bi ' + esc(s.icon) + '"></i> ' + esc(s.cta || 'Buka Sekarang') +
+              '</button>' +
+            '</div>' +
+            '<div class="vivid-cutout-wrap">' +
+              '<img src="' + esc(s.photo) + '" alt="' + esc(s.title) + '" class="vivid-cutout-img">' +
+            '</div>' +
+          '</div>';
+
+        var cta = $('vividHeroCta');
+        if (cta) {
+          cta.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            if (s.key === 'apps') switchTab('apps');
+            else if (s.key === 'ai') {
+              if (typeof window._mOpenMobileAi === 'function') window._mOpenMobileAi(true);
+              var aiEl = $('mAiCard');
+              if (aiEl && aiEl.scrollIntoView) aiEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else {
+              state.activeModKey = s.key;
+              switchTab('modul');
+            }
+          });
+        }
+      }
+
+      function applyVividBackground(s, instant) {
+        var stage = $('vividHeroStage');
+        var bgA = $('vividBgA');
+        var bgB = $('vividBgB');
+        if (!stage || !bgA || !bgB || !s) return;
+        stage.style.boxShadow = s.shadow;
+        setTheme(s.a1, s.a2, s.photo);
+
+        if (instant) {
+          bgA.style.background = s.grad;
+          bgA.classList.add('is-on');
+          bgB.classList.remove('is-on');
+          state.heroActiveBg = 'A';
+          return;
+        }
+        var nextLayer = (state.heroActiveBg === 'A') ? bgB : bgA;
+        var prevLayer = (state.heroActiveBg === 'A') ? bgA : bgB;
+        nextLayer.style.background = s.grad;
+        nextLayer.classList.add('is-on');
+        prevLayer.classList.remove('is-on');
+        state.heroActiveBg = (state.heroActiveBg === 'A') ? 'B' : 'A';
       }
 
       function buildHero() {
-        var stage = $('heroStage'), dots = $('heroDots');
+        var bar = $('vividProgressBar');
         var slides = getSlides();
-        stage.innerHTML = ''; dots.innerHTML = '';
-        state.prevHeroIdx = -1;
+        if (!bar || !slides.length) return;
+        bar.innerHTML = '';
 
         slides.forEach(function (s, idx) {
-          var card = document.createElement('div');
-          card.className = 'hero-card';
-          card.style.background = 'linear-gradient(135deg, ' + s.a1 + ' 0%, ' + s.a2 + ' 100%)';
-          card.innerHTML =
-            '<span class="hero-spark s1"></span><span class="hero-spark s2"></span>' +
-            '<div style="display:flex; justify-content:space-between; align-items:center; position:relative; z-index:3;">' +
-              '<span class="badge-p" style="background:rgba(255,255,255,0.22); color:#FFF;">' + esc(s.tag) + '</span>' +
-              '<span class="badge-p" style="background:rgba(15,23,42,0.58); color:#FFF;">' + esc(s.stat) + '</span>' +
-            '</div>' +
-            '<div style="display:flex; align-items:center; justify-content:space-between; gap:0.85rem; position:relative; z-index:3;">' +
-              '<div style="min-width:0; flex:1;">' +
-                '<div style="font-size:1.22rem; font-weight:800; line-height:1.18; letter-spacing:-0.01em; text-shadow:0 4px 16px rgba(0,0,0,0.25);">' + esc(s.title) + '</div>' +
-                '<div style="font-size:0.76rem; opacity:0.94; margin:0.42rem 0 0.85rem; line-height:1.4;">' + esc(s.sub) + '</div>' +
-                '<span class="badge-p" style="background:#FFFFFF; color:#0F172A; padding:0.42rem 0.92rem; font-size:0.76rem; box-shadow:0 8px 20px rgba(0,0,0,0.28);"><i class="bi ' + esc(s.icon) + '"></i> Buka Sekarang</span>' +
-              '</div>' +
-              '<div class="hero-face-wrap">' +
-                '<div class="hero-face-halo"></div>' +
-                '<img src="' + esc(s.photo) + '" alt="' + esc(s.title) + '" class="hero-face">' +
-                '<div class="hero-float-ico"><i class="bi ' + esc(s.icon) + '"></i></div>' +
-              '</div>' +
-            '</div>';
-
-          card.addEventListener('click', function () {
-            if (idx === state.heroIdx) {
-              if (s.key === 'apps') switchTab('apps');
-              else { state.activeModKey = s.key; switchTab('modul'); }
-            } else {
-              state.heroDir = idx > state.heroIdx ? 1 : -1;
-              state.heroIdx = idx;
-              pickRandomAnim();
-              layoutHero(true);
-              startHeroTimer();
-            }
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'vivid-seg-btn';
+          btn.setAttribute('role', 'tab');
+          btn.setAttribute('aria-label', s.tag + ': ' + s.title);
+          btn.innerHTML = '<span class="vivid-seg-track"><span class="vivid-seg-fill" data-seg-idx="' + idx + '"></span></span>';
+          btn.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            goToHeroSlide(idx, true);
           });
-          stage.appendChild(card);
-
-          var d = document.createElement('button');
-          d.type = 'button'; d.className = 'dot-pill';
-          d.addEventListener('click', function () {
-            if (idx === state.heroIdx) return;
-            state.heroDir = idx > state.heroIdx ? 1 : -1;
-            state.heroIdx = idx;
-            pickRandomAnim();
-            layoutHero(true);
-            startHeroTimer();
-          });
-          dots.appendChild(d);
+          bar.appendChild(btn);
         });
-        layoutHero(false);
+
+        state.heroIdx = ((state.heroIdx % slides.length) + slides.length) % slides.length;
+        state.heroElapsed = 0;
+        applyVividBackground(slides[state.heroIdx], true);
+        renderHeroSlideContent(slides[state.heroIdx]);
+        updateHeroProgressDom();
       }
 
-      function pickRandomAnim() {
-        var opts = ANIMS.filter(function (a) { return a !== state.animMode; });
-        state.animMode = opts[Math.floor(Math.random() * opts.length)] || 'slide';
-      }
+      function goToHeroSlide(nextIdx, animate) {
+        var slides = getSlides();
+        if (!slides.length) return;
+        var target = ((nextIdx % slides.length) + slides.length) % slides.length;
+        state.heroIdx = target;
+        state.heroElapsed = 0;
+        state.heroLastTick = performance.now();
 
-      function getHero2DFrames(mode, dir) {
-        var d = dir < 0 ? -1 : 1;
-        if (mode === 'scaleFade') {
-          return {
-            enter: 'translate3d(0,0,0) scale(0.92)',
-            leave: 'translate3d(0,0,0) scale(1.04)'
-          };
-        }
-        if (mode === 'rise') {
-          return {
-            enter: 'translate3d(0,28px,0) scale(0.97)',
-            leave: 'translate3d(0,-22px,0) scale(0.97)'
-          };
-        }
-        if (mode === 'tiltGlide') {
-          return {
-            enter: 'translate3d(' + (d * 30) + 'px,10px,0) rotate(' + (d * 2.2) + 'deg) scale(0.96)',
-            leave: 'translate3d(' + (-d * 30) + 'px,-10px,0) rotate(' + (-d * 2.2) + 'deg) scale(0.96)'
-          };
-        }
-        if (mode === 'curtain') {
-          return {
-            enter: 'translate3d(0,-26px,0) scale(0.96)',
-            leave: 'translate3d(0,26px,0) scale(0.96)'
-          };
-        }
-        return {
-          enter: 'translate3d(' + (d * 42) + 'px,0,0) scale(0.97)',
-          leave: 'translate3d(' + (-d * 42) + 'px,0,0) scale(0.97)'
-        };
-      }
+        var cur = slides[target];
+        var box = $('vividHeroContent');
+        clearTimeout(state.heroSwapTimer);
 
-      function layoutHero(animate) {
-        var stage = $('heroStage');
-        var cards = stage ? stage.children : [];
-        var dots = $('heroDots') ? $('heroDots').children : [];
-        var slides = getSlides(), total = cards.length;
-        if (!total) return;
-
-        var nextIdx = ((state.heroIdx % total) + total) % total;
-        state.heroIdx = nextIdx;
-        var prevIdx = state.prevHeroIdx;
-
-        var cur = slides[nextIdx];
-        if (cur) setTheme(cur.a1, cur.a2, cur.photo);
-
-        clearTimeout(state.heroLeaveTimer);
-
-        for (var i = 0; i < total; i++) {
-          if (dots[i]) dots[i].classList.toggle('active', i === nextIdx);
-          if (i !== nextIdx && i !== prevIdx) {
-            cards[i].classList.remove('is-active', 'is-leaving');
-            cards[i].style.transition = 'none';
-            cards[i].style.transform = '';
-            cards[i].style.opacity = '';
-            cards[i].style.zIndex = '';
-          }
-        }
-
-        var enterCard = cards[nextIdx];
-        var leaveCard = (prevIdx >= 0 && prevIdx < total && prevIdx !== nextIdx) ? cards[prevIdx] : null;
-
-        if (!animate || !leaveCard) {
-          enterCard.classList.remove('is-leaving');
-          enterCard.style.transition = 'none';
-          enterCard.classList.add('is-active');
-          enterCard.style.transform = 'translate3d(0,0,0) scale(1)';
-          enterCard.style.opacity = '1';
-          enterCard.style.zIndex = '10';
-          void enterCard.offsetWidth;
-          enterCard.style.transition = '';
-          state.prevHeroIdx = nextIdx;
+        if (!animate || !box) {
+          applyVividBackground(cur, !animate);
+          renderHeroSlideContent(cur);
+          updateHeroProgressDom();
           return;
         }
 
-        var frames = getHero2DFrames(state.animMode, state.heroDir);
+        // Cross-fade warna garang + Blur Fokus keluar/masuk
+        applyVividBackground(cur, false);
+        box.classList.remove('is-blur-enter');
+        box.classList.add('is-blur-out');
+        state.heroSwapTimer = setTimeout(function () {
+          renderHeroSlideContent(cur);
+          box.classList.remove('is-blur-out');
+          box.classList.add('is-blur-enter');
+          void box.offsetWidth;
+          requestAnimationFrame(function () {
+            box.classList.remove('is-blur-enter');
+          });
+          updateHeroProgressDom();
+        }, 210);
+      }
 
-        // Sediakan kad masuk pada posisi mula tanpa flicker
-        enterCard.classList.remove('is-leaving');
-        enterCard.style.transition = 'none';
-        enterCard.classList.add('is-active');
-        enterCard.style.transform = frames.enter;
-        enterCard.style.opacity = '0';
-        enterCard.style.zIndex = '10';
+      function updateHeroProgressDom() {
+        var bar = $('vividProgressBar');
+        if (!bar) return;
+        var fills = bar.querySelectorAll('.vivid-seg-fill');
+        var pct = Math.min(100, Math.max(0, (state.heroElapsed / HERO_DURATION_MS) * 100));
+        for (var i = 0; i < fills.length; i++) {
+          if (i < state.heroIdx) fills[i].style.width = '100%';
+          else if (i === state.heroIdx) fills[i].style.width = pct.toFixed(2) + '%';
+          else fills[i].style.width = '0%';
+        }
+      }
 
-        // Kad keluar kekal di belakang seketika semasa transisi pudar
-        leaveCard.classList.remove('is-active');
-        leaveCard.classList.add('is-leaving');
-        leaveCard.style.zIndex = '5';
-        leaveCard.style.opacity = '1';
-        leaveCard.style.transform = 'translate3d(0,0,0) scale(1)';
+      function heroTick(now) {
+        state.heroRafId = requestAnimationFrame(heroTick);
+        if (!state.heroLastTick) { state.heroLastTick = now; return; }
+        var dt = Math.min(120, Math.max(0, now - state.heroLastTick));
+        state.heroLastTick = now;
 
-        void enterCard.offsetWidth;
-
-        // Mulakan transisi 2D GPU yang licin
-        enterCard.style.transition = '';
-        enterCard.style.transform = 'translate3d(0,0,0) scale(1)';
-        enterCard.style.opacity = '1';
-
-        leaveCard.style.transition = '';
-        leaveCard.style.transform = frames.leave;
-        leaveCard.style.opacity = '0';
-
-        state.prevHeroIdx = nextIdx;
-        state.heroLeaveTimer = setTimeout(function () {
-          leaveCard.classList.remove('is-leaving');
-          leaveCard.style.transition = 'none';
-          leaveCard.style.transform = '';
-          leaveCard.style.opacity = '';
-          leaveCard.style.zIndex = '';
-        }, 720);
+        if (state.heroPaused || state.sheetOpen || state.activeTab !== 'utama' || document.hidden) return;
+        state.heroElapsed += dt;
+        if (state.heroElapsed >= HERO_DURATION_MS) {
+          goToHeroSlide(state.heroIdx + 1, true);
+        } else {
+          updateHeroProgressDom();
+        }
       }
 
       function startHeroTimer() {
-        clearInterval(state.heroTimer);
-        state.heroTimer = setInterval(function () {
-          if (state.sheetOpen || state.activeTab !== 'utama') return;
-          var total = getSlides().length;
-          if (!total) return;
-          state.heroDir = 1;
-          state.heroIdx = (state.heroIdx + 1) % total;
-          pickRandomAnim();
-          layoutHero(true);
-        }, 6200);
+        if (state.heroRafId) cancelAnimationFrame(state.heroRafId);
+        state.heroLastTick = performance.now();
+        state.heroRafId = requestAnimationFrame(heroTick);
       }
 
       /* ================== RENDER VIEWS ================== */
@@ -2437,7 +2707,7 @@
         mTeardownPdf();
         document.body.style.overflow = '';
         state.sheetOpen = false;
-        ['recordSheetBackdrop','verifySheetBackdrop','appSheetBackdrop','previewSheetBackdrop','importRphSheetBackdrop','keberhasilanMetaBackdrop','kbhLivePreviewBackdrop'].forEach(function (id) { $(id).classList.remove('open'); });
+        ['recordSheetBackdrop','verifySheetBackdrop','appSheetBackdrop','previewSheetBackdrop','importRphSheetBackdrop','keberhasilanMetaBackdrop','kbhLivePreviewBackdrop','aiConfigBackdrop'].forEach(function (id) { $(id).classList.remove('open'); });
         $('mPrevFrame').src = 'about:blank';
       };
       var mKbhZoom = 0.6;
@@ -2753,24 +3023,31 @@
       function init() {
         renderLockQuickApps();
 
-        // Sokongan leret jari (Touch Swipe) pada kotak Hero
-        var touchStartX = 0;
-        var stageEl = $('heroStage');
-        stageEl.addEventListener('touchstart', function (ev) {
-          if (ev.touches && ev.touches[0]) touchStartX = ev.touches[0].clientX;
-        }, { passive: true });
-        stageEl.addEventListener('touchend', function (ev) {
-          if (!ev.changedTouches || !ev.changedTouches[0]) return;
-          var dx = ev.changedTouches[0].clientX - touchStartX;
-          if (Math.abs(dx) < 34) return;
-          var total = getSlides().length;
-          if (!total) return;
-          state.heroDir = dx < 0 ? 1 : -1;
-          state.heroIdx = dx < 0 ? ((state.heroIdx + 1) % total) : ((state.heroIdx - 1 + total) % total);
-          pickRandomAnim();
-          layoutHero(true);
-          startHeroTimer();
-        }, { passive: true });
+        // Sokongan Pause-on-Touch, Pause-on-Hover & Touch Swipe pada Pentas Warna Garang
+        var touchStartX = 0, touchStartY = 0;
+        var stageEl = $('vividHeroStage');
+        if (stageEl) {
+          stageEl.addEventListener('mouseenter', function () { state.heroPaused = true; });
+          stageEl.addEventListener('mouseleave', function () { state.heroPaused = false; });
+          stageEl.addEventListener('touchstart', function (ev) {
+            state.heroPaused = true;
+            if (ev.touches && ev.touches[0]) {
+              touchStartX = ev.touches[0].clientX;
+              touchStartY = ev.touches[0].clientY;
+            }
+          }, { passive: true });
+          stageEl.addEventListener('touchend', function (ev) {
+            if (ev.changedTouches && ev.changedTouches[0]) {
+              var dx = ev.changedTouches[0].clientX - touchStartX;
+              var dy = ev.changedTouches[0].clientY - touchStartY;
+              if (Math.abs(dx) >= 34 && Math.abs(dx) > Math.abs(dy)) {
+                goToHeroSlide(state.heroIdx + (dx < 0 ? 1 : -1), true);
+              }
+            }
+            state.heroPaused = false;
+          }, { passive: true });
+          stageEl.addEventListener('touchcancel', function () { state.heroPaused = false; }, { passive: true });
+        }
 
         document.querySelectorAll('.num-key[data-num]').forEach(function (btn) {
           btn.addEventListener('click', function () {
@@ -2794,12 +3071,269 @@
         });
         $('mBtnGotoModul').addEventListener('click', function () { switchTab('modul'); });
 
-        // Pembantu AI MIA (Auto-Simpan 1 Ayat + Suara BM + Kamera OCR + Tanya Rekod)
-        var mAiMode = 'save';
-        var mAiFile = null;
+        // =============== PEMBANTU AI MIA — UNIVERSAL MULTIMODAL AI ===============
+        var mAiMode = 'save'; // 'save' | 'synth' | 'ask'
+        var mAiPreset = 'Laporan OPR';
+        var mAiFiles = []; // hingga 5 bahan pra-diproses
         var mAiBusy = false;
+        var mAiLastModKey = '';
         var mVoiceRec = null;
         var mVoiceActive = false;
+        var mMediaRec = null;
+        var mMediaChunks = [];
+        var mMediaStream = null;
+        var mRecActive = false;
+
+        function fmtSize(b) {
+          if (b < 1024) return b + ' B';
+          if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+          return (b / 1048576).toFixed(2) + ' MB';
+        }
+
+        function getFileIconInfo(ext, mime) {
+          if (/^image\//.test(mime) || ['jpg','jpeg','png','webp','gif'].indexOf(ext) !== -1) return { icon: 'bi-file-earmark-image-fill', color: '#38BDF8' };
+          if (ext === 'pdf' || mime === 'application/pdf') return { icon: 'bi-file-earmark-pdf-fill', color: '#F87171' };
+          if (['doc','docx'].indexOf(ext) !== -1) return { icon: 'bi-file-earmark-word-fill', color: '#60A5FA' };
+          if (['xls','xlsx','csv','ods'].indexOf(ext) !== -1) return { icon: 'bi-file-earmark-excel-fill', color: '#4ADE80' };
+          if (['ppt','pptx'].indexOf(ext) !== -1) return { icon: 'bi-file-earmark-ppt-fill', color: '#FB923C' };
+          if (/^audio\//.test(mime) || ['mp3','m4a','wav','ogg','aac','weba'].indexOf(ext) !== -1) return { icon: 'bi-file-earmark-music-fill', color: '#E879F9' };
+          if (/^video\//.test(mime) || ['mp4','mov','webm','mkv'].indexOf(ext) !== -1) return { icon: 'bi-file-earmark-play-fill', color: '#F472B6' };
+          if (['txt','md','json','html','xml','js','css','log'].indexOf(ext) !== -1) return { icon: 'bi-file-earmark-code-fill', color: '#FBBF24' };
+          return { icon: 'bi-file-earmark-zip-fill', color: '#94A3B8' };
+        }
+
+        function bufToBase64(buf) {
+          var bytes = new Uint8Array(buf);
+          var bin = '';
+          var chunk = 0x8000;
+          for (var i = 0; i < bytes.length; i += chunk) {
+            bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+          }
+          return btoa(bin);
+        }
+
+        function compressImageToJpeg(file) {
+          return new Promise(function (resolve, reject) {
+            var img = new Image();
+            var url = URL.createObjectURL(file);
+            img.onload = function () {
+              try {
+                var maxW = 1280;
+                var w = img.naturalWidth || img.width;
+                var h = img.naturalHeight || img.height;
+                if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+                var canvas = document.createElement('canvas');
+                canvas.width = w; canvas.height = h;
+                var ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+                var dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                var b64 = dataUrl.split(',')[1] || '';
+                URL.revokeObjectURL(url);
+                resolve({ base64: b64, sizeBytes: Math.floor(b64.length * 0.75) });
+              } catch (err) {
+                URL.revokeObjectURL(url);
+                reject(err);
+              }
+            };
+            img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Gagal memampatkan imej.')); };
+            img.src = url;
+          });
+        }
+
+        async function mPreprocessUniversalFile(file) {
+          var name = file.name || 'lampiran';
+          var extM = name.match(/\.([a-zA-Z0-9]{1,8})$/);
+          var ext = extM ? extM[1].toLowerCase() : '';
+          var mime = (file.type || 'application/octet-stream').toLowerCase();
+          var isMedia = /^image\//.test(mime) || mime === 'application/pdf' || /^audio\//.test(mime) || /^video\//.test(mime);
+          var maxBytes = isMedia ? 20 * 1024 * 1024 : 15 * 1024 * 1024;
+          if (file.size > maxBytes) {
+            throw new Error('Fail "' + name + '" terlalu besar (' + fmtSize(file.size) + '). Had: ' + (isMedia ? '20MB' : '15MB') + '.');
+          }
+
+          var base = {
+            uid: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 7),
+            fileName: name,
+            ext: ext,
+            mimeType: file.type || 'application/octet-stream',
+            sizeBytes: file.size,
+            fileDataBase64: '',
+            extractedText: '',
+            statusLabel: 'Fail asal'
+          };
+
+          // 1. Imej — mampatkan via HTML5 Canvas (lebar maks 1280px, JPEG 0.82)
+          if (/^image\//.test(mime) || ['jpg','jpeg','png','webp'].indexOf(ext) !== -1) {
+            var comp = await compressImageToJpeg(file);
+            base.mimeType = 'image/jpeg';
+            base.fileDataBase64 = comp.base64;
+            base.sizeBytes = comp.sizeBytes;
+            base.statusLabel = 'Dimampat';
+            return base;
+          }
+
+          var arrBuf = await file.arrayBuffer();
+          base.fileDataBase64 = bufToBase64(arrBuf);
+
+          // 2. Word (.docx) via mammoth.js
+          if (ext === 'docx' && window.mammoth) {
+            try {
+              var mRes = await window.mammoth.extractRawText({ arrayBuffer: arrBuf.slice(0) });
+              base.extractedText = String((mRes && mRes.value) || '').trim().slice(0, 18000);
+              base.statusLabel = 'DOCX diekstrak';
+            } catch (e) { base.statusLabel = 'DOCX (binari)'; }
+            return base;
+          }
+
+          // 3. Excel / CSV (.xlsx, .xls, .csv, .ods) via SheetJS
+          if (['xlsx','xls','csv','ods'].indexOf(ext) !== -1 && window.XLSX) {
+            try {
+              var wb = window.XLSX.read(new Uint8Array(arrBuf.slice(0)), { type: 'array' });
+              var parts = [];
+              wb.SheetNames.slice(0, 5).forEach(function (sn) {
+                var csv = window.XLSX.utils.sheet_to_csv(wb.Sheets[sn], { blankrows: false });
+                if (csv && csv.trim()) parts.push('[Helaian: ' + sn + ']\n' + csv.trim());
+              });
+              base.extractedText = parts.join('\n\n').slice(0, 18000);
+              base.statusLabel = 'CSV diekstrak';
+            } catch (e) { base.statusLabel = 'Jadual (binari)'; }
+            return base;
+          }
+
+          // 4. PowerPoint (.pptx) via JSZip
+          if (ext === 'pptx' && window.JSZip) {
+            try {
+              var zip = await window.JSZip.loadAsync(arrBuf.slice(0));
+              var slidePaths = Object.keys(zip.files).filter(function (k) { return /^ppt\/slides\/slide\d+\.xml$/i.test(k); });
+              slidePaths.sort(function (a, b) {
+                return parseInt((a.match(/slide(\d+)/i) || [0,0])[1], 10) - parseInt((b.match(/slide(\d+)/i) || [0,0])[1], 10);
+              });
+              var slideTexts = [];
+              var parser = new DOMParser();
+              for (var sIdx = 0; sIdx < Math.min(slidePaths.length, 30); sIdx++) {
+                var xmlStr = await zip.files[slidePaths[sIdx]].async('string');
+                var xmlDoc = parser.parseFromString(xmlStr, 'application/xml');
+                var nodes = xmlDoc.getElementsByTagName('a:t');
+                if (!nodes.length && xmlDoc.getElementsByTagNameNS) nodes = xmlDoc.getElementsByTagNameNS('*', 't');
+                var words = [];
+                for (var n = 0; n < nodes.length; n++) {
+                  if (nodes[n].textContent) words.push(nodes[n].textContent.trim());
+                }
+                if (words.length) slideTexts.push('[Slaid ' + (sIdx + 1) + '] ' + words.join(' '));
+              }
+              base.extractedText = slideTexts.join('\n').slice(0, 18000);
+              base.statusLabel = 'PPTX (' + slideTexts.length + ' slaid)';
+            } catch (e) { base.statusLabel = 'PPTX (binari)'; }
+            return base;
+          }
+
+          // 5. Teks & Kod (.txt, .md, .json, .html, .xml, .js, .css, .log)
+          if (['txt','md','json','html','htm','xml','js','css','log'].indexOf(ext) !== -1 || /^text\//.test(mime)) {
+            base.extractedText = (await file.text()).slice(0, 20000);
+            base.statusLabel = 'Teks sedia';
+            return base;
+          }
+
+          // 6. PDF — multimodal terus + cubaan ekstrak teks 5 muka awal sebagai sandaran
+          if (ext === 'pdf' || mime === 'application/pdf') {
+            base.mimeType = 'application/pdf';
+            base.statusLabel = file.size > 8 * 1024 * 1024 ? 'PDF File API' : 'PDF Multimodal';
+            if (window.pdfjsLib) {
+              try {
+                if (!window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+                  window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                }
+                var pDoc = await window.pdfjsLib.getDocument({ data: new Uint8Array(arrBuf.slice(0)) }).promise;
+                var pTexts = [];
+                for (var p = 1; p <= Math.min(pDoc.numPages, 5); p++) {
+                  var pg = await pDoc.getPage(p);
+                  var tc = await pg.getTextContent();
+                  var line = tc.items.map(function (it) { return it.str; }).join(' ').trim();
+                  if (line) pTexts.push('[Muka ' + p + '] ' + line);
+                }
+                if (pTexts.length) base.extractedText = pTexts.join('\n').slice(0, 12000);
+                pDoc.destroy();
+              } catch (e) {}
+            }
+            return base;
+          }
+
+          // 7. Audio & Video
+          if (/^audio\//.test(mime) || ['mp3','m4a','wav','ogg','aac','weba'].indexOf(ext) !== -1) {
+            if (!base.mimeType || base.mimeType === 'application/octet-stream') base.mimeType = 'audio/mp4';
+            base.statusLabel = file.size > 8 * 1024 * 1024 ? 'Audio File API' : 'Audio';
+            return base;
+          }
+          if (/^video\//.test(mime) || ['mp4','mov','webm','mkv'].indexOf(ext) !== -1) {
+            if (!base.mimeType || base.mimeType === 'application/octet-stream') base.mimeType = 'video/mp4';
+            base.statusLabel = file.size > 8 * 1024 * 1024 ? 'Video File API' : 'Video';
+            return base;
+          }
+
+          // 8. Format lain (Fallback) — tetap simpan ke Drive & hantar metadata kepada AI
+          base.extractedText = '[Fail binari/arkib: ' + name + ', jenis: ' + base.mimeType + ', saiz: ' + fmtSize(file.size) + ']';
+          base.statusLabel = 'Metadata';
+          return base;
+        }
+
+        function renderAiFileChips() {
+          var wrap = $('mAiFileChips');
+          var cnt = $('mAiFileCounter');
+          if (cnt) cnt.textContent = mAiFiles.length + '/5';
+          if (!wrap) return;
+          if (!mAiFiles.length) {
+            wrap.classList.add('hidden');
+            wrap.innerHTML = '';
+            return;
+          }
+          wrap.classList.remove('hidden');
+          wrap.innerHTML = mAiFiles.map(function (f) {
+            var ico = getFileIconInfo(f.ext, f.mimeType);
+            return '<span class="ai-file-chip">' +
+              '<i class="bi ' + ico.icon + '" style="color:' + ico.color + '; font-size:0.86rem; flex-shrink:0;"></i>' +
+              '<span class="ai-file-chip-name" title="' + esc(f.fileName) + '">' + esc(f.fileName) + '</span>' +
+              '<span class="ai-file-chip-meta">' + fmtSize(f.sizeBytes) + '</span>' +
+              '<span class="ai-file-chip-tag">' + esc(f.statusLabel) + '</span>' +
+              '<button type="button" class="ai-file-chip-rm" onclick="window._mAiRemoveFile(\'' + esc(f.uid) + '\')" aria-label="Buang"><i class="bi bi-x"></i></button>' +
+            '</span>';
+          }).join('');
+        }
+
+        window._mAiRemoveFile = function (uid) {
+          mAiFiles = mAiFiles.filter(function (f) { return f.uid !== uid; });
+          renderAiFileChips();
+        };
+
+        async function handleUniversalFileSelection(fileList) {
+          if (!fileList || !fileList.length) return;
+          var avail = 5 - mAiFiles.length;
+          if (avail <= 0) {
+            toast('Maksimum 5 fail serentak dibenarkan.', true);
+            return;
+          }
+          var pick = Array.prototype.slice.call(fileList, 0, avail);
+          setTopLoading(true);
+          try {
+            var totalSoFar = mAiFiles.reduce(function (s, x) { return s + x.sizeBytes; }, 0);
+            for (var i = 0; i < pick.length; i++) {
+              var proc = await mPreprocessUniversalFile(pick[i]);
+              if (totalSoFar + proc.sizeBytes > 24 * 1024 * 1024) {
+                throw new Error('Jumlah saiz gabungan melebihi 24MB selepas mampatan.');
+              }
+              totalSoFar += proc.sizeBytes;
+              mAiFiles.push(proc);
+            }
+            renderAiFileChips();
+            toast(pick.length + ' fail sedia diproses AI (' + mAiFiles.length + '/5).');
+          } catch (err) {
+            toast(err.message, true);
+          } finally {
+            setTopLoading(false);
+            $('mAiFileInput').value = '';
+          }
+        }
 
         function toggleMobileAi(forceOpen) {
           var body = $('mAiCollapsibleBody');
@@ -2810,8 +3344,10 @@
           if (btn) btn.innerHTML = '<i class="bi ' + (willOpen ? 'bi-chevron-up' : 'bi-chevron-down') + '" id="mAiToggleIcon"></i> ' + (willOpen ? 'Tutup' : 'Buka');
           if (willOpen && $('mAiInput')) setTimeout(function () { $('mAiInput').focus(); }, 60);
         }
+        window._mOpenMobileAi = toggleMobileAi;
+
         $('mAiToggleHeader').addEventListener('click', function (ev) {
-          if (ev.target && ev.target.closest && ev.target.closest('#mAiToggleBtn')) return;
+          if (ev.target && ev.target.closest && (ev.target.closest('#mAiToggleBtn') || ev.target.closest('#mAiCfgBtn'))) return;
           toggleMobileAi();
         });
         $('mAiToggleBtn').addEventListener('click', function () { toggleMobileAi(); });
@@ -2819,67 +3355,64 @@
         function setAiMode(mode) {
           mAiMode = mode;
           $('mAiTabSave').classList.toggle('active', mode === 'save');
+          $('mAiTabSynth').classList.toggle('active', mode === 'synth');
           $('mAiTabAsk').classList.toggle('active', mode === 'ask');
+          $('mAiSynthPresetRow').classList.toggle('hidden', mode !== 'synth');
+          $('mAiSendLabel').textContent = mode === 'save' ? 'Auto-Simpan' : (mode === 'synth' ? 'Sintesis' : 'Tanya AI');
           $('mAiInput').placeholder = mode === 'save'
-            ? 'Taip / cakap: Relief kelas 5 Sains...'
-            : 'Tanya: Berapa jam SPLKPM saya sekarang?';
+            ? 'Taip / tampal mesej WhatsApp / arahan: cth. Relief kelas 5 Sains...'
+            : (mode === 'synth'
+              ? 'Arahan sintesis (pilihan): gabung PDF + gambar + audio kepada draf rasmi...'
+              : 'Tanya Mini-RAG: cth. Apakah no rujukan surat atau jam SPLKPM saya?');
         }
         $('mAiTabSave').addEventListener('click', function () { setAiMode('save'); });
+        $('mAiTabSynth').addEventListener('click', function () { setAiMode('synth'); });
         $('mAiTabAsk').addEventListener('click', function () { setAiMode('ask'); });
-        $('mAiCamBtn').addEventListener('click', function () { $('mAiCamInput').click(); });
-        $('mAiCamInput').addEventListener('change', function () {
-          mAiFile = (this.files && this.files[0]) || null;
-          var tag = $('mAiCamTag');
-          if (mAiFile) {
-            setAiMode('save');
-            tag.innerHTML = '<i class="bi bi-image-fill"></i> Gambar OCR sedia: <strong>' + esc(mAiFile.name) + '</strong>';
-            tag.classList.remove('hidden');
-            toast('Gambar sedia — tekan hantar (➤) untuk imbas OCR.');
-          } else {
-            tag.classList.add('hidden');
-          }
+
+        $('mAiSynthPresetRow').querySelectorAll('[data-synth-preset]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            mAiPreset = this.getAttribute('data-synth-preset') || 'Laporan OPR';
+            $('mAiSynthPresetRow').querySelectorAll('[data-synth-preset]').forEach(function (b) { b.classList.remove('active'); });
+            this.classList.add('active');
+          });
         });
 
-        // Mikrofon Suara Bahasa Melayu (Web Speech API)
+        var mDz = $('mAiDropzone');
+        mDz.addEventListener('click', function () { $('mAiFileInput').click(); });
+        mDz.addEventListener('dragover', function (e) { e.preventDefault(); mDz.classList.add('drag-over'); });
+        mDz.addEventListener('dragleave', function () { mDz.classList.remove('drag-over'); });
+        mDz.addEventListener('drop', function (e) {
+          e.preventDefault(); mDz.classList.remove('drag-over');
+          if (e.dataTransfer && e.dataTransfer.files) handleUniversalFileSelection(e.dataTransfer.files);
+        });
+        $('mAiCamBtn').addEventListener('click', function () { $('mAiFileInput').click(); });
+        $('mAiFileInput').addEventListener('change', function () { handleUniversalFileSelection(this.files); });
+
+        // Mikrofon Suara BM ke Teks (Web Speech API)
         $('mAiMicBtn').addEventListener('click', function () {
           var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
           if (!SpeechRec) {
-            toast('Gunakan butang mikrofon papan kekunci telefon anda untuk menaip suara.', true);
-            $('mAiInput').focus();
+            toast('Gunakan butang Rakam Audio (gelombang) atau mikrofon papan kekunci.', true);
             return;
           }
-          if (mVoiceActive && mVoiceRec) {
-            try { mVoiceRec.stop(); } catch (e) {}
-            return;
-          }
+          if (mVoiceActive && mVoiceRec) { try { mVoiceRec.stop(); } catch (e) {} return; }
           try {
             mVoiceRec = new SpeechRec();
             mVoiceRec.lang = 'ms-MY';
             mVoiceRec.interimResults = true;
             mVoiceRec.continuous = false;
-            mVoiceRec.onstart = function () {
-              mVoiceActive = true;
-              $('mAiMicBtn').classList.add('mic-listening');
-              toast('🎙️ Sedang mendengar... sila cakap arahan anda.');
-            };
+            mVoiceRec.onstart = function () { mVoiceActive = true; $('mAiMicBtn').classList.add('mic-listening'); toast('Sedang mendengar suara BM...'); };
             mVoiceRec.onresult = function (event) {
               var transcript = '';
-              for (var i = 0; i < event.results.length; i++) {
-                transcript += event.results[i][0].transcript;
-              }
+              for (var i = 0; i < event.results.length; i++) transcript += event.results[i][0].transcript;
               if (transcript) $('mAiInput').value = transcript.trim();
             };
             mVoiceRec.onerror = function (ev) {
-              if (ev.error !== 'no-speech' && ev.error !== 'aborted') {
-                toast('Mikrofon tidak dapat diakses (' + ev.error + ').', true);
-              }
+              if (ev.error !== 'no-speech' && ev.error !== 'aborted') toast('Mikrofon gagal (' + ev.error + ').', true);
             };
             mVoiceRec.onend = function () {
               mVoiceActive = false;
               $('mAiMicBtn').classList.remove('mic-listening');
-              if ($('mAiInput').value.trim()) {
-                toast('Suara diterima! Tekan hantar (➤) untuk proses.');
-              }
             };
             mVoiceRec.start();
           } catch (err) {
@@ -2889,26 +3422,76 @@
           }
         });
 
-        function showAiReply(text, showAuthLink) {
+        // Rakam Klip Audio Sebenar (MediaRecorder) untuk dihantar secara multimodal
+        $('mAiRecAudioBtn').addEventListener('click', async function () {
+          if (mRecActive && mMediaRec) {
+            try { mMediaRec.stop(); } catch (e) {}
+            return;
+          }
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+            toast('Pelayar tidak menyokong rakaman klip audio langsung.', true);
+            return;
+          }
+          if (mAiFiles.length >= 5) { toast('Maksimum 5 fail telah penuh.', true); return; }
+          try {
+            mMediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mMediaChunks = [];
+            var chosenMime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
+            mMediaRec = chosenMime ? new MediaRecorder(mMediaStream, { mimeType: chosenMime }) : new MediaRecorder(mMediaStream);
+            mMediaRec.ondataavailable = function (ev) { if (ev.data && ev.data.size > 0) mMediaChunks.push(ev.data); };
+            mMediaRec.onstop = async function () {
+              mRecActive = false;
+              $('mAiRecAudioBtn').classList.remove('rec-audio-active');
+              $('mAiRecLabel').classList.add('hidden');
+              if (mMediaStream) { mMediaStream.getTracks().forEach(function (t) { t.stop(); }); mMediaStream = null; }
+              var blobMime = mMediaRec.mimeType || 'audio/webm';
+              var ext = blobMime.indexOf('mp4') !== -1 ? 'm4a' : 'webm';
+              var audioBlob = new Blob(mMediaChunks, { type: blobMime });
+              var audioFile = new File([audioBlob], 'rakaman_suara_' + Date.now() + '.' + ext, { type: blobMime });
+              await handleUniversalFileSelection([audioFile]);
+            };
+            mMediaRec.start();
+            mRecActive = true;
+            $('mAiRecAudioBtn').classList.add('rec-audio-active');
+            $('mAiRecLabel').classList.remove('hidden');
+            toast('Merakam klip audio — tekan semula untuk henti.');
+          } catch (err) {
+            mRecActive = false;
+            $('mAiRecAudioBtn').classList.remove('rec-audio-active');
+            $('mAiRecLabel').classList.add('hidden');
+            toast('Kebenaran mikrofon ditolak atau gagal dirakam.', true);
+          }
+        });
+
+        function showAiReply(text, opts) {
+          opts = opts || {};
+          var metaEl = $('mAiReplyMeta');
+          if (opts.metaHtml) {
+            metaEl.innerHTML = opts.metaHtml;
+            metaEl.className = 'ai-result-meta';
+          } else {
+            metaEl.innerHTML = '';
+            metaEl.className = 'hidden';
+          }
           $('mAiReplyText').textContent = text;
-          $('mAiAuthHint').classList.toggle('hidden', !showAuthLink);
+          $('mAiAuthHint').classList.toggle('hidden', !opts.showAuth);
+          $('mAiGotoModBtn').classList.toggle('hidden', !opts.moduleKey);
+          $('mAiPrintBtn').classList.toggle('hidden', !opts.printable);
+          mAiLastModKey = opts.moduleKey || '';
           $('mAiReplyBox').classList.remove('hidden');
         }
 
-        function buildInstantLocalSummary(question) {
+        function buildInstantLocalSummary() {
           var s = state.stats || {};
           var d = state.data || {};
           var reliefRows = (d.jadual || []).filter(function (r) { return String(r.Jenis_Rekod || '').indexOf('Relief') !== -1; });
-          var needFix = (d.rph || []).filter(function (r) { return r.Status_Pengesahan === 'Perlu Pembetulan'; });
           var baki = Math.max(0, 42 - (s.totalLadapHours || 0));
           return [
-            '⚡ RINGKASAN PANTAS e-BRM MIA (SMK Bagan Terap • 2026)',
-            '• Jumlah Rekod Aktif: ' + (s.totalRecords || 0) + ' rekod merentas 7 modul',
-            '• RPH Mingguan: ' + (s.rphSent || 0) + '/42 Hantar | ' + (s.rphVerified || 0) + '/42 Disahkan' + (needFix.length ? (' | ⚠️ ' + needFix.length + ' Perlu Pembetulan') : ''),
-            '• Log Kelas Ganti (Relief): ' + reliefRows.length + ' rekod',
-            '• Jam Kredit SPLKPM: ' + (s.totalLadapHours || 0) + ' / 42 jam (Baki: ' + baki + ' jam)',
-            '',
-            '⏳ Sedang menyemak pelayan AI untuk jawapan penuh...'
+            '⚡ RINGKASAN PANTAS e-BRM MIA (SMK Bagan Terap • 2027)',
+            '• Rekod Aktif: ' + (s.totalRecords || 0) + ' merentas 8 modul',
+            '• RPH Mingguan: ' + (s.rphSent || 0) + '/42 Hantar | ' + (s.rphVerified || 0) + '/42 Sah',
+            '• Relief: ' + reliefRows.length + ' | SPLKPM: ' + (s.totalLadapHours || 0) + '/42j (Baki: ' + baki + 'j)',
+            '⏳ Sedang menjalankan carian Mini-RAG pada Indeks_AI...'
           ].join('\n');
         }
 
@@ -2916,7 +3499,8 @@
           if (mAiBusy) return;
           if (state.guestMode) { toast('Sila log masuk PIN untuk guna Pembantu AI.', true); return; }
           var text = $('mAiInput').value.trim();
-          if (!text && !mAiFile) { $('mAiInput').focus(); return; }
+          var urlVal = $('mAiUrlInput').value.trim();
+          if (!text && !urlVal && !mAiFiles.length) { $('mAiInput').focus(); toast('Masukkan teks, URL, atau lampirkan fail dahulu.', true); return; }
 
           mAiBusy = true;
           var btn = $('mAiSendBtn');
@@ -2924,46 +3508,73 @@
           btn.innerHTML = '<i class="bi bi-arrow-repeat spinning"></i>';
           setTopLoading(true);
 
-          if (mAiMode === 'ask') {
-            showAiReply(buildInstantLocalSummary(text), false);
-          } else {
-            showAiReply('⚡ Pembantu AI MIA sedang menganalisis & menyimpan rekod ke Google Sheet...', false);
-          }
+          if (mAiMode === 'ask') showAiReply(buildInstantLocalSummary(), {});
+          else if (mAiMode === 'synth') showAiReply('🧩 Sedang mensintesis ' + mAiFiles.length + ' fail bahan menjadi ' + mAiPreset + '...', {});
+          else showAiReply('⚡ Sedang menganalisis, menamakan semula fail piawai & menyimpan ke Drive + Indeks_AI...', {});
 
           try {
+            var filesPayload = mAiFiles.map(function (f) {
+              return {
+                fileName: f.fileName,
+                mimeType: f.mimeType,
+                sizeBytes: f.sizeBytes,
+                fileDataBase64: f.fileDataBase64,
+                extractedText: f.extractedText
+              };
+            });
+            var basePayload = { text: text, urls: urlVal ? [urlVal] : [], files: filesPayload };
+
             if (mAiMode === 'save') {
-              var payload = { text: text };
-              if (mAiFile) {
-                if (mAiFile.size > 10 * 1024 * 1024) throw new Error('Saiz gambar melebihi 10MB.');
-                payload.fileDataBase64 = await readBase64(mAiFile);
-                payload.fileName = mAiFile.name;
-                payload.mimeType = mAiFile.type || 'image/jpeg';
-              }
-              var res = await apiCall('aiMagicSave', payload);
+              var res = await apiCall('aiUniversalSave', basePayload);
+              var dd = res.data || {};
+              var st = dd.structured || {};
+              var metaHtml =
+                '<div style="font-weight:800; color:#E9D5FF; margin-bottom:3px;"><i class="bi bi-check-circle-fill" style="color:#4ADE80;"></i> Disimpan ke ' + esc(dd.moduleName || st.modul_sasaran || 'e-BRM') + '</div>' +
+                '<div><strong>Nama Piawai:</strong> ' + esc(st.nama_fail_piawai || '-') + '</div>' +
+                '<div><strong>Tarikh:</strong> ' + esc(st.tarikh || '-') + (st.jam_splkpm ? (' • <strong>SPLKPM:</strong> ' + esc(st.jam_splkpm) + 'j') : '') + '</div>' +
+                (dd.savedFiles && dd.savedFiles.length ? ('<div><strong>Fail Drive:</strong> ' + dd.savedFiles.length + ' fail disimpan</div>') : '') +
+                '<div style="margin-top:3px; color:#CBD5E1;"><strong>Tindakan:</strong> ' + esc(st.tindakan_cadangan || '-') + '</div>' +
+                '<div style="font-size:0.62rem; color:#94A3B8; margin-top:2px;">Enjin: ' + esc(dd.engine || '-') + '</div>';
+              showAiReply(st.ringkasan || res.message || 'Disimpan automatik!', {
+                metaHtml: metaHtml,
+                moduleKey: dd.moduleKey || '',
+                showAuth: dd.mode === 'smart-local'
+              });
               $('mAiInput').value = '';
-              $('mAiCamInput').value = '';
-              mAiFile = null;
-              $('mAiCamTag').classList.add('hidden');
-              var msgOut = '✅ ' + (res.message || 'Berjaya disimpan automatik!') +
-                (res.data && res.data.moduleName ? ('\n📁 Modul: ' + res.data.moduleName) : '') +
-                (res.data && res.data.mode === 'smart-local' ? '\n💡 Disimpan segera melalui Enjin Pintar Tempatan.' : '');
-              showAiReply(msgOut, !!(res.data && res.data.mode === 'smart-local'));
+              $('mAiUrlInput').value = '';
+              mAiFiles = [];
+              renderAiFileChips();
               toast(res.message || 'Disimpan automatik!');
-              // Segerakkan semula di latar belakang tanpa menyekat skrin
               silentRefresh(false);
+            } else if (mAiMode === 'synth') {
+              basePayload.preset = mAiPreset;
+              var rs = await apiCall('aiSynthesize', basePayload);
+              var ds = rs.data || {};
+              var synthMeta = '<div style="font-weight:800; color:#E9D5FF;"><i class="bi bi-layers-fill"></i> ' + esc(ds.preset || mAiPreset) + ' • ' + (ds.fileCount || 0) + ' fail • ' + esc(ds.engine || '-') + '</div>';
+              showAiReply(ds.draft || 'Tiada draf dijana.', {
+                metaHtml: synthMeta,
+                printable: true,
+                showAuth: ds.engine === 'Sintesis Lokal'
+              });
+              toast('Draf ' + mAiPreset + ' siap!');
             } else {
-              var res2 = await apiCall('aiAsk', { question: text });
-              var ans = (res2.data && res2.data.answer) || 'Tiada jawapan.';
-              showAiReply(ans, ans.indexOf('aiTestConnection') !== -1);
+              basePayload.question = text;
+              var rq = await apiCall('aiAsk', basePayload);
+              var dq = rq.data || {};
+              var askMeta = '<div style="font-weight:800; color:#7DD3FC;"><i class="bi bi-search"></i> Mini-RAG (' + (dq.matchedCount || 0) + ' rekod sepadan) • ' + esc(dq.model || '-') + '</div>';
+              showAiReply(dq.answer || 'Tiada jawapan.', {
+                metaHtml: askMeta,
+                showAuth: String(dq.answer || '').indexOf('aiTestConnection') !== -1 || dq.model === 'mini-rag-lokal'
+              });
             }
           } catch (err) {
             var errMsg = String(err.message || err || 'Gagal menghubungi pelayan AI.');
             toast(errMsg, true);
-            showAiReply('⚠️ ' + errMsg, errMsg.indexOf('UrlFetchApp') !== -1 || errMsg.indexOf('aiTestConnection') !== -1 || errMsg.indexOf('external_request') !== -1);
+            showAiReply('⚠️ ' + errMsg, { showAuth: errMsg.indexOf('external_request') !== -1 || errMsg.indexOf('Kunci') !== -1 || errMsg.indexOf('Gemini') !== -1 });
           } finally {
             setTopLoading(false);
             btn.disabled = false;
-            btn.innerHTML = '<i class="bi bi-send-fill"></i>';
+            btn.innerHTML = '<i class="bi bi-send-fill"></i> <span id="mAiSendLabel">' + (mAiMode === 'save' ? 'Auto-Simpan' : (mAiMode === 'synth' ? 'Sintesis' : 'Tanya AI')) + '</span>';
             mAiBusy = false;
           }
         }
@@ -2971,25 +3582,71 @@
         window._mAiSample = function (mode, sampleText) {
           setAiMode(mode);
           $('mAiInput').value = sampleText;
-          if (mode === 'ask') {
-            runAiSubmit();
-          } else {
-            $('mAiInput').focus();
-            $('mAiInput').style.borderColor = '#EC4899';
-            setTimeout(function () { $('mAiInput').style.borderColor = ''; }, 1400);
-            toast('Contoh diisi — ubah jika perlu & tekan hantar (➤).');
-          }
+          if (mode === 'ask') runAiSubmit();
+          else { $('mAiInput').focus(); toast('Contoh diisi — tambah fail jika perlu & tekan hantar.'); }
         };
+        $('mAiGotoModBtn').addEventListener('click', function () {
+          if (mAiLastModKey) { state.activeModKey = mAiLastModKey; switchTab('modul'); }
+        });
+        $('mAiPrintBtn').addEventListener('click', function () {
+          var txt = $('mAiReplyText').textContent || '';
+          var w = window.open('', '_blank', 'width=820,height=640');
+          if (!w) { toast('Benarkan pop-up untuk mencetak draf.', true); return; }
+          w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Cetak Draf e-BRM MIA</title><style>body{font-family:Arial,sans-serif;padding:28px;line-height:1.55;color:#111;white-space:pre-wrap;}</style></head><body>' + esc(txt) + '</body></html>');
+          w.document.close(); w.focus(); setTimeout(function () { w.print(); }, 250);
+        });
         $('mAiCloseReply').addEventListener('click', function () { $('mAiReplyBox').classList.add('hidden'); });
         $('mAiCopyBtn').addEventListener('click', function () {
           var txt = $('mAiReplyText').textContent || '';
-          if (navigator.clipboard && txt) {
-            navigator.clipboard.writeText(txt).then(function () { toast('Jawapan AI disalin!'); }).catch(function () {});
-          }
+          if (navigator.clipboard && txt) navigator.clipboard.writeText(txt).then(function () { toast('Teks disalin!'); }).catch(function () {});
         });
-        $('mAiForm').addEventListener('submit', function (ev) {
+        $('mAiForm').addEventListener('submit', function (ev) { ev.preventDefault(); runAiSubmit(); });
+
+        // Tetapan Kunci API AI (simpan terus di pelayan, bukan localStorage)
+        function renderAiCfgStatus() {
+          var s = state.aiStatus || {};
+          $('mAiCfgStatusBox').innerHTML =
+            '<div><strong>Status:</strong> ' + (s.configured ? '<span style="color:#86EFAC;">Aktif (' + esc(s.provider || '-') + ' / ' + esc(s.model || '-') + ')</span>' : '<span style="color:#FDE68A;">Belum ditetapkan</span>') + '</div>' +
+            '<div><strong>Kunci Gemini:</strong> ' + (s.hasGeminiKey ? '✅ Tersimpan di pelayan' : '❌ Tiada') + ' • <strong>Kunci Lain:</strong> ' + (s.hasCustomKey ? '✅ Tersimpan' : 'Tiada') + '</div>' +
+            '<div><strong>Mod Multimodal Penuh:</strong> ' + (s.multimodalFull ? '✅ PDF / Audio / Video ≤20MB aktif' : 'Guna ekstraksi teks pelayar') + '</div>';
+          if (s.prefProvider) $('mAiCfgProvider').value = s.prefProvider;
+          $('mAiCfgModel').value = s.provider === 'gemini' ? (s.model || 'gemini-2.5-flash') : 'gemini-2.5-flash';
+        }
+        window._mOpenAiCfg = function () {
+          if (state.guestMode) { toast('Sila log masuk PIN dahulu.', true); return; }
+          state.sheetOpen = true;
+          document.body.style.overflow = 'hidden';
+          renderAiCfgStatus();
+          $('mAiCfgGeminiKey').value = '';
+          $('aiConfigBackdrop').classList.add('open');
+        };
+        $('mAiCfgBtn').addEventListener('click', function (ev) { ev.stopPropagation(); window._mOpenAiCfg(); });
+        $('mAiCfgForm').addEventListener('submit', async function (ev) {
           ev.preventDefault();
-          runAiSubmit();
+          var btn = $('mAiCfgSaveBtn'); btn.disabled = true;
+          setFullLoader(true, 'Menyimpan tetapan AI...', 'Menyimpan selamat ke ScriptProperties pelayan');
+          try {
+            var res = await apiCall('saveAiConfig', {
+              provider: $('mAiCfgProvider').value,
+              geminiApiKey: $('mAiCfgGeminiKey').value.trim(),
+              model: $('mAiCfgModel').value.trim()
+            });
+            state.aiStatus = (res.data && res.data.aiStatus) || state.aiStatus;
+            updateAiEngineBadge();
+            renderAiCfgStatus();
+            $('mAiCfgGeminiKey').value = '';
+            buildHero();
+            toast(res.message || 'Tetapan AI disimpan!');
+          } catch (err) { toast(err.message, true); } finally { setFullLoader(false); btn.disabled = false; }
+        });
+        $('mAiCfgTestBtn').addEventListener('click', async function () {
+          var btn = this; btn.disabled = true;
+          setFullLoader(true, 'Menguji sambungan AI...', 'Menghantar ping ujian ke enjin aktif');
+          try {
+            var res = await apiCall('aiTest', {});
+            if (res.data && res.data.aiStatus) { state.aiStatus = res.data.aiStatus; updateAiEngineBadge(); renderAiCfgStatus(); }
+            toast(res.message || 'Sambungan AI aktif!');
+          } catch (err) { toast(err.message, true); } finally { setFullLoader(false); btn.disabled = false; }
         });
 
         $('mBtnFabAdd').addEventListener('click', function () {
@@ -3193,7 +3850,7 @@
           mpState.saveTimer = setTimeout(mPersistPrevPos, 150);
         }, { passive: true });
 
-        ['recordSheetBackdrop','verifySheetBackdrop','appSheetBackdrop','previewSheetBackdrop','importRphSheetBackdrop','keberhasilanMetaBackdrop','kbhLivePreviewBackdrop'].forEach(function (id) {
+        ['recordSheetBackdrop','verifySheetBackdrop','appSheetBackdrop','previewSheetBackdrop','importRphSheetBackdrop','keberhasilanMetaBackdrop','kbhLivePreviewBackdrop','aiConfigBackdrop'].forEach(function (id) {
           $(id).addEventListener('click', function (ev) { if (ev.target === this) window._mCloseSheets(); });
         });
 
