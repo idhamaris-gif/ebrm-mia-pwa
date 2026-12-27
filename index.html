@@ -1450,14 +1450,73 @@
         renderLockQuickApps();
       }
 
+      function normIsoDate(v) {
+        if (!v) return '';
+        var s = String(v).trim();
+        var m = s.match(/^(\d{4}-\d{2}-\d{2})/);
+        return m ? m[1] : '';
+      }
+
+      function getTodayIsoMY() {
+        var now = new Date();
+        var my = new Date(now.getTime() + (now.getTimezoneOffset() + 480) * 60000);
+        return my.getFullYear() + '-' + String(my.getMonth() + 1).padStart(2, '0') + '-' + String(my.getDate()).padStart(2, '0');
+      }
+
+      function fmtShortDateMY(iso) {
+        var s = normIsoDate(iso);
+        if (!s) return '';
+        var p = s.split('-');
+        var months = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogos', 'Sep', 'Okt', 'Nov', 'Dis'];
+        return parseInt(p[2], 10) + ' ' + (months[parseInt(p[1], 10) - 1] || p[1]);
+      }
+
+      function resolveTakwimRphWeek(rphRows) {
+        var list = (rphRows || []).slice();
+        if (!list.length) {
+          return {
+            row: { ID_Rekod: 'RPH-M01', Minggu: 'Minggu 1', Tarikh_Mula: '2027-01-04', Tarikh_Akhir: '2027-01-08', Status_Hantar: 'Belum Hantar', Status_Pengesahan: 'Menunggu Semakan' },
+            mode: 'upcoming',
+            badge: 'Sesi 2027 • Mula 4 Jan'
+          };
+        }
+        var today = getTodayIsoMY();
+        var dated = list.map(function (r) {
+          return { row: r, mula: normIsoDate(r.Tarikh_Mula), akhir: normIsoDate(r.Tarikh_Akhir) };
+        }).filter(function (x) { return !!x.mula; });
+
+        if (!dated.length) {
+          var fallback = list.find(function (r) { return r.Status_Hantar !== 'Telah Hantar'; }) || list[0];
+          return { row: fallback, mode: 'fallback', badge: 'Takwim 2027' };
+        }
+
+        for (var i = 0; i < dated.length; i++) {
+          var end = dated[i].akhir || dated[i].mula;
+          if (today >= dated[i].mula && today <= end) {
+            return { row: dated[i].row, mode: 'active', badge: 'Minggu Semasa 2027' };
+          }
+        }
+        for (var j = 0; j < dated.length; j++) {
+          if (dated[j].mula > today) {
+            if (j === 0) {
+              return { row: dated[0].row, mode: 'upcoming', badge: 'Sesi 2027 • Mula ' + fmtShortDateMY(dated[0].mula) };
+            }
+            var diffDays = Math.round((new Date(dated[j].mula + 'T00:00:00Z') - new Date(today + 'T00:00:00Z')) / 86400000);
+            return {
+              row: dated[j].row,
+              mode: diffDays <= 2 ? 'next' : 'holiday',
+              badge: diffDays <= 2 ? 'Minggu Hadapan 2027' : 'Cuti Sekolah • Seterusnya'
+            };
+          }
+        }
+        return { row: dated[dated.length - 1].row, mode: 'ended', badge: 'Tamat Sesi 2027' };
+      }
+
       function renderHomeDashboard() {
-        // 1. Kad Fokus RPH Minggu Semasa
+        // 1. Kad Fokus RPH Minggu Semasa (Automatik ikut Takwim Persekolahan KPM 2027)
         var rphRows = (state.data && state.data.rph) || [];
-        var focusRph = rphRows.find(function (r) { return r.Status_Pengesahan === 'Perlu Pembetulan'; })
-          || rphRows.find(function (r) { return r.Status_Hantar !== 'Telah Hantar'; })
-          || rphRows.find(function (r) { return r.Status_Pengesahan !== 'Disahkan'; })
-          || rphRows[0]
-          || { ID_Rekod: 'RPH-M01', Minggu: 'Minggu 1', Status_Hantar: 'Belum Hantar', Status_Pengesahan: 'Menunggu Semakan' };
+        var takwim = resolveTakwimRphWeek(rphRows);
+        var focusRph = takwim.row;
 
         var sent = (state.stats && state.stats.rphSent) || 0;
         var ver = (state.stats && state.stats.rphVerified) || 0;
@@ -1465,21 +1524,25 @@
         var verPct = Math.min(100, Math.round((ver / totalW) * 100));
         var sentPct = Math.min(100 - verPct, Math.max(0, Math.round(((sent - ver) / totalW) * 100)));
         var isFix = focusRph.Status_Pengesahan === 'Perlu Pembetulan';
+        var dateLabel = (focusRph.Tarikh_Mula && focusRph.Tarikh_Akhir)
+          ? (fmtShortDateMY(focusRph.Tarikh_Mula) + ' – ' + fmtShortDateMY(focusRph.Tarikh_Akhir) + ' 2027')
+          : 'Takwim 2027 (Kump. B)';
 
         $('mRphFocusCard').innerHTML =
-          '<div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.45rem;">' +
-            '<span style="font-size:0.76rem; font-weight:800;"><i class="bi bi-journal-check" style="color:#4ADE80;"></i> Fokus RPH Semasa</span>' +
+          '<div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.42rem;">' +
+            '<span style="font-size:0.74rem; font-weight:800; display:inline-flex; align-items:center; gap:5px;"><i class="bi bi-calendar2-check-fill" style="color:#38BDF8;"></i> ' + esc(takwim.badge) + '</span>' +
             '<span class="badge-p ' + (isFix ? 'b-red' : (focusRph.Status_Hantar === 'Telah Hantar' ? 'b-blue' : 'b-amber')) + '">' +
               esc(isFix ? 'Perlu Pembetulan' : (focusRph.Status_Hantar || 'Belum Hantar')) +
             '</span>' +
           '</div>' +
-          '<div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:0.35rem;">' +
+          '<div style="display:flex; justify-content:space-between; align-items:baseline; gap:0.4rem; margin-bottom:0.2rem;">' +
             '<div style="font-size:1.02rem; font-weight:800;">' + esc(focusRph.Minggu || 'Minggu 1') +
               (focusRph.Subjek ? ' <span style="font-size:0.78rem; color:#CBD5E1; font-weight:600;">• ' + esc(focusRph.Subjek) + '</span>' : '') +
             '</div>' +
-            '<span style="font-size:0.7rem; color:#94A3B8; font-weight:700;">' + sent + '/' + totalW + ' Hantar • ' + ver + ' Sah</span>' +
+            '<span style="font-size:0.69rem; color:#94A3B8; font-weight:700;">' + sent + '/' + totalW + ' Hantar • ' + ver + ' Sah</span>' +
           '</div>' +
-          '<div class="prog-track" style="margin-bottom:0.72rem;">' +
+          '<div style="font-size:0.7rem; color:#7DD3FC; margin-bottom:0.48rem;"><i class="bi bi-clock"></i> ' + esc(dateLabel) + '</div>' +
+          '<div class="prog-track" style="margin-bottom:0.68rem;">' +
             '<div class="prog-fill-green" style="width:' + verPct + '%;"></div>' +
             '<div class="prog-fill-blue" style="width:' + sentPct + '%;"></div>' +
           '</div>' +
@@ -1658,14 +1721,20 @@
         '</div>';
       }
 
+        var rphTakwim = mod.isWeeklyRph ? resolveTakwimRphWeek((state.data && state.data.rph) || filtered) : null;
+        var rphFocusId = (rphTakwim && rphTakwim.row) ? rphTakwim.row.ID_Rekod : '';
+
         listEl.innerHTML = filtered.map(function (r) {
           if (mod.isWeeklyRph) {
             var isV = r.Status_Pengesahan === 'Disahkan', isF = r.Status_Pengesahan === 'Perlu Pembetulan';
+            var isNow = !!(rphFocusId && r.ID_Rekod === rphFocusId);
             var hasFile = !!(r.File_ID || r.URL_Fail);
-            return '<div class="item-card' + (isV ? ' verified' : (isF ? ' fix' : '')) + '">' +
+            var dTxt = (r.Tarikh_Mula || r.Tarikh_Akhir) ? ((fmtShortDateMY(r.Tarikh_Mula) || r.Tarikh_Mula || '?') + ' – ' + (fmtShortDateMY(r.Tarikh_Akhir) || r.Tarikh_Akhir || '?') + ' 2027') : 'Tarikh belum diisi';
+            return '<div class="item-card' + (isV ? ' verified' : (isF ? ' fix' : '')) + '"' + (isNow ? ' style="border-color:rgba(56,189,248,0.72); box-shadow:0 0 0 1px rgba(56,189,248,0.3);"' : '') + '>' +
+              (isNow ? '<div style="margin-bottom:0.35rem;"><span class="badge-p b-blue" style="font-size:0.64rem;"><i class="bi bi-calendar2-check-fill"></i> ' + esc(rphTakwim.badge) + '</span></div>' : '') +
               '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; margin-bottom:0.45rem;">' +
                 '<div><div style="font-weight:800; font-size:0.92rem;">' + esc(r.Minggu || r.ID_Rekod) + '</div>' +
-                '<div style="font-size:0.7rem; color:#94A3B8;">' + esc((r.Tarikh_Mula || 'Tarikh belum diisi') + (r.Tarikh_Akhir ? ' → ' + r.Tarikh_Akhir : '')) + '</div></div>' +
+                '<div style="font-size:0.7rem; color:#94A3B8;">' + esc(dTxt) + '</div></div>' +
                 '<div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">' +
                   '<span class="badge-p ' + (r.Status_Hantar === 'Telah Hantar' ? 'b-blue' : 'b-muted') + '">' + esc(r.Status_Hantar || 'Belum Hantar') + '</span>' +
                   '<span class="badge-p ' + (isV ? 'b-green' : (isF ? 'b-red' : 'b-amber')) + '">' + esc(r.Status_Pengesahan || 'Menunggu Semakan') + '</span>' +
