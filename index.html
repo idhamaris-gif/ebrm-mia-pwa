@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#070B14">
+  <meta name="theme-color" content="#060913">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>e-BRM MIA • Mobile PWA</title>
@@ -21,15 +21,15 @@
 
   <style>
     :root {
-      --bg: #070B14;
+      --bg: #060913;
       --surface: rgba(16, 24, 44, 0.78);
       --surface-strong: rgba(12, 18, 34, 0.94);
       --border: rgba(255, 255, 255, 0.14);
       --text: #F8FAFC;
       --muted: #94A3B8;
-      --a1: #059669;
-      --a2: #10B981;
-      --glow: rgba(16, 185, 129, 0.36);
+      --a1: #F0027F;
+      --a2: #7C3AED;
+      --glow: rgba(240, 2, 127, 0.44);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -44,7 +44,7 @@
     /* Aurora Latar Khas Telefon */
     .aurora {
       position: fixed; inset: 0; z-index: -2; pointer-events: none; overflow: hidden;
-      background: radial-gradient(circle at 20% 10%, rgba(20, 32, 54, 0.56), #070B14 72%);
+      background: radial-gradient(circle at 20% 10%, rgba(30, 41, 59, 0.6), #060913 72%);
     }
     .orb {
       position: absolute; border-radius: 999px; filter: blur(85px); opacity: 0.52;
@@ -199,149 +199,81 @@
       backdrop-filter: blur(16px);
     }
 
-    /* ================= PENTAS WARNA GARANG PENUH + BLUR FOKUS ================= */
-    .vivid-hero-stage {
-      position: relative;
-      margin: -0.85rem -0.9rem 0.92rem -0.9rem;
-      border-radius: 0 0 28px 28px;
-      overflow: hidden;
-      min-height: 266px;
-      padding: 1.05rem 1.05rem 0.72rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      background: linear-gradient(135deg, #059669 0%, #10b981 50%, #047857 100%);
-      box-shadow: 0 22px 46px -12px rgba(16, 185, 129, 0.32);
-      transition: background 0.8s ease, box-shadow 0.8s ease;
-      user-select: none;
-      touch-action: pan-y;
+    /* Pentas Hero BESAR — 100% Bebas Z-Clipping / Terpotong di Chrome Android */
+    .hero-stage {
+      position: relative; height: 278px;
+      width: 100%;
+      margin: 0.1rem 0 0.6rem; overflow: hidden;
+      border-radius: 1.65rem;
     }
-    .vivid-bg-layer {
-      position: absolute; inset: 0; z-index: 0;
-      opacity: 0;
-      transition: opacity 0.8s ease;
-      pointer-events: none;
+    .hero-flash-ring {
+      display: none;
     }
-    .vivid-bg-layer.is-on { opacity: 1; }
-    .vivid-glow-tr {
-      position: absolute; inset: 0; z-index: 1; pointer-events: none;
-      background: radial-gradient(circle at 88% 10%, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.10) 28%, transparent 58%);
+
+    .hero-card {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%; border-radius: 1.65rem;
+      padding: 1.15rem 1.2rem; color: #FFFFFF;
+      border: 1.5px solid rgba(255,255,255,0.28);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 16px 36px -10px rgba(2,6,23,0.65);
+      display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.56s ease;
+      cursor: pointer; overflow: hidden;
+      opacity: 0; visibility: hidden; pointer-events: none; z-index: 1;
+      transform: translate3d(38px, 0, 0) scale(0.96);
     }
-    .vivid-glow-tl {
-      position: absolute; inset: 0; z-index: 1; pointer-events: none;
-      background:
-        radial-gradient(circle at 10% 6%, rgba(255,255,255,0.18) 0%, transparent 48%),
-        linear-gradient(180deg, transparent 62%, rgba(7,11,20,0.28) 100%);
+    .hero-card.is-active {
+      opacity: 1; visibility: visible; pointer-events: auto; z-index: 10;
+      transform: translate3d(0, 0, 0) scale(1);
     }
-    .vivid-hero-content {
-      position: relative; z-index: 3;
-      display: flex; flex-direction: column; gap: 0.55rem;
-      opacity: 1;
-      filter: blur(0px);
-      transform: translateY(0px) scale(1);
-      transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-                  filter 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: opacity, filter, transform;
+    .hero-card.is-leaving {
+      opacity: 0; visibility: visible; pointer-events: none; z-index: 5;
     }
-    .vivid-hero-content.is-blur-out {
-      opacity: 0;
-      filter: blur(10px);
-      transform: translateY(-8px) scale(0.98);
-      transition-duration: 0.22s;
+    /* Kilauan Cahaya Lembut (Tanpa overflow pelik) */
+    .hero-card::before {
+      content: ""; position: absolute; inset: 0;
+      background: radial-gradient(circle at 85% 15%, rgba(255,255,255,0.24), transparent 52%);
+      pointer-events: none; z-index: 1;
     }
-    .vivid-hero-content.is-blur-enter {
-      opacity: 0;
-      filter: blur(10px);
-      transform: translateY(10px) scale(0.98);
-      transition: none !important;
+    .hero-spark {
+      position: absolute; border-radius: 999px; pointer-events: none; z-index: 1;
+      background: radial-gradient(circle, rgba(255,255,255,0.55), rgba(255,255,255,0) 70%);
     }
-    .vivid-top-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 0.45rem;
+    .hero-spark.s1 { width: 96px; height: 96px; top: -24px; right: 24%; opacity: 0.22; }
+    .hero-spark.s2 { width: 68px; height: 68px; bottom: -18px; left: 12%; opacity: 0.18; }
+
+    .hero-face-wrap {
+      position: relative; width: 124px; height: 168px; flex-shrink: 0;
+      display: flex; align-items: flex-end; justify-content: center; z-index: 3;
     }
-    .vivid-pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      font-size: 0.68rem; font-weight: 800; letter-spacing: 0.01em;
-      color: #FFFFFF;
-      padding: 0.26rem 0.68rem; border-radius: 999px;
-      background: rgba(255,255,255,0.22);
+    .hero-face-halo {
+      position: absolute; inset: 10px 4px 2px 4px; border-radius: 1.2rem;
+      background: rgba(255,255,255,0.16);
       border: 1px solid rgba(255,255,255,0.32);
-      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      transform: rotate(-3deg);
     }
-    .vivid-pill-dark {
-      background: rgba(7,11,20,0.34);
-      border-color: rgba(255,255,255,0.22);
-    }
-    .vivid-main-row {
-      display: flex; align-items: flex-end; justify-content: space-between; gap: 0.65rem;
-    }
-    .vivid-text-col {
-      min-width: 0; flex: 1; padding-bottom: 0.25rem;
-    }
-    .vivid-title {
-      font-size: 1.32rem; font-weight: 800; color: #FFFFFF;
-      line-height: 1.14; letter-spacing: -0.02em;
-      text-shadow: 0 4px 16px rgba(7,11,20,0.24);
-    }
-    .vivid-sub {
-      font-size: 0.77rem; color: rgba(255,255,255,0.94);
-      line-height: 1.38; margin: 0.42rem 0 0.85rem;
-      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
-    }
-    .vivid-cta-btn {
-      background: #FFFFFF; color: #0F172A; font-family: inherit;
-      font-weight: 800; font-size: 0.78rem;
-      border: 0; border-radius: 999px;
-      padding: 0.56rem 1.08rem;
-      display: inline-flex; align-items: center; gap: 0.4rem;
-      box-shadow: 0 10px 24px rgba(7,11,20,0.28);
-      cursor: pointer;
-      transition: transform 0.16s cubic-bezier(0.22,1,0.36,1), opacity 0.16s ease;
-    }
-    .vivid-cta-btn:active { transform: scale(0.94); }
-    .vivid-cutout-wrap {
-      position: relative; width: 122px; height: 164px; flex-shrink: 0;
-      display: flex; align-items: flex-end; justify-content: center;
-      margin-right: -4px; margin-bottom: -8px;
-    }
-    .vivid-cutout-img {
-      width: 122px; height: 164px;
+    .hero-face {
+      position: relative; z-index: 2;
+      width: 118px; height: 160px; border-radius: 1.1rem;
       object-fit: cover; object-position: top center;
-      background: transparent; border: 0;
-      border-radius: 22px 22px 0 0;
-      filter: drop-shadow(0 14px 20px rgba(7,11,20,0.44));
-      -webkit-mask-image: linear-gradient(to bottom, #000 66%, rgba(0,0,0,0.82) 82%, transparent 100%);
-      mask-image: linear-gradient(to bottom, #000 66%, rgba(0,0,0,0.82) 82%, transparent 100%);
+      border: 1.5px solid rgba(255,255,255,0.44);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.42);
       animation: faceLevitate 5.5s ease-in-out infinite;
     }
     @keyframes faceLevitate {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-4px); }
     }
-    @media (max-width: 375px) {
-      .vivid-hero-stage { min-height: 250px; padding: 0.95rem 0.9rem 0.65rem; }
-      .vivid-title { font-size: 1.18rem; }
-      .vivid-cutout-wrap, .vivid-cutout-img { width: 106px; height: 146px; }
+    .hero-float-ico {
+      position: absolute; top: 0; right: -4px; z-index: 4;
+      width: 34px; height: 34px; border-radius: 0.78rem;
+      background: rgba(15,23,42,0.45); border: 1px solid rgba(255,255,255,0.42);
+      display: flex; align-items: center; justify-content: center; font-size: 0.98rem;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.28);
     }
-    .vivid-progress-bar {
-      position: relative; z-index: 4;
-      display: flex; align-items: center; gap: 5px;
-      margin-top: 0.55rem;
-    }
-    .vivid-seg-btn {
-      flex: 1; border: 0; background: transparent;
-      padding: 8px 0; cursor: pointer;
-      display: flex; align-items: center;
-    }
-    .vivid-seg-track {
-      width: 100%; height: 3.5px; border-radius: 999px;
-      background: rgba(255,255,255,0.28); overflow: hidden;
-    }
-    .vivid-seg-fill {
-      height: 100%; width: 0%; border-radius: 999px;
-      background: #FFFFFF;
-      box-shadow: 0 0 8px rgba(255,255,255,0.6);
-    }
+    .dots-bar { display: flex; justify-content: center; gap: 6px; }
+    .dot-pill { width: 7px; height: 7px; border-radius: 999px; background: rgba(255,255,255,0.28); border: 0; padding: 0; transition: all 0.3s ease; }
+    .dot-pill.active { width: 26px; background: #FFFFFF; box-shadow: 0 0 10px rgba(255,255,255,0.65); }
 
     /* ================= PEMBANTU AI MIA UNIVERSAL MULTIMODAL ================= */
     .ai-mode-grid {
@@ -747,14 +679,11 @@
       <main class="m-body">
         <!-- TAB 1: UTAMA -->
         <section id="viewUtama">
-          <div id="vividHeroStage" class="vivid-hero-stage" role="region" aria-label="Pentas Modul e-BRM MIA">
-            <div id="vividBgA" class="vivid-bg-layer is-on"></div>
-            <div id="vividBgB" class="vivid-bg-layer"></div>
-            <div class="vivid-glow-tr"></div>
-            <div class="vivid-glow-tl"></div>
-            <div id="vividHeroContent" class="vivid-hero-content"></div>
-            <div id="vividProgressBar" class="vivid-progress-bar" role="tablist" aria-label="Kemajuan slaid"></div>
+          <div style="position:relative; display:flex; align-items:center; justify-content:center;">
+            <div id="heroFlashRing" class="hero-flash-ring"></div>
+            <div id="heroStage" class="hero-stage" style="width:100%;"></div>
           </div>
+          <div id="heroDots" class="dots-bar" style="margin-bottom:0.7rem;"></div>
 
           <!-- Ringkasan KPI + Pautan Drive & Sheet (1 Kad Padat & Kemas) -->
           <div class="glass-box" style="padding:0.65rem 0.72rem; margin-bottom:0.68rem;">
@@ -1283,14 +1212,14 @@
     </div>
   </div>
 
-  <!-- BOTTOM SHEET: TETAPAN KUNCI API AI PELAYAN (SELAMAT DI SCRIPT PROPERTIES) -->
+  <!-- BOTTOM SHEET: STATUS & TETAPAN KUNCI API AI (SCRIPT PROPERTIES PELAYAN) -->
   <div id="aiConfigBackdrop" class="sheet-backdrop">
     <div class="bottom-sheet">
       <div class="sheet-handle"></div>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
         <div>
-          <div style="font-size:0.96rem; font-weight:800;"><i class="bi bi-cpu-fill" style="color:#C084FC;"></i> Tetapan Pembantu AI MIA</div>
-          <div style="font-size:0.68rem; color:#94A3B8;">Kunci disimpan selamat di ScriptProperties pelayan (tidak disimpan di telefon)</div>
+          <div style="font-size:0.96rem; font-weight:800;"><i class="bi bi-cpu-fill" style="color:#C084FC;"></i> Status &amp; Tetapan AI (Script Properties)</div>
+          <div style="font-size:0.68rem; color:#94A3B8;">Menggunakan kunci sedia ada di Script Properties pelayan — tidak perlu isi semula</div>
         </div>
         <button type="button" class="icon-circle-btn" onclick="window._mCloseSheets()"><i class="bi bi-x-lg"></i></button>
       </div>
@@ -1299,23 +1228,23 @@
         <div class="f-group">
           <label class="f-label">Pembekal AI Utama</label>
           <select id="mAiCfgProvider" class="f-input">
-            <option value="auto">Automatik (Utamakan Gemini jika kunci wujud)</option>
-            <option value="gemini">Google Gemini 2.5 Flash (Multimodal Penuh: PDF/Audio/Video ≤20MB)</option>
-            <option value="anthropic">Anthropic / Stationine (Claude)</option>
+            <option value="auto">Automatik (Guna kunci sedia ada di Script Properties)</option>
+            <option value="anthropic">Anthropic / Stationine (Kunci EBRM_AI_KEY sedia ada)</option>
+            <option value="gemini">Google Gemini 2.5 Flash (Jika simpan GEMINI_API_KEY)</option>
             <option value="openai">OpenAI-Compatible</option>
           </select>
         </div>
         <div class="f-group">
-          <label class="f-label">Kunci API Gemini (GEMINI_API_KEY) — Disyorkan</label>
-          <input type="password" id="mAiCfgGeminiKey" class="f-input" placeholder="AIza... (biarkan kosong jika tidak ubah)" autocomplete="off">
+          <label class="f-label">Kunci API Gemini Tambahan (Pilihan — kosongkan jika kekal kunci sedia ada)</label>
+          <input type="password" id="mAiCfgGeminiKey" class="f-input" placeholder="Biarkan kosong untuk kekalkan kunci Script Properties sedia ada" autocomplete="off">
         </div>
         <div class="f-group">
-          <label class="f-label">Model AI</label>
-          <input type="text" id="mAiCfgModel" class="f-input" placeholder="gemini-2.5-flash">
+          <label class="f-label">Model AI Aktif</label>
+          <input type="text" id="mAiCfgModel" class="f-input" placeholder="claude-haiku-4-5 atau gemini-2.5-flash">
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-top:0.85rem;">
-          <button type="submit" id="mAiCfgSaveBtn" class="btn-neon" style="flex:1; background:linear-gradient(135deg,#7e22ce,#ec4899);">
-            <i class="bi bi-shield-check"></i> Simpan ke Pelayan
+          <button type="submit" id="mAiCfgSaveBtn" class="btn-neon" style="flex:1;">
+            <i class="bi bi-shield-check"></i> Kemaskini Tetapan
           </button>
           <button type="button" id="mAiCfgTestBtn" class="btn-tactile" style="padding:0.65rem 0.9rem;">
             <i class="bi bi-lightning-charge-fill" style="color:#FBBF24;"></i> Uji
@@ -1342,14 +1271,14 @@
       ];
 
       var DEFAULT_MODULES = [
-        { key: 'profil', no: 1, tabName: 'Profil & Tugas', icon: 'bi-person-badge', color: '#dc2626', a2: '#f43f5e', summary: 'Maklumat diri, kelayakan, tugas & takwim', headers: ['ID_Rekod','Kategori','Perkara_Jawatan','Bidang','Tarikh_Mula','Tarikh_Tamat','Butiran_Kelayakan','Catatan','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir','Indeks_AI'], dropdowns: { 2: ['Maklumat Diri','Kelayakan Akademik / Ikhtisas','Tugas Kurikulum','Tugas HEM','Tugas Kokurikulum','Takwim Sekolah'] } },
-        { key: 'jadual', no: 2, tabName: 'Jadual Waktu', icon: 'bi-calendar2-week', color: '#4338ca', a2: '#0284c7', summary: 'Jadual persendirian, kelas & log relief', headers: ['ID_Rekod','Jenis_Rekod','Hari_Tarikh','Masa_Waktu','Kelas','Subjek','Guru_Diganti','Aktiviti_Catatan','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir','Indeks_AI'], dropdowns: { 2: ['Jadual Persendirian','Jadual Kelas','Log Kelas Ganti (Relief)'] } },
-        { key: 'kurikulum', no: 3, tabName: 'Kurikulum (DSKP & RPT)', icon: 'bi-book-half', color: '#0369a1', a2: '#06b6d4', summary: 'DSKP, RPT subjek/tingkatan & buku teks', headers: ['ID_Rekod','Jenis_Dokumen','Subjek','Tingkatan_Tahun','Tajuk_Dokumen','Penerbit_Sumber','Tahun_Semakan','Catatan','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir','Indeks_AI'], dropdowns: { 2: ['DSKP','RPT','Buku Teks / Rujukan'] } },
-        { key: 'rph', no: 4, tabName: 'RPH Mingguan', icon: 'bi-journal-check', color: '#059669', a2: '#10b981', isWeeklyRph: true, summary: 'RPH Minggu 1–42 & pengesahan pentadbir', headers: ['ID_Rekod','Minggu','Tarikh_Mula','Tarikh_Akhir','Subjek','Kelas','Tajuk_SK_SP','Status_Hantar','Status_Pengesahan','Disahkan_Oleh','Tarikh_Pengesahan','Ulasan_Pentadbir','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir','Indeks_AI'], dropdowns: {} },
-        { key: 'pbd', no: 5, tabName: 'Rekod Murid & PBD', icon: 'bi-people-fill', color: '#c2410c', a2: '#f59e0b', summary: 'Senarai murid, TP PBD, markah & intervensi', headers: ['ID_Rekod','Jenis_Rekod','Kelas','Subjek','Nama_Murid_Kumpulan','TP_PBD','Markah_TOV_ETR','Pelan_Intervensi','Catatan','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir','Indeks_AI'], dropdowns: { 2: ['Senarai Nama Murid','Rekod Transit TP (PBD)','Markah Ujian / Headcount','Log Intervensi'] } },
-        { key: 'pemantauan', no: 6, tabName: 'Log Pemantauan', icon: 'bi-clipboard2-check', color: '#b45309', a2: '#f59e0b', summary: 'Pencerapan PdP, semakan buku & ibu bapa', headers: ['ID_Rekod','Jenis_Pemantauan','Tarikh','Kelas_Subjek','Pemantau_Pihak','Skor_Dapatan','Tindakan_Susulan','Status','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir','Indeks_AI'], dropdowns: { 2: ['Pencerapan PdP','Semakan Buku Latihan','Perjumpaan Ibu Bapa'] } },
-        { key: 'arkib', no: 7, tabName: 'Arkib / Lampiran', icon: 'bi-folder-symlink', color: '#be185d', a2: '#f43f5e', summary: 'Sijil LADAP, surat panggilan & bahan sokongan', headers: ['ID_Rekod','Kategori','Tarikh','Tajuk_Dokumen','Penganjur_Sumber','Jam_Kredit_SPLKPM','Catatan','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir','Indeks_AI'], dropdowns: { 2: ['Sijil Kursus / LADAP','Surat Panggilan Mesyuarat / Bengkel','Bahan Sokongan Lain'] } },
-        { key: 'keberhasilan', no: 8, tabName: 'Borang Keberhasilan', icon: 'bi-trophy-fill', color: '#0f766e', a2: '#0284c7', isKeberhasilan: true, summary: 'PBPPP automatik, skor 1–5 & PDF rasmi KPM', headers: ['ID_Rekod','Bidang_Tugas','Sasaran_Keberhasilan','Pencapaian_Pertama','Penilaian_Pertama','Status_Sasaran','Pencapaian_Akhir','Penilaian_Akhir','Catatan','Sumber_Auto','Sasaran_Angka','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir','Indeks_AI'], dropdowns: { 2: ['Pengurusan Kurikulum / PdP','Pengurusan Hal Ehwal Murid (HEM)','Pengurusan Kokurikulum','Tugas Sampingan / Inovasi'], 6: ['KEKAL','PINDA','GUGUR','TAMBAH'], 10: ['Manual','Auto: RPH 42 Minggu','Auto: Rekod PBD','Auto: Log Pemantauan','Auto: Jam SPLKPM (42j)','Auto: DSKP & RPT (Kurikulum)','Auto: Inovasi Web App MIA'] } }
+        { key: 'profil', no: 1, tabName: 'Profil & Tugas', icon: 'bi-person-badge', color: '#F0027F', a2: '#7C3AED', summary: 'Maklumat diri, kelayakan, tugas & takwim', headers: ['ID_Rekod','Kategori','Perkara_Jawatan','Bidang','Tarikh_Mula','Tarikh_Tamat','Butiran_Kelayakan','Catatan','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir','Indeks_AI'], dropdowns: { 2: ['Maklumat Diri','Kelayakan Akademik / Ikhtisas','Tugas Kurikulum','Tugas HEM','Tugas Kokurikulum','Takwim Sekolah'] } },
+        { key: 'jadual', no: 2, tabName: 'Jadual Waktu', icon: 'bi-calendar2-week', color: '#7C3AED', a2: '#2563EB', summary: 'Jadual persendirian, kelas & log relief', headers: ['ID_Rekod','Jenis_Rekod','Hari_Tarikh','Masa_Waktu','Kelas','Subjek','Guru_Diganti','Aktiviti_Catatan','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir','Indeks_AI'], dropdowns: { 2: ['Jadual Persendirian','Jadual Kelas','Log Kelas Ganti (Relief)'] } },
+        { key: 'kurikulum', no: 3, tabName: 'Kurikulum (DSKP & RPT)', icon: 'bi-book-half', color: '#0EA5E9', a2: '#06B6D4', summary: 'DSKP, RPT subjek/tingkatan & buku teks', headers: ['ID_Rekod','Jenis_Dokumen','Subjek','Tingkatan_Tahun','Tajuk_Dokumen','Penerbit_Sumber','Tahun_Semakan','Catatan','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir','Indeks_AI'], dropdowns: { 2: ['DSKP','RPT','Buku Teks / Rujukan'] } },
+        { key: 'rph', no: 4, tabName: 'RPH Mingguan', icon: 'bi-journal-check', color: '#16A34A', a2: '#0D9488', isWeeklyRph: true, summary: 'RPH Minggu 1–42 & pengesahan pentadbir', headers: ['ID_Rekod','Minggu','Tarikh_Mula','Tarikh_Akhir','Subjek','Kelas','Tajuk_SK_SP','Status_Hantar','Status_Pengesahan','Disahkan_Oleh','Tarikh_Pengesahan','Ulasan_Pentadbir','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir','Indeks_AI'], dropdowns: {} },
+        { key: 'pbd', no: 5, tabName: 'Rekod Murid & PBD', icon: 'bi-people-fill', color: '#EA580C', a2: '#F59E0B', summary: 'Senarai murid, TP PBD, markah & intervensi', headers: ['ID_Rekod','Jenis_Rekod','Kelas','Subjek','Nama_Murid_Kumpulan','TP_PBD','Markah_TOV_ETR','Pelan_Intervensi','Catatan','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir','Indeks_AI'], dropdowns: { 2: ['Senarai Nama Murid','Rekod Transit TP (PBD)','Markah Ujian / Headcount','Log Intervensi'] } },
+        { key: 'pemantauan', no: 6, tabName: 'Log Pemantauan', icon: 'bi-clipboard2-check', color: '#D97706', a2: '#E11D48', summary: 'Pencerapan PdP, semakan buku & ibu bapa', headers: ['ID_Rekod','Jenis_Pemantauan','Tarikh','Kelas_Subjek','Pemantau_Pihak','Skor_Dapatan','Tindakan_Susulan','Status','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir','Indeks_AI'], dropdowns: { 2: ['Pencerapan PdP','Semakan Buku Latihan','Perjumpaan Ibu Bapa'] } },
+        { key: 'arkib', no: 7, tabName: 'Arkib / Lampiran', icon: 'bi-folder-symlink', color: '#EC4899', a2: '#8B5CF6', summary: 'Sijil LADAP, surat panggilan & bahan sokongan', headers: ['ID_Rekod','Kategori','Tarikh','Tajuk_Dokumen','Penganjur_Sumber','Jam_Kredit_SPLKPM','Catatan','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir','Indeks_AI'], dropdowns: { 2: ['Sijil Kursus / LADAP','Surat Panggilan Mesyuarat / Bengkel','Bahan Sokongan Lain'] } },
+        { key: 'keberhasilan', no: 8, tabName: 'Borang Keberhasilan', icon: 'bi-trophy-fill', color: '#0D9488', a2: '#0EA5E9', isKeberhasilan: true, summary: 'PBPPP automatik, skor 1–5 & PDF rasmi KPM', headers: ['ID_Rekod','Bidang_Tugas','Sasaran_Keberhasilan','Pencapaian_Pertama','Penilaian_Pertama','Status_Sasaran','Pencapaian_Akhir','Penilaian_Akhir','Catatan','Sumber_Auto','Sasaran_Angka','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir','Indeks_AI'], dropdowns: { 2: ['Pengurusan Kurikulum / PdP','Pengurusan Hal Ehwal Murid (HEM)','Pengurusan Kokurikulum','Tugas Sampingan / Inovasi'], 6: ['KEKAL','PINDA','GUGUR','TAMBAH'], 10: ['Manual','Auto: RPH 42 Minggu','Auto: Rekod PBD','Auto: Log Pemantauan','Auto: Jam SPLKPM (42j)','Auto: DSKP & RPT (Kurikulum)','Auto: Inovasi Web App MIA'] } }
       ];
 
       var DEFAULT_APPS = [
@@ -1436,19 +1365,7 @@
         ]
       };
 
-      var HERO_DURATION_MS = 4500;
-      var VIVID_THEMES = {
-        rph: { grad: 'linear-gradient(135deg, #059669 0%, #10b981 50%, #047857 100%)', shadow: '0 22px 46px -12px rgba(16, 185, 129, 0.32)', a1: '#059669', a2: '#10b981', photo: MIA_PHOTOS[3] },
-        apps: { grad: 'linear-gradient(135deg, #1d4ed8 0%, #2563eb 48%, #06b6d4 100%)', shadow: '0 22px 46px -12px rgba(37, 99, 235, 0.36)', a1: '#1d4ed8', a2: '#06b6d4', photo: MIA_PHOTOS[4] },
-        ai: { grad: 'linear-gradient(135deg, #7e22ce 0%, #a855f7 50%, #ec4899 100%)', shadow: '0 22px 46px -12px rgba(168, 85, 247, 0.34)', a1: '#7e22ce', a2: '#ec4899', photo: MIA_PHOTOS[0] },
-        keberhasilan: { grad: 'linear-gradient(135deg, #0f766e 0%, #0d9488 48%, #0284c7 100%)', shadow: '0 22px 46px -12px rgba(13, 148, 136, 0.34)', a1: '#0f766e', a2: '#0284c7', photo: MIA_PHOTOS[2] },
-        profil: { grad: 'linear-gradient(135deg, #dc2626 0%, #e11d48 50%, #f43f5e 100%)', shadow: '0 22px 46px -12px rgba(244, 63, 94, 0.34)', a1: '#dc2626', a2: '#f43f5e', photo: MIA_PHOTOS[0] },
-        jadual: { grad: 'linear-gradient(135deg, #4338ca 0%, #3b82f6 52%, #0284c7 100%)', shadow: '0 22px 46px -12px rgba(67, 56, 202, 0.34)', a1: '#4338ca', a2: '#0284c7', photo: MIA_PHOTOS[1] },
-        kurikulum: { grad: 'linear-gradient(135deg, #0369a1 0%, #0284c7 48%, #06b6d4 100%)', shadow: '0 22px 46px -12px rgba(2, 132, 199, 0.34)', a1: '#0369a1', a2: '#06b6d4', photo: MIA_PHOTOS[2] },
-        pbd: { grad: 'linear-gradient(135deg, #c2410c 0%, #ea580c 50%, #f59e0b 100%)', shadow: '0 22px 46px -12px rgba(234, 88, 12, 0.34)', a1: '#c2410c', a2: '#f59e0b', photo: MIA_PHOTOS[4] },
-        pemantauan: { grad: 'linear-gradient(135deg, #b45309 0%, #d97706 50%, #f59e0b 100%)', shadow: '0 22px 46px -12px rgba(217, 119, 6, 0.34)', a1: '#b45309', a2: '#f59e0b', photo: MIA_PHOTOS[1] },
-        arkib: { grad: 'linear-gradient(135deg, #be185d 0%, #ec4899 50%, #f43f5e 100%)', shadow: '0 22px 46px -12px rgba(236, 72, 153, 0.34)', a1: '#be185d', a2: '#f43f5e', photo: MIA_PHOTOS[3] }
-      };
+      var ANIMS = ['slide', 'scaleFade', 'rise', 'tiltGlide', 'curtain'];
 
       var state = {
         pin: '',
@@ -1468,13 +1385,11 @@
         stats: { counts: {}, totalRecords: 0, rphSent: 0, rphVerified: 0, rphTotalWeeks: 42, totalLadapHours: 0 },
         systemInfo: { spreadsheetUrl: DEFAULT_SHEET_URL, rootFolderUrl: 'https://drive.google.com/' },
         heroIdx: 0,
-        heroActiveBg: 'A',
-        heroElapsed: 0,
-        heroLastTick: 0,
-        heroPaused: false,
-        heroRafId: 0,
-        heroSwapTimer: null,
-        heroBusySwap: false,
+        prevHeroIdx: -1,
+        heroDir: 1,
+        animMode: 'slide',
+        heroTimer: null,
+        heroLeaveTimer: null,
         pollTimer: null,
         sheetOpen: false
       };
@@ -1571,8 +1486,7 @@
 
       function lockApp() {
         sessionStorage.removeItem(PIN_KEY);
-        if (state.heroRafId) cancelAnimationFrame(state.heroRafId);
-        state.heroRafId = 0;
+        clearInterval(state.heroTimer);
         state.pin = '';
         state.pinEntry = '';
         state.guestMode = false;
@@ -1602,8 +1516,7 @@
         if (d.modulesMeta && d.modulesMeta.length) {
           state.modulesMeta = d.modulesMeta.map(function (m, i) {
             var def = DEFAULT_MODULES.find(function (x) { return x.key === m.key; }) || DEFAULT_MODULES[i] || DEFAULT_MODULES[0];
-            var vt = VIVID_THEMES[m.key];
-            return Object.assign({}, def, m, { color: (vt && vt.a1) || m.headerColor || def.color, a2: (vt && vt.a2) || def.a2 });
+            return Object.assign({}, def, m, { color: m.headerColor || def.color, a2: def.a2 });
           });
         }
         if (d.data) state.data = d.data;
@@ -1615,220 +1528,208 @@
         if (d.keberhasilanSummary) state.keberhasilanSummary = d.keberhasilanSummary;
       }
 
-      /* ================== PENTAS WARNA GARANG + BLUR FOKUS (4.5s) ================== */
+      /* ================== TEMA & HERO 5 ANIMASI RAWAK ================== */
 
       function setTheme(a1, a2, photo) {
         var r = document.documentElement;
-        r.style.setProperty('--a1', a1 || '#059669');
-        r.style.setProperty('--a2', a2 || '#10b981');
-        r.style.setProperty('--glow', (a1 || '#059669') + '5C');
+        r.style.setProperty('--a1', a1 || '#F0027F');
+        r.style.setProperty('--a2', a2 || '#7C3AED');
+        r.style.setProperty('--glow', (a1 || '#F0027F') + '66');
         if (photo && $('mHeaderAvatar')) $('mHeaderAvatar').src = photo;
       }
 
       function getSlides() {
-        var modMap = {};
-        state.modulesMeta.forEach(function (m) { modMap[m.key] = m; });
-        var appList = (state.apps && state.apps.length) ? state.apps : DEFAULT_APPS;
-        var counts = (state.stats && state.stats.counts) || {};
-        var orderedKeys = ['rph', 'apps', 'ai', 'keberhasilan', 'profil', 'jadual', 'kurikulum', 'pbd', 'pemantauan', 'arkib'];
-        var slides = [];
-
-        orderedKeys.forEach(function (key) {
-          var vt = VIVID_THEMES[key] || VIVID_THEMES.rph;
-          if (key === 'apps') {
-            slides.push({
-              key: 'apps',
-              tag: 'Hab Web App',
-              title: appList.length + ' Aplikasi Binaan MIA',
-              sub: appList.map(function (a) { return a.nama; }).join(', '),
-              icon: 'bi-grid-1x2-fill',
-              stat: appList.length + ' App Aktif',
-              cta: 'Buka Sekarang',
-              grad: vt.grad, shadow: vt.shadow, a1: vt.a1, a2: vt.a2, photo: vt.photo
-            });
-          } else if (key === 'ai') {
-            var aiBadge = (state.aiStatus && state.aiStatus.provider === 'gemini') ? 'Gemini 2.5' : 'Universal AI';
-            slides.push({
-              key: 'ai',
-              tag: 'Pembantu AI MIA',
-              title: 'AI Universal Multimodal',
-              sub: 'Muat naik hingga 5 fail (PDF, Word, Excel, PPT, Imej, Audio, Video), URL, sintesis OPR & tanya rekod Mini-RAG.',
-              icon: 'bi-stars',
-              stat: aiBadge,
-              cta: 'Buka Sekarang',
-              grad: vt.grad, shadow: vt.shadow, a1: vt.a1, a2: vt.a2, photo: vt.photo
-            });
-          } else if (modMap[key]) {
-            var m = modMap[key];
-            slides.push({
-              key: m.key,
-              tag: 'Modul ' + m.no,
-              title: m.tabName,
-              sub: m.summary,
-              icon: m.icon,
-              stat: m.isWeeklyRph ? ((counts[m.key] || 0) + '/42M') : ((counts[m.key] || 0) + ' Rekod'),
-              cta: 'Buka Sekarang',
-              grad: vt.grad, shadow: vt.shadow, a1: vt.a1, a2: vt.a2, photo: vt.photo
-            });
-          }
+        var list = state.modulesMeta.map(function (m, idx) {
+          return {
+            key: m.key, tag: 'Modul ' + m.no, title: m.tabName, sub: m.summary,
+            icon: m.icon, a1: m.color, a2: m.a2, photo: MIA_PHOTOS[idx % MIA_PHOTOS.length],
+            stat: m.isWeeklyRph ? (((state.stats.counts && state.stats.counts[m.key]) || 0) + '/42M') : (((state.stats.counts && state.stats.counts[m.key]) || 0) + ' Rekod')
+          };
         });
-        return slides;
-      }
-
-      function renderHeroSlideContent(s) {
-        var box = $('vividHeroContent');
-        if (!box || !s) return;
-        box.innerHTML =
-          '<div class="vivid-top-row">' +
-            '<span class="vivid-pill"><i class="bi ' + esc(s.icon) + '"></i> ' + esc(s.tag) + '</span>' +
-            '<span class="vivid-pill vivid-pill-dark">' + esc(s.stat) + '</span>' +
-          '</div>' +
-          '<div class="vivid-main-row">' +
-            '<div class="vivid-text-col">' +
-              '<div class="vivid-title">' + esc(s.title) + '</div>' +
-              '<div class="vivid-sub">' + esc(s.sub) + '</div>' +
-              '<button type="button" class="vivid-cta-btn" id="vividHeroCta">' +
-                '<i class="bi ' + esc(s.icon) + '"></i> ' + esc(s.cta || 'Buka Sekarang') +
-              '</button>' +
-            '</div>' +
-            '<div class="vivid-cutout-wrap">' +
-              '<img src="' + esc(s.photo) + '" alt="' + esc(s.title) + '" class="vivid-cutout-img">' +
-            '</div>' +
-          '</div>';
-
-        var cta = $('vividHeroCta');
-        if (cta) {
-          cta.addEventListener('click', function (ev) {
-            ev.stopPropagation();
-            if (s.key === 'apps') switchTab('apps');
-            else if (s.key === 'ai') {
-              if (typeof window._mOpenMobileAi === 'function') window._mOpenMobileAi(true);
-              var aiEl = $('mAiCard');
-              if (aiEl && aiEl.scrollIntoView) aiEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            } else {
-              state.activeModKey = s.key;
-              switchTab('modul');
-            }
-          });
-        }
-      }
-
-      function applyVividBackground(s, instant) {
-        var stage = $('vividHeroStage');
-        var bgA = $('vividBgA');
-        var bgB = $('vividBgB');
-        if (!stage || !bgA || !bgB || !s) return;
-        stage.style.boxShadow = s.shadow;
-        setTheme(s.a1, s.a2, s.photo);
-
-        if (instant) {
-          bgA.style.background = s.grad;
-          bgA.classList.add('is-on');
-          bgB.classList.remove('is-on');
-          state.heroActiveBg = 'A';
-          return;
-        }
-        var nextLayer = (state.heroActiveBg === 'A') ? bgB : bgA;
-        var prevLayer = (state.heroActiveBg === 'A') ? bgA : bgB;
-        nextLayer.style.background = s.grad;
-        nextLayer.classList.add('is-on');
-        prevLayer.classList.remove('is-on');
-        state.heroActiveBg = (state.heroActiveBg === 'A') ? 'B' : 'A';
+        var appList = (state.apps && state.apps.length) ? state.apps : DEFAULT_APPS;
+        list.push({
+          key: 'apps', tag: 'Hab Web App', title: appList.length + ' Aplikasi Binaan MIA',
+          sub: appList.map(function (a) { return a.nama; }).join(', '),
+          icon: 'bi-grid-1x2-fill', a1: '#2563EB', a2: '#06B6D4', photo: MIA_PHOTOS[4],
+          stat: appList.length + ' App'
+        });
+        return list;
       }
 
       function buildHero() {
-        var bar = $('vividProgressBar');
+        var stage = $('heroStage'), dots = $('heroDots');
         var slides = getSlides();
-        if (!bar || !slides.length) return;
-        bar.innerHTML = '';
+        stage.innerHTML = ''; dots.innerHTML = '';
+        state.prevHeroIdx = -1;
 
         slides.forEach(function (s, idx) {
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'vivid-seg-btn';
-          btn.setAttribute('role', 'tab');
-          btn.setAttribute('aria-label', s.tag + ': ' + s.title);
-          btn.innerHTML = '<span class="vivid-seg-track"><span class="vivid-seg-fill" data-seg-idx="' + idx + '"></span></span>';
-          btn.addEventListener('click', function (ev) {
-            ev.stopPropagation();
-            goToHeroSlide(idx, true);
-          });
-          bar.appendChild(btn);
-        });
+          var card = document.createElement('div');
+          card.className = 'hero-card';
+          card.style.background = 'linear-gradient(135deg, ' + s.a1 + ' 0%, ' + s.a2 + ' 100%)';
+          card.innerHTML =
+            '<span class="hero-spark s1"></span><span class="hero-spark s2"></span>' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; position:relative; z-index:3;">' +
+              '<span class="badge-p" style="background:rgba(255,255,255,0.22); color:#FFF;">' + esc(s.tag) + '</span>' +
+              '<span class="badge-p" style="background:rgba(15,23,42,0.58); color:#FFF;">' + esc(s.stat) + '</span>' +
+            '</div>' +
+            '<div style="display:flex; align-items:center; justify-content:space-between; gap:0.85rem; position:relative; z-index:3;">' +
+              '<div style="min-width:0; flex:1;">' +
+                '<div style="font-size:1.22rem; font-weight:800; line-height:1.18; letter-spacing:-0.01em; text-shadow:0 4px 16px rgba(0,0,0,0.25);">' + esc(s.title) + '</div>' +
+                '<div style="font-size:0.76rem; opacity:0.94; margin:0.42rem 0 0.85rem; line-height:1.4;">' + esc(s.sub) + '</div>' +
+                '<span class="badge-p" style="background:#FFFFFF; color:#0F172A; padding:0.42rem 0.92rem; font-size:0.76rem; box-shadow:0 8px 20px rgba(0,0,0,0.28);"><i class="bi ' + esc(s.icon) + '"></i> Buka Sekarang</span>' +
+              '</div>' +
+              '<div class="hero-face-wrap">' +
+                '<div class="hero-face-halo"></div>' +
+                '<img src="' + esc(s.photo) + '" alt="' + esc(s.title) + '" class="hero-face">' +
+                '<div class="hero-float-ico"><i class="bi ' + esc(s.icon) + '"></i></div>' +
+              '</div>' +
+            '</div>';
 
-        state.heroIdx = ((state.heroIdx % slides.length) + slides.length) % slides.length;
-        state.heroElapsed = 0;
-        applyVividBackground(slides[state.heroIdx], true);
-        renderHeroSlideContent(slides[state.heroIdx]);
-        updateHeroProgressDom();
+          card.addEventListener('click', function () {
+            if (idx === state.heroIdx) {
+              if (s.key === 'apps') switchTab('apps');
+              else { state.activeModKey = s.key; switchTab('modul'); }
+            } else {
+              state.heroDir = idx > state.heroIdx ? 1 : -1;
+              state.heroIdx = idx;
+              pickRandomAnim();
+              layoutHero(true);
+              startHeroTimer();
+            }
+          });
+          stage.appendChild(card);
+
+          var d = document.createElement('button');
+          d.type = 'button'; d.className = 'dot-pill';
+          d.addEventListener('click', function () {
+            if (idx === state.heroIdx) return;
+            state.heroDir = idx > state.heroIdx ? 1 : -1;
+            state.heroIdx = idx;
+            pickRandomAnim();
+            layoutHero(true);
+            startHeroTimer();
+          });
+          dots.appendChild(d);
+        });
+        layoutHero(false);
       }
 
-      function goToHeroSlide(nextIdx, animate) {
-        var slides = getSlides();
-        if (!slides.length) return;
-        var target = ((nextIdx % slides.length) + slides.length) % slides.length;
-        state.heroIdx = target;
-        state.heroElapsed = 0;
-        state.heroLastTick = performance.now();
+      function pickRandomAnim() {
+        var opts = ANIMS.filter(function (a) { return a !== state.animMode; });
+        state.animMode = opts[Math.floor(Math.random() * opts.length)] || 'slide';
+      }
 
-        var cur = slides[target];
-        var box = $('vividHeroContent');
-        clearTimeout(state.heroSwapTimer);
+      function getHero2DFrames(mode, dir) {
+        var d = dir < 0 ? -1 : 1;
+        if (mode === 'scaleFade') {
+          return { enter: 'translate3d(0,0,0) scale(0.92)', leave: 'translate3d(0,0,0) scale(1.04)' };
+        }
+        if (mode === 'rise') {
+          return { enter: 'translate3d(0,28px,0) scale(0.97)', leave: 'translate3d(0,-22px,0) scale(0.97)' };
+        }
+        if (mode === 'tiltGlide') {
+          return {
+            enter: 'translate3d(' + (d * 30) + 'px,10px,0) rotate(' + (d * 2.2) + 'deg) scale(0.96)',
+            leave: 'translate3d(' + (-d * 30) + 'px,-10px,0) rotate(' + (-d * 2.2) + 'deg) scale(0.96)'
+          };
+        }
+        if (mode === 'curtain') {
+          return { enter: 'translate3d(0,-26px,0) scale(0.96)', leave: 'translate3d(0,26px,0) scale(0.96)' };
+        }
+        return {
+          enter: 'translate3d(' + (d * 42) + 'px,0,0) scale(0.97)',
+          leave: 'translate3d(' + (-d * 42) + 'px,0,0) scale(0.97)'
+        };
+      }
 
-        if (!animate || !box) {
-          applyVividBackground(cur, !animate);
-          renderHeroSlideContent(cur);
-          updateHeroProgressDom();
+      function layoutHero(animate) {
+        var stage = $('heroStage');
+        var cards = stage ? stage.children : [];
+        var dots = $('heroDots') ? $('heroDots').children : [];
+        var slides = getSlides(), total = cards.length;
+        if (!total) return;
+
+        var nextIdx = ((state.heroIdx % total) + total) % total;
+        state.heroIdx = nextIdx;
+        var prevIdx = state.prevHeroIdx;
+
+        var cur = slides[nextIdx];
+        if (cur) setTheme(cur.a1, cur.a2, cur.photo);
+
+        clearTimeout(state.heroLeaveTimer);
+
+        for (var i = 0; i < total; i++) {
+          if (dots[i]) dots[i].classList.toggle('active', i === nextIdx);
+          if (i !== nextIdx && i !== prevIdx) {
+            cards[i].classList.remove('is-active', 'is-leaving');
+            cards[i].style.transition = 'none';
+            cards[i].style.transform = '';
+            cards[i].style.opacity = '';
+            cards[i].style.zIndex = '';
+          }
+        }
+
+        var enterCard = cards[nextIdx];
+        var leaveCard = (prevIdx >= 0 && prevIdx < total && prevIdx !== nextIdx) ? cards[prevIdx] : null;
+
+        if (!animate || !leaveCard) {
+          enterCard.classList.remove('is-leaving');
+          enterCard.style.transition = 'none';
+          enterCard.classList.add('is-active');
+          enterCard.style.transform = 'translate3d(0,0,0) scale(1)';
+          enterCard.style.opacity = '1';
+          enterCard.style.zIndex = '10';
+          void enterCard.offsetWidth;
+          enterCard.style.transition = '';
+          state.prevHeroIdx = nextIdx;
           return;
         }
 
-        // Cross-fade warna garang + Blur Fokus keluar/masuk
-        applyVividBackground(cur, false);
-        box.classList.remove('is-blur-enter');
-        box.classList.add('is-blur-out');
-        state.heroSwapTimer = setTimeout(function () {
-          renderHeroSlideContent(cur);
-          box.classList.remove('is-blur-out');
-          box.classList.add('is-blur-enter');
-          void box.offsetWidth;
-          requestAnimationFrame(function () {
-            box.classList.remove('is-blur-enter');
-          });
-          updateHeroProgressDom();
-        }, 210);
-      }
+        var frames = getHero2DFrames(state.animMode, state.heroDir);
+        enterCard.classList.remove('is-leaving');
+        enterCard.style.transition = 'none';
+        enterCard.classList.add('is-active');
+        enterCard.style.transform = frames.enter;
+        enterCard.style.opacity = '0';
+        enterCard.style.zIndex = '10';
 
-      function updateHeroProgressDom() {
-        var bar = $('vividProgressBar');
-        if (!bar) return;
-        var fills = bar.querySelectorAll('.vivid-seg-fill');
-        var pct = Math.min(100, Math.max(0, (state.heroElapsed / HERO_DURATION_MS) * 100));
-        for (var i = 0; i < fills.length; i++) {
-          if (i < state.heroIdx) fills[i].style.width = '100%';
-          else if (i === state.heroIdx) fills[i].style.width = pct.toFixed(2) + '%';
-          else fills[i].style.width = '0%';
-        }
-      }
+        leaveCard.classList.remove('is-active');
+        leaveCard.classList.add('is-leaving');
+        leaveCard.style.zIndex = '5';
+        leaveCard.style.opacity = '1';
+        leaveCard.style.transform = 'translate3d(0,0,0) scale(1)';
 
-      function heroTick(now) {
-        state.heroRafId = requestAnimationFrame(heroTick);
-        if (!state.heroLastTick) { state.heroLastTick = now; return; }
-        var dt = Math.min(120, Math.max(0, now - state.heroLastTick));
-        state.heroLastTick = now;
+        void enterCard.offsetWidth;
 
-        if (state.heroPaused || state.sheetOpen || state.activeTab !== 'utama' || document.hidden) return;
-        state.heroElapsed += dt;
-        if (state.heroElapsed >= HERO_DURATION_MS) {
-          goToHeroSlide(state.heroIdx + 1, true);
-        } else {
-          updateHeroProgressDom();
-        }
+        enterCard.style.transition = '';
+        enterCard.style.transform = 'translate3d(0,0,0) scale(1)';
+        enterCard.style.opacity = '1';
+
+        leaveCard.style.transition = '';
+        leaveCard.style.transform = frames.leave;
+        leaveCard.style.opacity = '0';
+
+        state.prevHeroIdx = nextIdx;
+        state.heroLeaveTimer = setTimeout(function () {
+          leaveCard.classList.remove('is-leaving');
+          leaveCard.style.transition = 'none';
+          leaveCard.style.transform = '';
+          leaveCard.style.opacity = '';
+          leaveCard.style.zIndex = '';
+        }, 720);
       }
 
       function startHeroTimer() {
-        if (state.heroRafId) cancelAnimationFrame(state.heroRafId);
-        state.heroLastTick = performance.now();
-        state.heroRafId = requestAnimationFrame(heroTick);
+        clearInterval(state.heroTimer);
+        state.heroTimer = setInterval(function () {
+          if (state.sheetOpen || state.activeTab !== 'utama') return;
+          var total = getSlides().length;
+          if (!total) return;
+          state.heroDir = 1;
+          state.heroIdx = (state.heroIdx + 1) % total;
+          pickRandomAnim();
+          layoutHero(true);
+        }, 6200);
       }
 
       /* ================== RENDER VIEWS ================== */
@@ -3023,30 +2924,25 @@
       function init() {
         renderLockQuickApps();
 
-        // Sokongan Pause-on-Touch, Pause-on-Hover & Touch Swipe pada Pentas Warna Garang
-        var touchStartX = 0, touchStartY = 0;
-        var stageEl = $('vividHeroStage');
+        // Touch swipe pada pentas slides deck
+        var touchStartX = 0;
+        var stageEl = $('heroStage');
         if (stageEl) {
-          stageEl.addEventListener('mouseenter', function () { state.heroPaused = true; });
-          stageEl.addEventListener('mouseleave', function () { state.heroPaused = false; });
           stageEl.addEventListener('touchstart', function (ev) {
-            state.heroPaused = true;
-            if (ev.touches && ev.touches[0]) {
-              touchStartX = ev.touches[0].clientX;
-              touchStartY = ev.touches[0].clientY;
-            }
+            if (ev.touches && ev.touches[0]) touchStartX = ev.touches[0].clientX;
           }, { passive: true });
           stageEl.addEventListener('touchend', function (ev) {
-            if (ev.changedTouches && ev.changedTouches[0]) {
-              var dx = ev.changedTouches[0].clientX - touchStartX;
-              var dy = ev.changedTouches[0].clientY - touchStartY;
-              if (Math.abs(dx) >= 34 && Math.abs(dx) > Math.abs(dy)) {
-                goToHeroSlide(state.heroIdx + (dx < 0 ? 1 : -1), true);
-              }
-            }
-            state.heroPaused = false;
+            if (!ev.changedTouches || !ev.changedTouches[0]) return;
+            var dx = ev.changedTouches[0].clientX - touchStartX;
+            if (Math.abs(dx) < 34) return;
+            var total = getSlides().length;
+            if (!total) return;
+            state.heroDir = dx < 0 ? 1 : -1;
+            state.heroIdx = dx < 0 ? ((state.heroIdx + 1) % total) : ((state.heroIdx - 1 + total) % total);
+            pickRandomAnim();
+            layoutHero(true);
+            startHeroTimer();
           }, { passive: true });
-          stageEl.addEventListener('touchcancel', function () { state.heroPaused = false; }, { passive: true });
         }
 
         document.querySelectorAll('.num-key[data-num]').forEach(function (btn) {
@@ -3603,14 +3499,26 @@
         $('mAiForm').addEventListener('submit', function (ev) { ev.preventDefault(); runAiSubmit(); });
 
         // Tetapan Kunci API AI (simpan terus di pelayan, bukan localStorage)
-        function renderAiCfgStatus() {
+        var GAS_EDITOR_URL = 'https://script.google.com/d/1dBSal1Xxzq8t3NZaFgbhtU5StRagvhH92RdKmrLVDxy2BIzJvdEAgWbl/edit';
+        function renderAiCfgStatus(extraNote) {
           var s = state.aiStatus || {};
-          $('mAiCfgStatusBox').innerHTML =
+          var keyInfo = s.configured
+            ? ('✅ Tersimpan (' + esc(s.maskedKey || 'Aktif') + ')')
+            : '❌ Tiada kunci di Script Properties';
+          var epInfo = s.endpoint ? ('<div><strong>Endpoint:</strong> <span style="color:#CBD5E1;word-break:break-all;">' + esc(s.endpoint) + '</span></div>') : '';
+          var optGemini = s.hasGeminiKey ? '✅ Ada' : 'Pilihan (tidak wajib)';
+          var html =
             '<div><strong>Status:</strong> ' + (s.configured ? '<span style="color:#86EFAC;">Aktif (' + esc(s.provider || '-') + ' / ' + esc(s.model || '-') + ')</span>' : '<span style="color:#FDE68A;">Belum ditetapkan</span>') + '</div>' +
-            '<div><strong>Kunci Gemini:</strong> ' + (s.hasGeminiKey ? '✅ Tersimpan di pelayan' : '❌ Tiada') + ' • <strong>Kunci Lain:</strong> ' + (s.hasCustomKey ? '✅ Tersimpan' : 'Tiada') + '</div>' +
-            '<div><strong>Mod Multimodal Penuh:</strong> ' + (s.multimodalFull ? '✅ PDF / Audio / Video ≤20MB aktif' : 'Guna ekstraksi teks pelayar') + '</div>';
+            '<div><strong>Kunci Script Properties:</strong> ' + keyInfo + '</div>' +
+            epInfo +
+            '<div><strong>Kunci Gemini:</strong> ' + optGemini + ' • <strong>Mod PDF/Audio:</strong> ' + (s.multimodalFull ? '✅ Terus Gemini ≤20MB' : '✅ Ekstrak teks pelayar') + '</div>' +
+            '<div style="margin-top:0.35rem;font-size:0.68rem;color:#CBD5E1;">Kunci sedia ada di Script Properties digunakan secara automatik — tidak perlu isi semula. Jika ujian gagal <code>external_request</code>, buka <a href="' + GAS_EDITOR_URL + '" target="_blank" rel="noopener" style="color:#7DD3FC;font-weight:700;text-decoration:underline;">Editor Apps Script</a> → pilih <b>aiTestConnection</b> → klik <b>Run &amp; Allow</b> (1x sahaja).</div>';
+          if (extraNote) {
+            html += '<div style="margin-top:0.4rem;padding:0.4rem 0.55rem;border-radius:0.65rem;background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.4);color:#FDE68A;font-size:0.7rem;">' + esc(extraNote) + '</div>';
+          }
+          $('mAiCfgStatusBox').innerHTML = html;
           if (s.prefProvider) $('mAiCfgProvider').value = s.prefProvider;
-          $('mAiCfgModel').value = s.provider === 'gemini' ? (s.model || 'gemini-2.5-flash') : 'gemini-2.5-flash';
+          $('mAiCfgModel').value = s.model || 'claude-haiku-4-5';
         }
         window._mOpenAiCfg = function () {
           if (state.guestMode) { toast('Sila log masuk PIN dahulu.', true); return; }
@@ -3644,9 +3552,13 @@
           setFullLoader(true, 'Menguji sambungan AI...', 'Menghantar ping ujian ke enjin aktif');
           try {
             var res = await apiCall('aiTest', {});
-            if (res.data && res.data.aiStatus) { state.aiStatus = res.data.aiStatus; updateAiEngineBadge(); renderAiCfgStatus(); }
+            if (res.data && res.data.aiStatus) { state.aiStatus = res.data.aiStatus; updateAiEngineBadge(); }
+            renderAiCfgStatus('✅ ' + (res.message || 'Sambungan AI aktif!'));
             toast(res.message || 'Sambungan AI aktif!');
-          } catch (err) { toast(err.message, true); } finally { setFullLoader(false); btn.disabled = false; }
+          } catch (err) {
+            renderAiCfgStatus(err.message);
+            toast(err.message, true);
+          } finally { setFullLoader(false); btn.disabled = false; }
         });
 
         $('mBtnFabAdd').addEventListener('click', function () {
