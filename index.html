@@ -740,15 +740,23 @@
                 </a>
               </div>
             </div>
-            <div id="mKbhActionBar" class="hidden" style="display:flex; gap:0.38rem; margin-top:0.55rem; flex-wrap:wrap;">
-              <button type="button" id="mBtnKbhMeta" class="btn-pill-sm btn-pill-blue" style="flex:1; padding:0.36rem 0.6rem; font-size:0.69rem; justify-content:center;">
-                <i class="bi bi-person-lines-fill"></i> PYD/PP
-              </button>
-              <button type="button" id="mBtnKbhSync" class="btn-pill-sm btn-pill-green" style="flex:1; padding:0.36rem 0.6rem; font-size:0.69rem; justify-content:center;">
-                <i class="bi bi-arrow-repeat"></i> Auto-Sync
-              </button>
-              <button type="button" id="mBtnKbhPdf" class="btn-pill-sm" style="flex:1; padding:0.36rem 0.6rem; font-size:0.69rem; justify-content:center; background:rgba(239,68,68,0.22); color:#FCA5A5; border-color:rgba(248,113,113,0.4);">
-                <i class="bi bi-file-earmark-pdf-fill"></i> PDF Rasmi
+            <div id="mKbhActionBar" class="hidden" style="margin-top:0.55rem;">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.38rem; margin-bottom:0.38rem;">
+                <button type="button" id="mBtnKbhAutoFill" class="btn-pill-sm" style="padding:0.42rem 0.6rem; font-size:0.71rem; justify-content:center; background:linear-gradient(135deg,#059669,#0D9488); color:#FFF; border-color:rgba(255,255,255,0.25);">
+                  <i class="bi bi-magic"></i> Auto-Isi Borang
+                </button>
+                <button type="button" id="mBtnKbhLivePrev" class="btn-pill-sm" style="padding:0.42rem 0.6rem; font-size:0.71rem; justify-content:center; background:linear-gradient(135deg,#6366F1,#8B5CF6); color:#FFF; border-color:rgba(255,255,255,0.25);">
+                  <i class="bi bi-eye-fill"></i> Pratonton Borang
+                </button>
+                <button type="button" id="mBtnKbhPdf" class="btn-pill-sm" style="padding:0.38rem 0.6rem; font-size:0.7rem; justify-content:center; background:rgba(239,68,68,0.22); color:#FCA5A5; border-color:rgba(248,113,113,0.4);">
+                  <i class="bi bi-file-earmark-pdf-fill"></i> Simpan PDF
+                </button>
+                <button type="button" id="mBtnKbhMeta" class="btn-pill-sm btn-pill-blue" style="padding:0.38rem 0.6rem; font-size:0.7rem; justify-content:center;">
+                  <i class="bi bi-person-lines-fill"></i> Profil PYD/PP
+                </button>
+              </div>
+              <button type="button" id="mBtnKbhSync" class="btn-pill-sm btn-pill-green" style="width:100%; padding:0.34rem 0.6rem; font-size:0.69rem; justify-content:center;">
+                <i class="bi bi-arrow-repeat"></i> Sync Kemajuan e-BRM
               </button>
             </div>
             <div style="margin-top:0.65rem; display:flex; gap:0.45rem;">
@@ -1005,6 +1013,46 @@
     </div>
   </div>
 
+  <!-- BOTTOM SHEET PRATONTON LANGSUNG BORANG KEBERHASILAN PBPPP KPM -->
+  <div id="kbhLivePreviewBackdrop" class="sheet-backdrop">
+    <div class="bottom-sheet" style="max-height:94dvh; display:flex; flex-direction:column;">
+      <div class="sheet-handle"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; margin-bottom:0.48rem;">
+        <div style="min-width:0;">
+          <div style="font-size:0.92rem; font-weight:800; color:#5EEAD4;"><i class="bi bi-file-earmark-check-fill" style="color:#38BDF8;"></i> Pratonton Borang KPM</div>
+          <div style="font-size:0.65rem; color:#94A3B8;">Ketik baris untuk edit • Skrol kiri/kanan kertas A4</div>
+        </div>
+        <button type="button" class="icon-circle-btn" style="width:30px;height:30px;" onclick="window._mCloseSheets()"><i class="bi bi-x-lg"></i></button>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:0.32rem; margin-bottom:0.48rem; align-items:center;">
+        <button type="button" id="mBtnPrevKbhAutoFill" class="btn-pill-sm" style="padding:0.3rem 0.62rem; font-size:0.66rem; background:linear-gradient(135deg,#059669,#0D9488); color:#FFF; border-color:rgba(255,255,255,0.25);">
+          <i class="bi bi-magic"></i> Auto-Isi
+        </button>
+        <button type="button" id="mBtnPrevKbhSync" class="btn-pill-sm btn-pill-green" style="padding:0.3rem 0.56rem; font-size:0.66rem;">
+          <i class="bi bi-arrow-repeat"></i> Sync
+        </button>
+        <button type="button" id="mBtnPrevKbhPdf" class="btn-pill-sm" style="padding:0.3rem 0.56rem; font-size:0.66rem; background:rgba(239,68,68,0.22); color:#FCA5A5; border-color:rgba(248,113,113,0.4);">
+          <i class="bi bi-file-earmark-pdf-fill"></i> PDF
+        </button>
+        <button type="button" id="mBtnPrevKbhPrint" class="btn-pill-sm btn-pill-blue" style="padding:0.3rem 0.56rem; font-size:0.66rem;">
+          <i class="bi bi-printer-fill"></i> Cetak
+        </button>
+        <div style="margin-left:auto; display:flex; gap:0.25rem; align-items:center;">
+          <button type="button" id="mKbhZoomOut" class="btn-pill-sm" style="padding:0.24rem 0.45rem; font-size:0.68rem;">−</button>
+          <span id="mKbhZoomLabel" style="font-size:0.64rem; color:#CBD5E1; min-width:30px; text-align:center;">60%</span>
+          <button type="button" id="mKbhZoomIn" class="btn-pill-sm" style="padding:0.24rem 0.45rem; font-size:0.68rem;">+</button>
+        </div>
+      </div>
+
+      <div style="flex:1; overflow:auto; -webkit-overflow-scrolling:touch; background:#0F172A; border:1px solid rgba(255,255,255,0.14); border-radius:0.9rem; padding:0.5rem;">
+        <div id="mKbhPaperScaleWrap" style="transform-origin:top left;">
+          <div id="mKbhLivePaperWrap" style="width:820px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- BOTTOM SHEET PRATONTON (DENGAN KUNCI SKROL PINTAR) -->
   <div id="previewSheetBackdrop" class="sheet-backdrop">
     <div class="bottom-sheet" style="max-height:94dvh; display:flex; flex-direction:column;">
@@ -1065,7 +1113,7 @@
         { key: 'pbd', no: 5, tabName: 'Rekod Murid & PBD', icon: 'bi-people-fill', color: '#EA580C', a2: '#F59E0B', summary: 'Senarai murid, TP PBD, markah & intervensi', headers: ['ID_Rekod','Jenis_Rekod','Kelas','Subjek','Nama_Murid_Kumpulan','TP_PBD','Markah_TOV_ETR','Pelan_Intervensi','Catatan','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir'], dropdowns: { 2: ['Senarai Nama Murid','Rekod Transit TP (PBD)','Markah Ujian / Headcount','Log Intervensi'] } },
         { key: 'pemantauan', no: 6, tabName: 'Log Pemantauan', icon: 'bi-clipboard2-check', color: '#D97706', a2: '#E11D48', summary: 'Pencerapan PdP, semakan buku & ibu bapa', headers: ['ID_Rekod','Jenis_Pemantauan','Tarikh','Kelas_Subjek','Pemantau_Pihak','Skor_Dapatan','Tindakan_Susulan','Status','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir'], dropdowns: { 2: ['Pencerapan PdP','Semakan Buku Latihan','Perjumpaan Ibu Bapa'] } },
         { key: 'arkib', no: 7, tabName: 'Arkib / Lampiran', icon: 'bi-folder-symlink', color: '#EC4899', a2: '#8B5CF6', summary: 'Sijil LADAP, surat panggilan & bahan sokongan', headers: ['ID_Rekod','Kategori','Tarikh','Tajuk_Dokumen','Penganjur_Sumber','Jam_Kredit_SPLKPM','Catatan','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir'], dropdowns: { 2: ['Sijil Kursus / LADAP','Surat Panggilan Mesyuarat / Bengkel','Bahan Sokongan Lain'] } },
-        { key: 'keberhasilan', no: 8, tabName: 'Borang Keberhasilan', icon: 'bi-trophy-fill', color: '#0D9488', a2: '#0EA5E9', isKeberhasilan: true, summary: 'PBPPP automatik, skor 1–5 & PDF rasmi KPM', headers: ['ID_Rekod','Bidang_Tugas','Sasaran_Keberhasilan','Pencapaian_Pertama','Penilaian_Pertama','Status_Sasaran','Pencapaian_Akhir','Penilaian_Akhir','Catatan','Sumber_Auto','Sasaran_Angka','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir'], dropdowns: { 2: ['Pengurusan Kurikulum / PdP','Pengurusan Hal Ehwal Murid (HEM)','Pengurusan Kokurikulum','Tugas Sampingan / Inovasi'], 6: ['KEKAL','PINDA','GUGUR','TAMBAH'], 10: ['Manual','Auto: RPH 42 Minggu','Auto: Rekod PBD','Auto: Log Pemantauan','Auto: Jam SPLKPM (42j)'] } }
+        { key: 'keberhasilan', no: 8, tabName: 'Borang Keberhasilan', icon: 'bi-trophy-fill', color: '#0D9488', a2: '#0EA5E9', isKeberhasilan: true, summary: 'PBPPP automatik, skor 1–5 & PDF rasmi KPM', headers: ['ID_Rekod','Bidang_Tugas','Sasaran_Keberhasilan','Pencapaian_Pertama','Penilaian_Pertama','Status_Sasaran','Pencapaian_Akhir','Penilaian_Akhir','Catatan','Sumber_Auto','Sasaran_Angka','Nama_Fail','File_ID','URL_Fail','Kemaskini_Terakhir'], dropdowns: { 2: ['Pengurusan Kurikulum / PdP','Pengurusan Hal Ehwal Murid (HEM)','Pengurusan Kokurikulum','Tugas Sampingan / Inovasi'], 6: ['KEKAL','PINDA','GUGUR','TAMBAH'], 10: ['Manual','Auto: RPH 42 Minggu','Auto: Rekod PBD','Auto: Log Pemantauan','Auto: Jam SPLKPM (42j)','Auto: DSKP & RPT (Kurikulum)','Auto: Inovasi Web App MIA'] } }
       ];
 
       var DEFAULT_APPS = [
@@ -1142,7 +1190,7 @@
           { name: 'Bidang_Tugas', label: 'Bidang Tugas / Akauntabiliti', type: 'select', options: ['Pengurusan Kurikulum / PdP','Pengurusan Hal Ehwal Murid (HEM)','Pengurusan Kokurikulum','Tugas Sampingan / Inovasi'] },
           { name: 'Status_Sasaran', label: 'Status Sasaran', type: 'select', options: ['KEKAL','PINDA','GUGUR','TAMBAH'] },
           { name: 'Sasaran_Keberhasilan', label: 'Sasaran Keberhasilan', type: 'textarea', required: true },
-          { name: 'Sumber_Auto', label: 'Sumber Auto e-BRM', type: 'select', options: ['Manual','Auto: RPH 42 Minggu','Auto: Rekod PBD','Auto: Log Pemantauan','Auto: Jam SPLKPM (42j)'] },
+          { name: 'Sumber_Auto', label: 'Sumber Auto e-BRM', type: 'select', options: ['Manual','Auto: RPH 42 Minggu','Auto: Rekod PBD','Auto: Log Pemantauan','Auto: Jam SPLKPM (42j)','Auto: DSKP & RPT (Kurikulum)','Auto: Inovasi Web App MIA'] },
           { name: 'Sasaran_Angka', label: 'Angka Sasaran (cth: 85 / 42 / 100)', type: 'number' },
           { name: 'Pencapaian_Pertama', label: 'Pencapaian Penilaian Pertama', type: 'textarea' },
           { name: 'Penilaian_Pertama', label: 'Markah Pertama (0–100)', type: 'number' },
@@ -2017,6 +2065,35 @@
           }
           return '<div class="f-group"><label class="f-label">' + esc(f.label) + '</label>' + html + '</div>';
         }).join('');
+        if (modKey === 'keberhasilan') {
+          var box = $('mDynamicFields');
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-pill-sm btn-pill-blue';
+          btn.style.cssText = 'width:100%; justify-content:center; margin-bottom:0.65rem; padding:0.45rem;';
+          btn.innerHTML = '<i class="bi bi-magic"></i> Auto-Isi Ayat Rasmi PBPPP';
+          btn.addEventListener('click', function () {
+            var bSel = box.querySelector('[data-f="Bidang_Tugas"]');
+            var sSel = box.querySelector('[data-f="Sumber_Auto"]');
+            var tInp = box.querySelector('[data-f="Sasaran_Keberhasilan"]');
+            var aInp = box.querySelector('[data-f="Sasaran_Angka"]');
+            var src = sSel ? sSel.value : 'Manual';
+            var bdg = bSel ? bSel.value : '';
+            var map = {
+              'Auto: DSKP & RPT (Kurikulum)': { t: 'Memastikan 100% penyediaan dokumen DSKP dan RPT bagi semua subjek diajar (2027) dilengkapkan dan dimuat naik ke e-BRM MIA.', n: '4' },
+              'Auto: RPH 42 Minggu': { t: 'Memastikan 100% penyediaan dan penghantaran RPH Mingguan (42 minggu) disempurnakan mengikut Takwim Persekolahan KPM 2027.', n: '100' },
+              'Auto: Rekod PBD': { t: 'Memastikan sekurang-kurangnya 85% murid mencapai sekurang-kurangnya TP4 dalam Pentaksiran Bilik Darjah (PBD) tahun 2027.', n: '85' },
+              'Auto: Log Pemantauan': { t: 'Mencapai purata skor pencerapan PdP sekurang-kurangnya 85% dalam pemantauan pentadbir 2027.', n: '85' },
+              'Auto: Jam SPLKPM (42j)': { t: 'Mencapai sekurang-kurangnya 42 jam kredit pembangunan profesionalisme (LADAP / SPLKPM) sepanjang tahun 2027.', n: '42' },
+              'Auto: Inovasi Web App MIA': { t: 'Membangunkan dan mengoperasikan sistem web app inovasi digital PdP serta pengurusan sekolah (e-BRM MIA & 6 Web App Binaan MIA).', n: '6' }
+            };
+            var pick = map[src] || (/HEM/i.test(bdg) ? { t: 'Memastikan pengurusan kebajikan, sahsiah dan kehadiran murid mencapai sekurang-kurangnya 90% sepanjang sesi 2027.', n: '90' } : (/Kokurikulum/i.test(bdg) ? { t: 'Memastikan sekurang-kurangnya 85% aktiviti kokurikulum dilaksanakan mengikut takwim sekolah 2027.', n: '85' } : { t: 'Memastikan sekurang-kurangnya 85% murid mencapai tahap penguasaan sasaran dalam pentaksiran 2027.', n: '85' }));
+            if (tInp) tInp.value = pick.t;
+            if (aInp) aInp.value = pick.n;
+            toast('Cadangan ayat rasmi PBPPP diisi!');
+          });
+          box.insertBefore(btn, box.firstChild);
+        }
       }
 
       function openRecordSheet(modKey, existing) {
@@ -2360,8 +2437,127 @@
         mTeardownPdf();
         document.body.style.overflow = '';
         state.sheetOpen = false;
-        ['recordSheetBackdrop','verifySheetBackdrop','appSheetBackdrop','previewSheetBackdrop','importRphSheetBackdrop','keberhasilanMetaBackdrop'].forEach(function (id) { $(id).classList.remove('open'); });
+        ['recordSheetBackdrop','verifySheetBackdrop','appSheetBackdrop','previewSheetBackdrop','importRphSheetBackdrop','keberhasilanMetaBackdrop','kbhLivePreviewBackdrop'].forEach(function (id) { $(id).classList.remove('open'); });
         $('mPrevFrame').src = 'about:blank';
+      };
+      var mKbhZoom = 0.6;
+      function mApplyKbhZoom() {
+        var sw = $('mKbhPaperScaleWrap');
+        var lbl = $('mKbhZoomLabel');
+        if (sw) sw.style.transform = 'scale(' + mKbhZoom + ')';
+        if (lbl) lbl.textContent = Math.round(mKbhZoom * 100) + '%';
+      }
+      function mBuildKbhOfficialHtml(meta, rows, sum, interactive) {
+        meta = meta || { tahun: '2027', namaPyd: 'MUHD IDHAM ARIS', jawatan: 'Guru Akademik Biasa', gred: 'DG44', tempatBertugas: 'SMK Bagan Terap' };
+        rows = rows || [];
+        sum = sum || mComputeKbhLocal(rows);
+        var bil1 = 0, jum1 = 0, bil2 = 0, jum2 = 0;
+        rows.forEach(function (r) {
+          var st = String(r.Status_Sasaran || 'KEKAL').toUpperCase().trim();
+          var m1 = String(r.Penilaian_Pertama === undefined || r.Penilaian_Pertama === null ? '' : r.Penilaian_Pertama).trim();
+          if (st !== 'TAMBAH' && m1 !== '' && !isNaN(parseFloat(m1))) { bil1++; jum1 += Math.min(100, Math.max(0, parseFloat(m1))); }
+          var m2 = String(r.Penilaian_Akhir === undefined || r.Penilaian_Akhir === null ? '' : r.Penilaian_Akhir).trim();
+          if (st !== 'GUGUR' && m2 !== '' && !isNaN(parseFloat(m2))) { bil2++; jum2 += Math.min(100, Math.max(0, parseFloat(m2))); }
+        });
+        var avg1 = bil1 ? (jum1 / bil1) : 0;
+        var avg2 = bil2 ? (jum2 / bil2) : 0;
+        var s1 = mMapKbhSkor(avg1, bil1), s2 = mMapKbhSkor(avg2, bil2);
+        var totalDisp = Math.max(rows.length, 6);
+        var bRows = '';
+        for (var i = 0; i < totalDisp; i++) {
+          var r = rows[i] || null;
+          var clickRow = (interactive && r) ? (' onclick="window._mEditFromKbhPrev(\'' + esc(r.ID_Rekod) + '\')"') : '';
+          bRows += '<tr' + clickRow + '>' +
+            '<td style="border:1px solid #111;padding:4px;font-size:10px;vertical-align:top;">' + esc(r ? (r.Bidang_Tugas || '') : '') + '</td>' +
+            '<td style="border:1px solid #111;padding:4px 2px;font-size:10px;text-align:center;vertical-align:top;">' + (i + 1) + '</td>' +
+            '<td style="border:1px solid #111;padding:4px;font-size:10px;vertical-align:top;">' + esc(r ? (r.Sasaran_Keberhasilan || '') : '') + '</td>' +
+            '<td style="border:1px solid #111;padding:4px;font-size:9.5px;vertical-align:top;">' + esc(r ? (r.Pencapaian_Pertama || '') : '') + '</td>' +
+            '<td style="border:1px solid #111;padding:4px;font-size:10.5px;text-align:center;font-weight:700;">' + esc(r && r.Penilaian_Pertama !== '' ? r.Penilaian_Pertama : '') + '</td>' +
+            '<td style="border:1px solid #111;padding:4px;font-size:9.5px;text-align:center;font-weight:700;">' + esc(r ? String(r.Status_Sasaran || 'KEKAL').toUpperCase() : '') + '</td>' +
+            '<td style="border:1px solid #111;padding:4px;font-size:9.5px;vertical-align:top;">' + esc(r ? (r.Pencapaian_Akhir || '') : '') + '</td>' +
+            '<td style="border:1px solid #111;padding:4px;font-size:10.5px;text-align:center;font-weight:700;">' + esc(r && r.Penilaian_Akhir !== '' ? r.Penilaian_Akhir : '') + '</td>' +
+            '<td style="border:1px solid #111;padding:4px;font-size:9px;vertical-align:top;">' + esc(r ? (r.Catatan || '') : '') + '</td>' +
+          '</tr>';
+        }
+        var t = (meta && meta.tarikh) || { pp1: {}, pp2: {}, pyd: {} };
+        var clickMeta = interactive ? ' onclick="window._mOpenKbhMeta()"' : '';
+        var sRow = function (lbl, nm, o) {
+          o = o || {};
+          return '<tr' + clickMeta + '><td style="border:1px solid #111;padding:5px;text-align:center;font-weight:700;font-size:10px;height:38px;">' + esc(lbl) + (nm ? '<div style="font-weight:400;font-size:8.5px;">' + esc(nm) + '</div>' : '') + '</td>' +
+            '<td style="border:1px solid #111;padding:3px;text-align:center;vertical-align:bottom;font-size:9px;">' + esc(o.penetapan || '') + '</td>' +
+            '<td style="border:1px solid #111;padding:3px;text-align:center;vertical-align:bottom;font-size:9px;">' + esc(o.pertama || '') + '</td>' +
+            '<td style="border:1px solid #111;padding:3px;text-align:center;vertical-align:bottom;font-size:9px;">' + esc(o.semakan || '') + '</td>' +
+            '<td style="border:1px solid #111;padding:3px;text-align:center;vertical-align:bottom;font-size:9px;">' + esc(o.akhir || '') + '</td>' +
+            '<td style="border:1px solid #111;padding:3px 5px;font-size:9px;">' + esc(o.catatan || '') + '</td></tr>';
+        };
+        return '<div style="background:#FFF;color:#111;padding:16px 18px;border-radius:6px;font-family:Arial,sans-serif;line-height:1.25;">' +
+          '<table style="width:100%;border-collapse:collapse;margin-bottom:6px;"><tr>' +
+            '<td style="width:74%;text-align:center;border:none;"><div style="font-size:12px;font-weight:800;">PENILAIAN BERSEPADU PEGAWAI PERKHIDMATAN PENDIDIKAN</div><div style="font-size:14px;font-weight:800;">BORANG KEBERHASILAN</div><div style="font-size:12px;font-weight:800;">TAHUN ' + esc(meta.tahun || '2027') + '</div></td>' +
+            '<td style="width:26%;text-align:center;border:none;"><div style="display:inline-flex;width:40px;height:40px;border-radius:50%;border:2px solid #0F766E;color:#0F766E;align-items:center;justify-content:center;font-weight:900;font-size:11px;">KPM</div><div style="font-size:8.5px;font-weight:800;">KEMENTERIAN PENDIDIKAN<br>MALAYSIA</div></td>' +
+          '</tr></table>' +
+          '<table style="width:100%;border-collapse:collapse;margin-bottom:6px;font-size:10px;">' +
+            '<tr' + clickMeta + '><td style="border:1px solid #111;background:#DCEEF8;font-weight:700;padding:4px 5px;width:15%;">NAMA PYD</td><td style="border:1px solid #111;padding:4px 5px;font-weight:700;width:35%;">' + esc(meta.namaPyd || '') + '</td><td style="border:1px solid #111;background:#DCEEF8;font-weight:700;padding:4px 5px;width:15%;">GRED</td><td style="border:1px solid #111;padding:4px 5px;width:35%;">' + esc(meta.gred || '') + '</td></tr>' +
+            '<tr' + clickMeta + '><td style="border:1px solid #111;background:#DCEEF8;font-weight:700;padding:4px 5px;">NO. K.P.</td><td style="border:1px solid #111;padding:4px 5px;">' + esc(meta.noKp || '—') + '</td><td rowspan="2" style="border:1px solid #111;background:#DCEEF8;font-weight:700;padding:4px 5px;">TEMPAT BERTUGAS</td><td rowspan="2" style="border:1px solid #111;padding:4px 5px;">' + esc(meta.tempatBertugas || '') + '</td></tr>' +
+            '<tr' + clickMeta + '><td style="border:1px solid #111;background:#DCEEF8;font-weight:700;padding:4px 5px;">JAWATAN</td><td style="border:1px solid #111;padding:4px 5px;">' + esc(meta.jawatan || '') + '</td></tr>' +
+          '</table>' +
+          '<table style="width:100%;border-collapse:collapse;margin-bottom:6px;"><thead><tr style="background:#DCEEF8;font-size:8.5px;text-align:center;">' +
+            '<th style="border:1px solid #111;padding:4px;width:14%;">BIDANG TUGAS</th><th style="border:1px solid #111;padding:4px 2px;width:3.5%;">BIL</th><th style="border:1px solid #111;padding:4px;width:21%;">SASARAN KEBERHASILAN</th>' +
+            '<th style="border:1px solid #111;padding:4px;width:16%;">PENCAPAIAN 1</th><th style="border:1px solid #111;padding:4px 2px;width:7%;">PENILAIAN 1</th><th style="border:1px solid #111;padding:4px 2px;width:7%;">STATUS</th>' +
+            '<th style="border:1px solid #111;padding:4px;width:15%;">PENCAPAIAN AKHIR</th><th style="border:1px solid #111;padding:4px 2px;width:7%;">AKHIR</th><th style="border:1px solid #111;padding:4px;width:9.5%;">CATATAN</th>' +
+          '</tr></thead><tbody>' + bRows +
+            '<tr><td colspan="4" style="border:1px solid #111;padding:3px 5px;text-align:right;font-weight:700;font-size:9.5px;">BILANGAN SASARAN YANG DINILAI</td><td style="border:1px solid #111;background:#DCEEF8;text-align:center;font-weight:700;font-size:10px;">' + bil1 + '</td><td colspan="2" style="border:1px solid #111;background:#111;"></td><td style="border:1px solid #111;background:#DCEEF8;text-align:center;font-weight:700;font-size:10px;">' + bil2 + '</td><td style="border:1px solid #111;background:#111;"></td></tr>' +
+            '<tr><td colspan="4" style="border:1px solid #111;padding:3px 5px;text-align:right;font-weight:700;font-size:9.5px;">JUMLAH MARKAH</td><td style="border:1px solid #111;background:#DCEEF8;text-align:center;font-weight:700;font-size:10px;">' + (Math.round(jum1 * 100) / 100) + '</td><td colspan="2" style="border:1px solid #111;background:#111;"></td><td style="border:1px solid #111;background:#DCEEF8;text-align:center;font-weight:700;font-size:10px;">' + (Math.round(jum2 * 100) / 100) + '</td><td style="border:1px solid #111;background:#111;"></td></tr>' +
+            '<tr><td colspan="4" style="border:1px solid #111;padding:3px 5px;text-align:right;font-weight:700;font-size:9.5px;">PURATA PENCAPAIAN</td><td style="border:1px solid #111;background:#DCEEF8;text-align:center;font-weight:700;font-size:10px;">' + (bil1 ? avg1.toFixed(2) : '0.00') + '</td><td colspan="2" style="border:1px solid #111;background:#111;"></td><td style="border:1px solid #111;background:#DCEEF8;text-align:center;font-weight:700;font-size:10px;">' + (bil2 ? avg2.toFixed(2) : '0.00') + '</td><td style="border:1px solid #111;background:#111;"></td></tr>' +
+            '<tr><td colspan="4" style="border:1px solid #111;padding:3px 5px;text-align:right;font-weight:700;font-size:9.5px;">SKOR</td><td style="border:1px solid #111;background:#DCEEF8;text-align:center;font-weight:800;font-size:10px;">' + (s1.skor ? (s1.skor + ' (' + esc(s1.tahap) + ')') : '-') + '</td><td colspan="2" style="border:1px solid #111;background:#111;"></td><td style="border:1px solid #111;background:#DCEEF8;text-align:center;font-weight:800;font-size:10px;">' + (s2.skor ? (s2.skor + ' (' + esc(s2.tahap) + ')') : '-') + '</td><td style="border:1px solid #111;background:#111;"></td></tr>' +
+          '</tbody></table>' +
+          '<table style="width:100%;border-collapse:collapse;">' +
+            '<tr style="background:#DCEEF8;font-weight:700;text-align:center;font-size:9.5px;"><td colspan="5" style="border:1px solid #111;padding:3px;">TANDATANGAN DAN TARIKH</td><td rowspan="2" style="border:1px solid #111;padding:3px;width:22%;">CATATAN</td></tr>' +
+            '<tr style="background:#DCEEF8;font-weight:700;text-align:center;font-size:8.5px;"><th style="border:1px solid #111;width:18%;"></th><th style="border:1px solid #111;width:15%;">PENETAPAN</th><th style="border:1px solid #111;width:15%;">PENILAIAN 1</th><th style="border:1px solid #111;width:15%;">SEMAKAN</th><th style="border:1px solid #111;width:15%;">AKHIR</th></tr>' +
+            sRow('PP1', meta.pp1Nama || '', t.pp1) + sRow('PP2', meta.pp2Nama || '', t.pp2) + sRow('PYD', meta.namaPyd || '', t.pyd) +
+          '</table>' +
+          '<div style="margin-top:6px;font-size:8.5px;color:#334155;">STATUS: KEKAL / PINDA / GUGUR / TAMBAH • SKOR: 81–100 (5: Cemerlang) | 61–80 (4: Baik) | 41–60 (3: Sederhana) | 21–40 (2: Memuaskan) | 0–20 (1: Lemah)</div>' +
+        '</div>';
+      }
+      function mRefreshKbhLivePaper() {
+        var wrap = $('mKbhLivePaperWrap');
+        if (!wrap) return;
+        var rows = (state.data && state.data.keberhasilan) || [];
+        wrap.innerHTML = mBuildKbhOfficialHtml(state.keberhasilanMeta, rows, mComputeKbhLocal(rows), true);
+        mApplyKbhZoom();
+      }
+      window._mEditFromKbhPrev = function (id) {
+        window._mCloseSheets();
+        window._mEditRec('keberhasilan', id);
+      };
+      window._mOpenKbhLivePrev = function () {
+        mRefreshKbhLivePaper();
+        document.body.style.overflow = 'hidden';
+        state.sheetOpen = true;
+        $('kbhLivePreviewBackdrop').classList.add('open');
+      };
+      window._mPrintKbhOfficial = function () {
+        var rows = (state.data && state.data.keberhasilan) || [];
+        var paper = mBuildKbhOfficialHtml(state.keberhasilanMeta, rows, mComputeKbhLocal(rows), false);
+        var w = window.open('', '_blank');
+        if (!w) { toast('Benarkan pop-up untuk cetak.', true); return; }
+        w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Borang Keberhasilan PBPPP</title><style>@page{size:A4 landscape;margin:8mm;}body{margin:0;}</style></head><body>' + paper + '</body></html>');
+        w.document.close();
+        w.focus();
+        setTimeout(function () { w.print(); }, 350);
+      };
+      window._mKbhAutoFill = async function () {
+        if (state.guestMode) { toast('Sila log masuk PIN dahulu.', true); return; }
+        setFullLoader(true, 'Mengisi Borang Keberhasilan Automatik...', 'Membaca Profil, DSKP/RPT, RPH, PBD, SPLKPM & 6 Web App');
+        try {
+          var res = await apiCall('autoFillKeberhasilan', { replaceTemplates: true });
+          var d = res.data || {};
+          if (d.rows) state.data.keberhasilan = d.rows;
+          if (d.meta) state.keberhasilanMeta = d.meta;
+          if (d.summary) state.keberhasilanSummary = d.summary;
+          renderModulView();
+          mRefreshKbhLivePaper();
+          toast(res.message || 'Borang Keberhasilan berjaya diisi automatik!');
+        } catch (err) { toast(err.message, true); } finally { setFullLoader(false); }
       };
       function mRenderKbhSignStatus(meta) {
         var el = $('mKbhSignStatus');
@@ -2900,6 +3096,17 @@
         });
 
         $('mBtnImportSmartRph').addEventListener('click', window._mOpenImportSmartRph);
+        $('mBtnKbhAutoFill').addEventListener('click', window._mKbhAutoFill);
+        $('mBtnKbhLivePrev').addEventListener('click', window._mOpenKbhLivePrev);
+        $('mBtnPrevKbhAutoFill').addEventListener('click', window._mKbhAutoFill);
+        $('mBtnPrevKbhSync').addEventListener('click', async function () {
+          await window._mKbhAutoSync();
+          mRefreshKbhLivePaper();
+        });
+        $('mBtnPrevKbhPdf').addEventListener('click', window._mKbhGenPdf);
+        $('mBtnPrevKbhPrint').addEventListener('click', window._mPrintKbhOfficial);
+        $('mKbhZoomIn').addEventListener('click', function () { mKbhZoom = Math.min(1.2, +(mKbhZoom + 0.1).toFixed(2)); mApplyKbhZoom(); });
+        $('mKbhZoomOut').addEventListener('click', function () { mKbhZoom = Math.max(0.4, +(mKbhZoom - 0.1).toFixed(2)); mApplyKbhZoom(); });
         $('mBtnKbhMeta').addEventListener('click', window._mOpenKbhMeta);
         $('mBtnKbhSync').addEventListener('click', window._mKbhAutoSync);
         $('mBtnKbhPdf').addEventListener('click', window._mKbhGenPdf);
@@ -2986,7 +3193,7 @@
           mpState.saveTimer = setTimeout(mPersistPrevPos, 150);
         }, { passive: true });
 
-        ['recordSheetBackdrop','verifySheetBackdrop','appSheetBackdrop','previewSheetBackdrop','importRphSheetBackdrop','keberhasilanMetaBackdrop'].forEach(function (id) {
+        ['recordSheetBackdrop','verifySheetBackdrop','appSheetBackdrop','previewSheetBackdrop','importRphSheetBackdrop','keberhasilanMetaBackdrop','kbhLivePreviewBackdrop'].forEach(function (id) {
           $(id).addEventListener('click', function (ev) { if (ev.target === this) window._mCloseSheets(); });
         });
 
