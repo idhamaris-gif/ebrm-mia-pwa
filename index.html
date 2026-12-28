@@ -275,36 +275,75 @@
     .dot-pill { width: 7px; height: 7px; border-radius: 999px; background: rgba(255,255,255,0.28); border: 0; padding: 0; transition: all 0.3s ease; }
     .dot-pill.active { width: 26px; background: #FFFFFF; box-shadow: 0 0 10px rgba(255,255,255,0.65); }
 
-    /* ================= PEMBANTU AI MIA UNIVERSAL MULTIMODAL ================= */
+    /* ================= MIA JR — PAPARAN BERSIH & MESRA PENGGUNA ================= */
     .ai-mode-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.34rem;
-      margin-bottom: 0.55rem;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px;
+      padding: 3px; border-radius: 999px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      margin-bottom: 0.65rem;
     }
     .ai-mode-btn {
-      border: 1px solid rgba(255,255,255,0.14);
-      background: rgba(255,255,255,0.05); color: #CBD5E1;
-      font-family: inherit; font-weight: 700; font-size: 0.66rem;
-      padding: 0.44rem 0.28rem; border-radius: 0.78rem;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-      cursor: pointer; transition: all 0.16s ease; text-align: center; line-height: 1.15;
+      border: 0; background: transparent; color: #CBD5E1;
+      font-family: inherit; font-weight: 700; font-size: 0.72rem;
+      padding: 0.44rem 0.35rem; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      cursor: pointer; transition: all 0.18s ease; text-align: center; white-space: nowrap;
     }
-    .ai-mode-btn i { font-size: 0.9rem; }
+    .ai-mode-btn i { font-size: 0.8rem; }
     .ai-mode-btn.active {
       background: linear-gradient(135deg, #7e22ce, #ec4899);
-      border-color: rgba(255,255,255,0.34); color: #FFFFFF;
-      box-shadow: 0 6px 16px rgba(168,85,247,0.34);
+      color: #FFFFFF; box-shadow: 0 4px 14px rgba(168,85,247,0.38);
+    }
+    .mia-welcome-box {
+      padding: 0.75rem 0.82rem; border-radius: 1rem;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09);
+      margin-bottom: 0.6rem;
+    }
+    .mia-quick-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem;
+      margin-top: 0.55rem;
+    }
+    .mia-quick-btn {
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05); color: #E2E8F0;
+      font-family: inherit; font-size: 0.7rem; font-weight: 700;
+      padding: 0.46rem 0.55rem; border-radius: 0.78rem;
+      display: flex; align-items: center; gap: 0.35rem;
+      cursor: pointer; text-align: left; min-width: 0;
+      transition: background 0.15s ease, transform 0.14s ease;
+    }
+    .mia-quick-btn:active { transform: scale(0.96); background: rgba(168,85,247,0.22); }
+    .mia-attach-drawer {
+      padding: 0.55rem; border-radius: 0.95rem;
+      background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(168,85,247,0.28);
+      margin-bottom: 0.52rem;
     }
     .ai-dropzone {
-      border: 1.5px dashed rgba(168,85,247,0.52);
-      background: linear-gradient(145deg, rgba(126,34,206,0.14), rgba(15,23,42,0.56));
-      border-radius: 0.95rem; padding: 0.62rem 0.7rem;
+      border: 1.5px dashed rgba(168,85,247,0.48);
+      background: linear-gradient(145deg, rgba(126,34,206,0.12), rgba(15,23,42,0.5));
+      border-radius: 0.82rem; padding: 0.5rem 0.64rem;
       display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
       cursor: pointer; transition: border-color 0.18s ease, background 0.18s ease;
-      margin-bottom: 0.48rem;
+      margin-bottom: 0.42rem;
     }
     .ai-dropzone:active, .ai-dropzone.drag-over {
       border-color: #EC4899; background: rgba(236,72,153,0.18);
     }
+    .mia-composer {
+      background: rgba(6, 10, 22, 0.92);
+      border: 1.5px solid rgba(168,85,247,0.34);
+      border-radius: 1.15rem; padding: 0.55rem 0.62rem 0.5rem;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .mia-composer:focus-within {
+      border-color: #C084FC; box-shadow: 0 0 0 3px rgba(168,85,247,0.22);
+    }
+    .mia-composer-input {
+      width: 100%; border: 0; background: transparent; color: #F8FAFC;
+      font-family: inherit; font-size: 0.82rem; line-height: 1.42;
+      outline: none; resize: none; padding: 0.1rem 0.15rem;
+    }
+    .mia-composer-input::placeholder { color: #64748B; }
     .ai-chips-wrap {
       display: flex; flex-wrap: wrap; gap: 0.34rem; margin-bottom: 0.48rem;
     }
@@ -350,7 +389,7 @@
       50% { box-shadow: 0 0 0 10px rgba(236,72,153,0); transform: scale(1.06); }
     }
 
-    /* Butang Terapung Pembantu AI MIA (di atas dock kanan) */
+    /* Butang Terapung MIA Jr (di atas dock kanan) */
     .ai-float-fab {
       position: fixed;
       bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px));
@@ -898,10 +937,10 @@
         </section>
       </main>
 
-      <!-- BUTANG TERAPUNG PEMBANTU AI MIA -->
-      <button type="button" id="mAiFab" class="ai-float-fab" aria-label="Buka Pembantu AI MIA">
+      <!-- BUTANG TERAPUNG MIA JR -->
+      <button type="button" id="mAiFab" class="ai-float-fab" aria-label="Buka MIA Jr">
         <i class="bi bi-stars" style="font-size:1rem;"></i>
-        <span>AI MIA</span>
+        <span>MIA Jr</span>
         <span id="mAiFabDot" class="ai-fab-dot"></span>
         <span id="mAiFabCount" class="hidden" style="background:rgba(7,11,20,0.48); padding:1px 6px; border-radius:999px; font-size:0.62rem;">0</span>
       </button>
@@ -1226,110 +1265,79 @@
     </div>
   </div>
 
-  <!-- BOTTOM SHEET: PEMBANTU AI MIA (FLOATING POP-UP UNIVERSAL MULTIMODAL AI) -->
+  <!-- BOTTOM SHEET: MIA JR (FLOATING POP-UP MESRA PENGGUNA) -->
   <div id="aiSheetBackdrop" class="sheet-backdrop" style="z-index:90;">
-    <div class="bottom-sheet" style="max-height:92dvh; border-top-color:rgba(168,85,247,0.52);">
-      <div class="sheet-handle" style="background:rgba(192,132,252,0.45);"></div>
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:0.45rem; margin-bottom:0.7rem;">
-        <div style="display:flex; align-items:center; gap:0.5rem; min-width:0;">
-          <span style="width:34px; height:34px; border-radius:11px; background:linear-gradient(135deg,#7e22ce,#a855f7,#ec4899); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 6px 16px rgba(168,85,247,0.4);">
-            <i class="bi bi-stars" style="color:#FFF; font-size:0.98rem;"></i>
+    <div id="mAiSheetPanel" class="bottom-sheet" style="max-height:90dvh; border-top-color:rgba(168,85,247,0.48);">
+      <div class="sheet-handle" style="background:rgba(192,132,252,0.42);"></div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:0.45rem; margin-bottom:0.65rem;">
+        <div style="display:flex; align-items:center; gap:0.52rem; min-width:0;">
+          <span style="width:36px; height:36px; border-radius:12px; background:linear-gradient(135deg,#7e22ce,#a855f7,#ec4899); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 6px 16px rgba(168,85,247,0.4);">
+            <i class="bi bi-stars" style="color:#FFF; font-size:1.05rem;"></i>
           </span>
           <div style="min-width:0;">
-            <div style="font-size:0.9rem; font-weight:800; line-height:1.15; display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
-              <span>Pembantu AI MIA</span>
-              <span id="mAiEngineBadge" class="badge-p b-blue" style="font-size:0.56rem; padding:0.1rem 0.42rem;">Universal AI</span>
+            <div style="font-size:0.95rem; font-weight:800; line-height:1.15; display:flex; align-items:center; gap:6px;">
+              <span>MIA Jr</span>
+              <span id="mAiEngineBadge" class="badge-p b-green" style="font-size:0.58rem; padding:0.1rem 0.46rem;">Sedia</span>
             </div>
-            <div style="font-size:0.65rem; color:#94A3B8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Semua format (5 fail), URL, suara &amp; Mini-RAG</div>
+            <div style="font-size:0.67rem; color:#94A3B8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Pembantu Digital Pintar e-BRM</div>
           </div>
         </div>
         <div style="display:flex; align-items:center; gap:0.32rem; flex-shrink:0;">
-          <button type="button" id="mAiCfgBtn" class="icon-circle-btn" style="width:32px; height:32px; font-size:0.82rem;" title="Tetapan Kunci AI"><i class="bi bi-gear-fill"></i></button>
+          <button type="button" id="mAiCfgBtn" class="icon-circle-btn" style="width:32px; height:32px; font-size:0.82rem;" title="Tetapan MIA Jr"><i class="bi bi-gear-fill"></i></button>
           <button type="button" class="icon-circle-btn" style="width:32px; height:32px; font-size:0.82rem;" onclick="window._mCloseAiSheet()" title="Tutup"><i class="bi bi-x-lg"></i></button>
         </div>
       </div>
 
-      <!-- 3 Mod Kerja Pantas -->
+      <!-- 3 Mod Mudah (Pil Segmen Kemas) -->
       <div class="ai-mode-grid">
         <button type="button" id="mAiTabSave" class="ai-mode-btn active">
-          <i class="bi bi-lightning-charge-fill"></i><span>Auto-Simpan</span>
+          <i class="bi bi-lightning-charge-fill"></i><span>Simpan</span>
         </button>
         <button type="button" id="mAiTabSynth" class="ai-mode-btn">
-          <i class="bi bi-layers-fill"></i><span>Sintesis (5 Fail)</span>
+          <i class="bi bi-file-earmark-text-fill"></i><span>Jana Draf</span>
         </button>
         <button type="button" id="mAiTabAsk" class="ai-mode-btn">
-          <i class="bi bi-search"></i><span>Tanya Mini-RAG</span>
+          <i class="bi bi-search"></i><span>Cari Rekod</span>
         </button>
       </div>
 
-      <!-- Preset Sintesis (hanya muncul pada Mod Sintesis) -->
-      <div id="mAiSynthPresetRow" class="chips-scroll hidden" style="margin-bottom:0.46rem;">
-        <button type="button" class="chip-btn active" data-synth-preset="Laporan OPR" style="padding:0.24rem 0.58rem; font-size:0.64rem;">📄 Laporan OPR</button>
-        <button type="button" class="chip-btn" data-synth-preset="Refleksi RPH" style="padding:0.24rem 0.58rem; font-size:0.64rem;">📝 Refleksi RPH</button>
-        <button type="button" class="chip-btn" data-synth-preset="Catatan Evidens PBPPP" style="padding:0.24rem 0.58rem; font-size:0.64rem;">🏆 Evidens PBPPP</button>
-        <button type="button" class="chip-btn" data-synth-preset="Ringkasan Mesyuarat" style="padding:0.24rem 0.58rem; font-size:0.64rem;">🗒️ Ringkasan</button>
+      <!-- Pilihan Jenis Draf (hanya muncul bila Jana Draf dipilih) -->
+      <div id="mAiSynthPresetRow" class="chips-scroll hidden" style="margin-bottom:0.5rem;">
+        <button type="button" class="chip-btn active" data-synth-preset="Laporan OPR" style="padding:0.26rem 0.62rem; font-size:0.66rem;">📄 Laporan OPR</button>
+        <button type="button" class="chip-btn" data-synth-preset="Refleksi RPH" style="padding:0.26rem 0.62rem; font-size:0.66rem;">📝 Refleksi RPH</button>
+        <button type="button" class="chip-btn" data-synth-preset="Catatan Evidens PBPPP" style="padding:0.26rem 0.62rem; font-size:0.66rem;">🏆 Evidens PBPPP</button>
+        <button type="button" class="chip-btn" data-synth-preset="Ringkasan Mesyuarat" style="padding:0.26rem 0.62rem; font-size:0.66rem;">🗒️ Ringkasan</button>
       </div>
 
-      <!-- Kotak Muat Naik Universal (hingga 5 fail pelbagai format) -->
-      <input type="file" id="mAiFileInput" multiple accept="*/*" class="hidden">
-      <div id="mAiDropzone" class="ai-dropzone" role="button" tabindex="0" aria-label="Muat naik sehingga 5 fail pelbagai format">
-        <div style="display:flex; align-items:center; gap:0.5rem; min-width:0;">
-          <span style="width:32px; height:32px; border-radius:10px; background:rgba(168,85,247,0.28); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
-            <i class="bi bi-cloud-arrow-up-fill" style="color:#E9D5FF; font-size:1rem;"></i>
-          </span>
-          <div style="min-width:0;">
-            <div style="font-size:0.72rem; font-weight:800; color:#F8FAFC;">Pilih / Campak Apa Sahaja Fail</div>
-            <div style="font-size:0.6rem; color:#CBD5E1;">PDF, Word, Excel, PPT, Imej, Audio, Video &amp; lain (≤20MB)</div>
-          </div>
+      <!-- Paparan Selamat Datang + 4 Pintasan Pantas (hilang bila jawapan muncul) -->
+      <div id="mAiWelcomeBox" class="mia-welcome-box">
+        <div style="font-size:0.76rem; color:#E2E8F0; line-height:1.42;">
+          Hai Cikgu! Tampal mesej WhatsApp, lampirkan fail (PDF, Word, Excel, gambar) atau cakap terus — <strong>MIA Jr</strong> susun terus ke Drive &amp; Sheet.
         </div>
-        <span id="mAiFileCounter" class="badge-p b-muted" style="font-size:0.6rem; flex-shrink:0;">0/5</span>
-      </div>
-      <div id="mAiFileChips" class="ai-chips-wrap hidden"></div>
-
-      <!-- Medan URL Pintar -->
-      <div style="display:flex; align-items:center; gap:0.36rem; margin-bottom:0.46rem;">
-        <span style="width:28px; height:32px; border-radius:0.72rem; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
-          <i class="bi bi-link-45deg" style="color:#38BDF8; font-size:0.95rem;"></i>
-        </span>
-        <input type="url" id="mAiUrlInput" class="f-input" style="padding:0.42rem 0.65rem; font-size:0.72rem; min-width:0;" placeholder="Tampal pautan web (URL) pilihan untuk dibaca AI...">
-      </div>
-
-      <!-- Borang Arahan + Suara BM + Rakam Audio -->
-      <form id="mAiForm" style="display:flex; flex-direction:column; gap:0.42rem;">
-        <textarea id="mAiInput" rows="2" class="f-input" style="padding:0.5rem 0.68rem; font-size:0.78rem; line-height:1.38; resize:vertical;" placeholder="Taip / tampal mesej WhatsApp / arahan: cth. Relief kelas 5 Sains waktu 3-4..."></textarea>
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.38rem;">
-          <div style="display:flex; align-items:center; gap:0.34rem;">
-            <button type="button" id="mAiMicBtn" class="icon-circle-btn" style="width:36px; height:36px; flex-shrink:0;" title="Cakap Arahan (Suara BM ke Teks)">
-              <i class="bi bi-mic-fill" style="color:#F472B6;"></i>
-            </button>
-            <button type="button" id="mAiRecAudioBtn" class="icon-circle-btn" style="width:36px; height:36px; flex-shrink:0;" title="Rakam Klip Audio Sebenar (Multimodal)">
-              <i class="bi bi-soundwave" style="color:#38BDF8;"></i>
-            </button>
-            <button type="button" id="mAiCamBtn" class="icon-circle-btn" style="width:36px; height:36px; flex-shrink:0;" title="Lampirkan / Tambah Fail">
-              <i class="bi bi-paperclip" style="color:#C084FC;"></i>
-            </button>
-            <span id="mAiRecLabel" class="hidden" style="font-size:0.64rem; color:#FCA5A5; font-weight:700;">● Rakam...</span>
-          </div>
-          <button type="submit" id="mAiSendBtn" class="btn-neon" style="background:linear-gradient(135deg,#7e22ce,#ec4899); padding:0.54rem 1.05rem; border-radius:0.85rem; font-size:0.76rem; flex-shrink:0;">
-            <i class="bi bi-send-fill"></i> <span id="mAiSendLabel">Auto-Simpan</span>
+        <div class="mia-quick-grid">
+          <button type="button" class="mia-quick-btn" onclick="window._mAiSample('save','Relief kelas 5 Sains waktu 3-4 ganti Cikgu Siti, murid buat latihan rumusan')">
+            <span>⚡</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Log Relief</span>
+          </button>
+          <button type="button" class="mia-quick-btn" onclick="window._mAiSample('save','Sijil Bengkel Digital Pendidikan PPD 6 jam hari ini')">
+            <span>🏅</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Sijil LADAP 6j</span>
+          </button>
+          <button type="button" class="mia-quick-btn" onclick="window._mAiSample('synth','Gabungkan semua bahan aktiviti hari ini menjadi draf Laporan OPR yang kemas')">
+            <span>🧩</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Jana Draf OPR</span>
+          </button>
+          <button type="button" class="mia-quick-btn" onclick="window._mAiSample('ask','Apakah dokumen DSKP, RPT dan jumlah jam SPLKPM saya buat masa ini?')">
+            <span>🔍</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Semak Rekod</span>
           </button>
         </div>
-      </form>
-
-      <div class="chips-scroll" style="margin-top:0.52rem;">
-        <button type="button" class="chip-btn" style="padding:0.24rem 0.6rem; font-size:0.64rem;" onclick="window._mAiSample('save','Relief kelas 5 Sains waktu 3-4 ganti Cikgu Siti, murid buat latihan rumusan')">⚡ Relief 5 Sains</button>
-        <button type="button" class="chip-btn" style="padding:0.24rem 0.6rem; font-size:0.64rem;" onclick="window._mAiSample('save','Sijil Bengkel AI Pendidikan PPD 6 jam hari ini')">🏅 Sijil LADAP 6j</button>
-        <button type="button" class="chip-btn" style="padding:0.24rem 0.6rem; font-size:0.64rem;" onclick="window._mAiSample('synth','Gabungkan semua bahan aktiviti hari ini menjadi draf Laporan OPR yang kemas')">🧩 Draf OPR</button>
-        <button type="button" class="chip-btn" style="padding:0.24rem 0.6rem; font-size:0.64rem;" onclick="window._mAiSample('ask','Apakah dokumen DSKP, RPT dan jumlah jam SPLKPM saya buat masa ini?')">🔍 Tanya Rekod</button>
       </div>
 
-      <div id="mAiReplyBox" class="hidden" style="margin-top:0.6rem; padding:0.72rem; border-radius:0.9rem; background:rgba(7,11,20,0.92); border:1px solid rgba(255,255,255,0.16); font-size:0.76rem; line-height:1.5;">
+      <!-- Kotak Jawapan MIA Jr -->
+      <div id="mAiReplyBox" class="hidden" style="margin-bottom:0.55rem; padding:0.72rem; border-radius:0.95rem; background:rgba(7,11,20,0.92); border:1px solid rgba(168,85,247,0.28); font-size:0.76rem; line-height:1.5;">
         <div id="mAiReplyMeta" class="hidden"></div>
         <div id="mAiReplyText" style="white-space:pre-wrap;"></div>
         <div id="mAiAuthHint" class="hidden" style="margin-top:0.52rem; padding-top:0.46rem; border-top:1px dashed rgba(255,255,255,0.14); display:flex; flex-wrap:wrap; gap:0.36rem;">
-          <button type="button" onclick="window._mOpenAiCfg()" class="btn-pill-sm btn-pill-blue" style="padding:0.3rem 0.66rem; font-size:0.65rem;"><i class="bi bi-key-fill"></i> Tetap Kunci Gemini</button>
+          <button type="button" onclick="window._mOpenAiCfg()" class="btn-pill-sm btn-pill-blue" style="padding:0.3rem 0.66rem; font-size:0.65rem;"><i class="bi bi-gear-fill"></i> Semak Tetapan</button>
           <a href="https://script.google.com/d/1dBSal1Xxzq8t3NZaFgbhtU5StRagvhH92RdKmrLVDxy2BIzJvdEAgWbl/edit" target="_blank" rel="noopener" class="btn-pill-sm" style="text-decoration:none; padding:0.3rem 0.66rem; font-size:0.65rem;">
-            <i class="bi bi-lightning-charge-fill"></i> Run aiTestConnection
+            <i class="bi bi-lightning-charge-fill"></i> Lulus Sambungan
           </a>
         </div>
         <div style="display:flex; flex-wrap:wrap; justify-content:flex-end; gap:0.36rem; margin-top:0.52rem;">
@@ -1339,24 +1347,71 @@
           <button type="button" id="mAiCloseReply" class="btn-pill-sm" style="padding:0.24rem 0.6rem; font-size:0.65rem;">Tutup</button>
         </div>
       </div>
+
+      <!-- Cip Fail Terlampir (hanya muncul bila ada fail) -->
+      <div id="mAiFileChips" class="ai-chips-wrap hidden"></div>
+
+      <!-- Laci Lampiran Fail & URL (tersembunyi secara lalai, tekan ikon + untuk buka) -->
+      <input type="file" id="mAiFileInput" multiple accept="*/*" class="hidden">
+      <div id="mAiAttachDrawer" class="mia-attach-drawer hidden">
+        <div id="mAiDropzone" class="ai-dropzone" role="button" tabindex="0" aria-label="Pilih sehingga 5 fail">
+          <div style="display:flex; align-items:center; gap:0.48rem; min-width:0;">
+            <i class="bi bi-cloud-arrow-up-fill" style="color:#E9D5FF; font-size:1.1rem; flex-shrink:0;"></i>
+            <div style="min-width:0;">
+              <div style="font-size:0.72rem; font-weight:800; color:#F8FAFC;">Pilih Fail dari Telefon</div>
+              <div style="font-size:0.6rem; color:#CBD5E1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">PDF, Word, Excel, PPT, Gambar, Audio (≤20MB)</div>
+            </div>
+          </div>
+          <span id="mAiFileCounter" class="badge-p b-muted" style="font-size:0.6rem; flex-shrink:0;">0/5</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.36rem;">
+          <span style="width:28px; height:32px; border-radius:0.7rem; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
+            <i class="bi bi-link-45deg" style="color:#38BDF8; font-size:0.95rem;"></i>
+          </span>
+          <input type="url" id="mAiUrlInput" class="f-input" style="padding:0.4rem 0.65rem; font-size:0.72rem; min-width:0;" placeholder="Tampal pautan web (URL) pilihan...">
+        </div>
+      </div>
+
+      <!-- Kotak Mesej Utama Tunggal (Bersih & Mesra Telefon) -->
+      <form id="mAiForm" class="mia-composer">
+        <textarea id="mAiInput" rows="2" class="mia-composer-input" placeholder="Taip arahan, tampal WhatsApp, atau tanya MIA Jr..."></textarea>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.38rem; margin-top:0.36rem; padding-top:0.36rem; border-top:1px solid rgba(255,255,255,0.07);">
+          <div style="display:flex; align-items:center; gap:0.32rem;">
+            <button type="button" id="mAiCamBtn" class="icon-circle-btn" style="width:34px; height:34px; flex-shrink:0; position:relative;" title="Lampir Fail atau URL">
+              <i class="bi bi-plus-lg" style="color:#C084FC;"></i>
+              <span id="mAiAttachBadge" class="hidden" style="position:absolute; top:-2px; right:-2px; width:9px; height:9px; border-radius:999px; background:#EC4899; border:1.5px solid #060913;"></span>
+            </button>
+            <button type="button" id="mAiMicBtn" class="icon-circle-btn" style="width:34px; height:34px; flex-shrink:0;" title="Cakap Suara BM ke Teks">
+              <i class="bi bi-mic-fill" style="color:#F472B6;"></i>
+            </button>
+            <button type="button" id="mAiRecAudioBtn" class="icon-circle-btn" style="width:34px; height:34px; flex-shrink:0;" title="Rakam Klip Suara">
+              <i class="bi bi-soundwave" style="color:#38BDF8;"></i>
+            </button>
+            <span id="mAiRecLabel" class="hidden" style="font-size:0.64rem; color:#FCA5A5; font-weight:700;">● Rakam...</span>
+          </div>
+          <button type="submit" id="mAiSendBtn" class="btn-neon" style="background:linear-gradient(135deg,#7e22ce,#ec4899); padding:0.46rem 0.95rem; border-radius:999px; font-size:0.75rem; flex-shrink:0;">
+            <i class="bi bi-send-fill"></i> <span id="mAiSendLabel">Simpan</span>
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
-  <!-- BOTTOM SHEET: STATUS & TETAPAN KUNCI API AI (SCRIPT PROPERTIES PELAYAN) -->
+  <!-- BOTTOM SHEET: TETAPAN MIA JR (SCRIPT PROPERTIES PELAYAN) -->
   <div id="aiConfigBackdrop" class="sheet-backdrop" style="z-index:96;">
     <div class="bottom-sheet">
       <div class="sheet-handle"></div>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
         <div>
-          <div style="font-size:0.96rem; font-weight:800;"><i class="bi bi-cpu-fill" style="color:#C084FC;"></i> Status &amp; Tetapan AI (Script Properties)</div>
-          <div style="font-size:0.68rem; color:#94A3B8;">Menggunakan kunci sedia ada di Script Properties pelayan — tidak perlu isi semula</div>
+          <div style="font-size:0.96rem; font-weight:800;"><i class="bi bi-stars" style="color:#C084FC;"></i> Tetapan MIA Jr</div>
+          <div style="font-size:0.68rem; color:#94A3B8;">Menggunakan kunci sedia ada di Script Properties pelayan</div>
         </div>
         <button type="button" class="icon-circle-btn" onclick="window._mCloseAiCfg()"><i class="bi bi-x-lg"></i></button>
       </div>
       <div id="mAiCfgStatusBox" class="ai-result-meta" style="margin-bottom:0.75rem;">Status pelayan sedang dimuatkan...</div>
       <form id="mAiCfgForm">
         <div class="f-group">
-          <label class="f-label">Pembekal AI Utama</label>
+          <label class="f-label">Enjin Pintar Utama</label>
           <select id="mAiCfgProvider" class="f-input">
             <option value="auto">Automatik (Guna kunci sedia ada di Script Properties)</option>
             <option value="anthropic">Anthropic / Stationine (Kunci EBRM_AI_KEY sedia ada)</option>
@@ -1365,11 +1420,11 @@
           </select>
         </div>
         <div class="f-group">
-          <label class="f-label">Kunci API Gemini Tambahan (Pilihan — kosongkan jika kekal kunci sedia ada)</label>
+          <label class="f-label">Kunci API Tambahan (Pilihan — kosongkan jika kekal kunci sedia ada)</label>
           <input type="password" id="mAiCfgGeminiKey" class="f-input" placeholder="Biarkan kosong untuk kekalkan kunci Script Properties sedia ada" autocomplete="off">
         </div>
         <div class="f-group">
-          <label class="f-label">Model AI Aktif</label>
+          <label class="f-label">Model Pintar Aktif</label>
           <input type="text" id="mAiCfgModel" class="f-input" placeholder="claude-haiku-4-5 atau gemini-2.5-flash">
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-top:0.85rem;">
@@ -1641,13 +1696,10 @@
         if (!b) return;
         if (!s || !s.configured) {
           b.className = 'badge-p b-amber';
-          b.textContent = 'Mod Lokal';
-        } else if (s.provider === 'gemini') {
-          b.className = 'badge-p b-green';
-          b.textContent = 'Gemini Flash';
+          b.textContent = 'Mod Asas';
         } else {
-          b.className = 'badge-p b-blue';
-          b.textContent = (s.model || 'AI Aktif').slice(0, 14);
+          b.className = 'badge-p b-green';
+          b.textContent = 'Sedia';
         }
       }
 
@@ -3512,6 +3564,13 @@
           return base;
         }
 
+        function syncAttachBadge() {
+          var badge = $('mAiAttachBadge');
+          if (!badge) return;
+          var hasUrl = Boolean($('mAiUrlInput') && $('mAiUrlInput').value.trim());
+          badge.classList.toggle('hidden', mAiFiles.length === 0 && !hasUrl);
+        }
+
         function renderAiFileChips() {
           var wrap = $('mAiFileChips');
           var cnt = $('mAiFileCounter');
@@ -3521,6 +3580,7 @@
             fabCnt.textContent = String(mAiFiles.length);
             fabCnt.classList.toggle('hidden', mAiFiles.length === 0);
           }
+          syncAttachBadge();
           if (!wrap) return;
           if (!mAiFiles.length) {
             wrap.classList.add('hidden');
@@ -3565,7 +3625,7 @@
               mAiFiles.push(proc);
             }
             renderAiFileChips();
-            toast(pick.length + ' fail sedia diproses AI (' + mAiFiles.length + '/5).');
+            toast(pick.length + ' fail dilampirkan (' + mAiFiles.length + '/5).');
           } catch (err) {
             toast(err.message, true);
           } finally {
@@ -3601,12 +3661,12 @@
           $('mAiTabSynth').classList.toggle('active', mode === 'synth');
           $('mAiTabAsk').classList.toggle('active', mode === 'ask');
           $('mAiSynthPresetRow').classList.toggle('hidden', mode !== 'synth');
-          $('mAiSendLabel').textContent = mode === 'save' ? 'Auto-Simpan' : (mode === 'synth' ? 'Sintesis' : 'Tanya AI');
+          $('mAiSendLabel').textContent = mode === 'save' ? 'Simpan' : (mode === 'synth' ? 'Jana Draf' : 'Cari');
           $('mAiInput').placeholder = mode === 'save'
-            ? 'Taip / tampal mesej WhatsApp / arahan: cth. Relief kelas 5 Sains...'
+            ? 'Taip arahan, tampal WhatsApp, atau cakap terus (cth. Relief kelas 5 Sains)...'
             : (mode === 'synth'
-              ? 'Arahan sintesis (pilihan): gabung PDF + gambar + audio kepada draf rasmi...'
-              : 'Tanya Mini-RAG: cth. Apakah no rujukan surat atau jam SPLKPM saya?');
+              ? 'Arahan tambahan (pilihan): gabungkan bahan kepada draf rasmi...'
+              : 'Tanya MIA Jr: cth. Apakah no rujukan surat atau jam SPLKPM saya?');
         }
         $('mAiTabSave').addEventListener('click', function () { setAiMode('save'); });
         $('mAiTabSynth').addEventListener('click', function () { setAiMode('synth'); });
@@ -3621,6 +3681,7 @@
         });
 
         var mDz = $('mAiDropzone');
+        var mPanel = $('mAiSheetPanel');
         mDz.addEventListener('click', function () { $('mAiFileInput').click(); });
         mDz.addEventListener('dragover', function (e) { e.preventDefault(); mDz.classList.add('drag-over'); });
         mDz.addEventListener('dragleave', function () { mDz.classList.remove('drag-over'); });
@@ -3628,7 +3689,21 @@
           e.preventDefault(); mDz.classList.remove('drag-over');
           if (e.dataTransfer && e.dataTransfer.files) handleUniversalFileSelection(e.dataTransfer.files);
         });
-        $('mAiCamBtn').addEventListener('click', function () { $('mAiFileInput').click(); });
+        if (mPanel) {
+          mPanel.addEventListener('dragover', function (e) { e.preventDefault(); });
+          mPanel.addEventListener('drop', function (e) {
+            if (e.target && mDz.contains(e.target)) return;
+            e.preventDefault();
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+              handleUniversalFileSelection(e.dataTransfer.files);
+            }
+          });
+        }
+        $('mAiCamBtn').addEventListener('click', function () {
+          var drw = $('mAiAttachDrawer');
+          if (drw) drw.classList.toggle('hidden');
+        });
+        if ($('mAiUrlInput')) $('mAiUrlInput').addEventListener('input', syncAttachBadge);
         $('mAiFileInput').addEventListener('change', function () { handleUniversalFileSelection(this.files); });
 
         // Mikrofon Suara BM ke Teks (Web Speech API)
@@ -3708,6 +3783,7 @@
 
         function showAiReply(text, opts) {
           opts = opts || {};
+          if ($('mAiWelcomeBox')) $('mAiWelcomeBox').classList.add('hidden');
           var metaEl = $('mAiReplyMeta');
           if (opts.metaHtml) {
             metaEl.innerHTML = opts.metaHtml;
@@ -3734,16 +3810,16 @@
             '• Rekod Aktif: ' + (s.totalRecords || 0) + ' merentas 8 modul',
             '• RPH Mingguan: ' + (s.rphSent || 0) + '/42 Hantar | ' + (s.rphVerified || 0) + '/42 Sah',
             '• Relief: ' + reliefRows.length + ' | SPLKPM: ' + (s.totalLadapHours || 0) + '/42j (Baki: ' + baki + 'j)',
-            '⏳ Sedang menjalankan carian Mini-RAG pada Indeks_AI...'
+            '⏳ MIA Jr sedang menyemak rekod anda...'
           ].join('\n');
         }
 
         async function runAiSubmit() {
           if (mAiBusy) return;
-          if (state.guestMode) { toast('Sila log masuk PIN untuk guna Pembantu AI.', true); return; }
+          if (state.guestMode) { toast('Sila log masuk PIN untuk guna MIA Jr.', true); return; }
           var text = $('mAiInput').value.trim();
           var urlVal = $('mAiUrlInput').value.trim();
-          if (!text && !urlVal && !mAiFiles.length) { $('mAiInput').focus(); toast('Masukkan teks, URL, atau lampirkan fail dahulu.', true); return; }
+          if (!text && !urlVal && !mAiFiles.length) { $('mAiInput').focus(); toast('Masukkan arahan, pautan, atau lampirkan fail dahulu.', true); return; }
 
           mAiBusy = true;
           var btn = $('mAiSendBtn');
@@ -3752,8 +3828,8 @@
           setTopLoading(true);
 
           if (mAiMode === 'ask') showAiReply(buildInstantLocalSummary(), {});
-          else if (mAiMode === 'synth') showAiReply('🧩 Sedang mensintesis ' + mAiFiles.length + ' fail bahan menjadi ' + mAiPreset + '...', {});
-          else showAiReply('⚡ Sedang menganalisis, menamakan semula fail piawai & menyimpan ke Drive + Indeks_AI...', {});
+          else if (mAiMode === 'synth') showAiReply('🧩 MIA Jr sedang menyusun ' + mAiFiles.length + ' bahan menjadi ' + mAiPreset + '...', {});
+          else showAiReply('⚡ MIA Jr sedang menyemak & menyimpan ke Drive + Sheet...', {});
 
           try {
             var filesPayload = mAiFiles.map(function (f) {
@@ -3776,8 +3852,7 @@
                 '<div><strong>Nama Piawai:</strong> ' + esc(st.nama_fail_piawai || '-') + '</div>' +
                 '<div><strong>Tarikh:</strong> ' + esc(st.tarikh || '-') + (st.jam_splkpm ? (' • <strong>SPLKPM:</strong> ' + esc(st.jam_splkpm) + 'j') : '') + '</div>' +
                 (dd.savedFiles && dd.savedFiles.length ? ('<div><strong>Fail Drive:</strong> ' + dd.savedFiles.length + ' fail disimpan</div>') : '') +
-                '<div style="margin-top:3px; color:#CBD5E1;"><strong>Tindakan:</strong> ' + esc(st.tindakan_cadangan || '-') + '</div>' +
-                '<div style="font-size:0.62rem; color:#94A3B8; margin-top:2px;">Enjin: ' + esc(dd.engine || '-') + '</div>';
+                '<div style="margin-top:3px; color:#CBD5E1;"><strong>Tindakan:</strong> ' + esc(st.tindakan_cadangan || '-') + '</div>';
               showAiReply(st.ringkasan || res.message || 'Disimpan automatik!', {
                 metaHtml: metaHtml,
                 moduleKey: dd.moduleKey || '',
@@ -3787,13 +3862,14 @@
               $('mAiUrlInput').value = '';
               mAiFiles = [];
               renderAiFileChips();
-              toast(res.message || 'Disimpan automatik!');
+              if ($('mAiAttachDrawer')) $('mAiAttachDrawer').classList.add('hidden');
+              toast(res.message || 'Disimpan automatik oleh MIA Jr!');
               silentRefresh(false);
             } else if (mAiMode === 'synth') {
               basePayload.preset = mAiPreset;
               var rs = await apiCall('aiSynthesize', basePayload);
               var ds = rs.data || {};
-              var synthMeta = '<div style="font-weight:800; color:#E9D5FF;"><i class="bi bi-layers-fill"></i> ' + esc(ds.preset || mAiPreset) + ' • ' + (ds.fileCount || 0) + ' fail • ' + esc(ds.engine || '-') + '</div>';
+              var synthMeta = '<div style="font-weight:800; color:#E9D5FF;"><i class="bi bi-layers-fill"></i> ' + esc(ds.preset || mAiPreset) + ' • ' + (ds.fileCount || 0) + ' bahan siap disusun</div>';
               showAiReply(ds.draft || 'Tiada draf dijana.', {
                 metaHtml: synthMeta,
                 printable: true,
@@ -3804,20 +3880,20 @@
               basePayload.question = text;
               var rq = await apiCall('aiAsk', basePayload);
               var dq = rq.data || {};
-              var askMeta = '<div style="font-weight:800; color:#7DD3FC;"><i class="bi bi-search"></i> Mini-RAG (' + (dq.matchedCount || 0) + ' rekod sepadan) • ' + esc(dq.model || '-') + '</div>';
+              var askMeta = '<div style="font-weight:800; color:#7DD3FC;"><i class="bi bi-search"></i> Carian Pintar (' + (dq.matchedCount || 0) + ' rekod sepadan)</div>';
               showAiReply(dq.answer || 'Tiada jawapan.', {
                 metaHtml: askMeta,
                 showAuth: String(dq.answer || '').indexOf('aiTestConnection') !== -1 || dq.model === 'mini-rag-lokal'
               });
             }
           } catch (err) {
-            var errMsg = String(err.message || err || 'Gagal menghubungi pelayan AI.');
+            var errMsg = String(err.message || err || 'Gagal menghubungi pelayan MIA Jr.');
             toast(errMsg, true);
             showAiReply('⚠️ ' + errMsg, { showAuth: errMsg.indexOf('external_request') !== -1 || errMsg.indexOf('Kunci') !== -1 || errMsg.indexOf('Gemini') !== -1 });
           } finally {
             setTopLoading(false);
             btn.disabled = false;
-            btn.innerHTML = '<i class="bi bi-send-fill"></i> <span id="mAiSendLabel">' + (mAiMode === 'save' ? 'Auto-Simpan' : (mAiMode === 'synth' ? 'Sintesis' : 'Tanya AI')) + '</span>';
+            btn.innerHTML = '<i class="bi bi-send-fill"></i> <span id="mAiSendLabel">' + (mAiMode === 'save' ? 'Simpan' : (mAiMode === 'synth' ? 'Jana Draf' : 'Cari')) + '</span>';
             mAiBusy = false;
           }
         }
@@ -3826,7 +3902,7 @@
           setAiMode(mode);
           $('mAiInput').value = sampleText;
           if (mode === 'ask') runAiSubmit();
-          else { $('mAiInput').focus(); toast('Contoh diisi — tambah fail jika perlu & tekan hantar.'); }
+          else { $('mAiInput').focus(); toast('Contoh diisi — tekan hantar atau tambah fail jika perlu.'); }
         };
         $('mAiGotoModBtn').addEventListener('click', function () {
           if (mAiLastModKey) {
@@ -3841,14 +3917,17 @@
           w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Cetak Draf e-BRM MIA</title><style>body{font-family:Arial,sans-serif;padding:28px;line-height:1.55;color:#111;white-space:pre-wrap;}</style></head><body>' + esc(txt) + '</body></html>');
           w.document.close(); w.focus(); setTimeout(function () { w.print(); }, 250);
         });
-        $('mAiCloseReply').addEventListener('click', function () { $('mAiReplyBox').classList.add('hidden'); });
+        $('mAiCloseReply').addEventListener('click', function () {
+          $('mAiReplyBox').classList.add('hidden');
+          if ($('mAiWelcomeBox')) $('mAiWelcomeBox').classList.remove('hidden');
+        });
         $('mAiCopyBtn').addEventListener('click', function () {
           var txt = $('mAiReplyText').textContent || '';
           if (navigator.clipboard && txt) navigator.clipboard.writeText(txt).then(function () { toast('Teks disalin!'); }).catch(function () {});
         });
         $('mAiForm').addEventListener('submit', function (ev) { ev.preventDefault(); runAiSubmit(); });
 
-        // Tetapan Kunci API AI (simpan terus di pelayan, bukan localStorage)
+        // Tetapan MIA Jr (simpan terus di pelayan, bukan localStorage)
         var GAS_EDITOR_URL = 'https://script.google.com/d/1dBSal1Xxzq8t3NZaFgbhtU5StRagvhH92RdKmrLVDxy2BIzJvdEAgWbl/edit';
         function renderAiCfgStatus(extraNote) {
           var s = state.aiStatus || {};
@@ -3861,7 +3940,7 @@
             '<div><strong>Status:</strong> ' + (s.configured ? '<span style="color:#86EFAC;">Aktif (' + esc(s.provider || '-') + ' / ' + esc(s.model || '-') + ')</span>' : '<span style="color:#FDE68A;">Belum ditetapkan</span>') + '</div>' +
             '<div><strong>Kunci Script Properties:</strong> ' + keyInfo + '</div>' +
             epInfo +
-            '<div><strong>Kunci Gemini:</strong> ' + optGemini + ' • <strong>Mod PDF/Audio:</strong> ' + (s.multimodalFull ? '✅ Terus Gemini ≤20MB' : '✅ Ekstrak teks pelayar') + '</div>' +
+            '<div><strong>Kunci Tambahan:</strong> ' + optGemini + ' • <strong>Mod Fail:</strong> ' + (s.multimodalFull ? '✅ Terus ≤20MB' : '✅ Ekstrak teks pelayar') + '</div>' +
             '<div style="margin-top:0.35rem;font-size:0.68rem;color:#CBD5E1;">Kunci sedia ada di Script Properties digunakan secara automatik — tidak perlu isi semula. Jika ujian gagal <code>external_request</code>, buka <a href="' + GAS_EDITOR_URL + '" target="_blank" rel="noopener" style="color:#7DD3FC;font-weight:700;text-decoration:underline;">Editor Apps Script</a> → pilih <b>aiTestConnection</b> → klik <b>Run &amp; Allow</b> (1x sahaja).</div>';
           if (extraNote) {
             html += '<div style="margin-top:0.4rem;padding:0.4rem 0.55rem;border-radius:0.65rem;background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.4);color:#FDE68A;font-size:0.7rem;">' + esc(extraNote) + '</div>';
@@ -3889,7 +3968,7 @@
         $('mAiCfgForm').addEventListener('submit', async function (ev) {
           ev.preventDefault();
           var btn = $('mAiCfgSaveBtn'); btn.disabled = true;
-          setFullLoader(true, 'Menyimpan tetapan AI...', 'Menyimpan selamat ke ScriptProperties pelayan');
+          setFullLoader(true, 'Menyimpan tetapan MIA Jr...', 'Menyimpan selamat ke ScriptProperties pelayan');
           try {
             var res = await apiCall('saveAiConfig', {
               provider: $('mAiCfgProvider').value,
@@ -3901,17 +3980,17 @@
             renderAiCfgStatus();
             $('mAiCfgGeminiKey').value = '';
             buildHero();
-            toast(res.message || 'Tetapan AI disimpan!');
+            toast(res.message || 'Tetapan MIA Jr disimpan!');
           } catch (err) { toast(err.message, true); } finally { setFullLoader(false); btn.disabled = false; }
         });
         $('mAiCfgTestBtn').addEventListener('click', async function () {
           var btn = this; btn.disabled = true;
-          setFullLoader(true, 'Menguji sambungan AI...', 'Menghantar ping ujian ke enjin aktif');
+          setFullLoader(true, 'Menguji sambungan MIA Jr...', 'Menghantar ping ujian ke pelayan');
           try {
             var res = await apiCall('aiTest', {});
             if (res.data && res.data.aiStatus) { state.aiStatus = res.data.aiStatus; updateAiEngineBadge(); }
-            renderAiCfgStatus('✅ ' + (res.message || 'Sambungan AI aktif!'));
-            toast(res.message || 'Sambungan AI aktif!');
+            renderAiCfgStatus('✅ ' + (res.message || 'Sambungan MIA Jr aktif!'));
+            toast(res.message || 'Sambungan MIA Jr aktif!');
           } catch (err) {
             renderAiCfgStatus(err.message);
             toast(err.message, true);
