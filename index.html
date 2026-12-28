@@ -381,13 +381,14 @@
     }
 
     /* Hab Grid 2x4 Modul e-BRM Khas Telefon */
-    .mod-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
+    .mod-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.56rem; width: 100%; }
     .mod-tile-btn {
       text-align: left; font-family: inherit;
+      min-width: 0; width: 100%; overflow: hidden;
       border: 1px solid rgba(255,255,255,0.14);
       background: linear-gradient(155deg, rgba(22, 33, 58, 0.84), rgba(11, 17, 32, 0.86));
-      border-radius: 1.15rem; padding: 0.76rem; color: #FFFFFF;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 0.48rem;
+      border-radius: 1.08rem; padding: 0.68rem; color: #FFFFFF;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 0.42rem;
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 10px 22px rgba(2,6,23,0.38);
       cursor: pointer; transition: transform 0.15s ease, border-color 0.2s ease;
     }
@@ -1920,13 +1921,23 @@
         return parseInt(p[2], 10) + ' ' + (months[parseInt(p[1], 10) - 1] || p[1]);
       }
 
+      function addDaysIso(iso, days) {
+        var s = normIsoDate(iso);
+        if (!s) return '';
+        var d = new Date(s + 'T00:00:00Z');
+        if (isNaN(d.getTime())) return '';
+        d.setUTCDate(d.getUTCDate() + days);
+        return d.toISOString().slice(0, 10);
+      }
+
       function resolveTakwimRphWeek(rphRows) {
         var list = (rphRows || []).slice();
         if (!list.length) {
           return {
             row: { ID_Rekod: 'RPH-M01', Minggu: 'Minggu 1', Tarikh_Mula: '2027-01-04', Tarikh_Akhir: '2027-01-08', Status_Hantar: 'Belum Hantar', Status_Pengesahan: 'Menunggu Semakan' },
             mode: 'upcoming',
-            badge: 'Sesi 2027 • Mula 4 Jan'
+            badge: 'Sesi 2027 • Mula 4 Jan',
+            submitMonday: '2027-01-11'
           };
         }
         var today = getTodayIsoMY();
@@ -1936,29 +1947,65 @@
 
         if (!dated.length) {
           var fallback = list.find(function (r) { return r.Status_Hantar !== 'Telah Hantar'; }) || list[0];
-          return { row: fallback, mode: 'fallback', badge: 'Takwim 2027' };
+          return { row: fallback, mode: 'fallback', badge: 'Takwim 2027', submitMonday: '' };
         }
 
         for (var i = 0; i < dated.length; i++) {
-          var end = dated[i].akhir || dated[i].mula;
-          if (today >= dated[i].mula && today <= end) {
-            return { row: dated[i].row, mode: 'active', badge: 'Minggu Semasa 2027' };
+          var mula = dated[i].mula;
+          var teachEnd = addDaysIso(mula, 4) || dated[i].akhir || mula;
+          var submitMonday = addDaysIso(mula, 7) || teachEnd;
+
+          if (today >= mula && today <= teachEnd) {
+            if (i > 0 && today === mula && addDaysIso(dated[i - 1].mula, 7) === today && dated[i - 1].row.Status_Hantar !== 'Telah Hantar') {
+              return {
+                row: dated[i - 1].row,
+                mode: 'due_monday',
+                badge: 'Hari Hantar RPH • Isnin ' + fmtShortDateMY(today),
+                submitMonday: today
+              };
+            }
+            return {
+              row: dated[i].row,
+              mode: 'active',
+              badge: 'Minggu Semasa 2027',
+              submitMonday: submitMonday
+            };
+          }
+          if (today > teachEnd && today < submitMonday) {
+            if (dated[i].row.Status_Hantar !== 'Telah Hantar') {
+              return {
+                row: dated[i].row,
+                mode: 'due_weekend',
+                badge: 'Tempoh Hantar • Hingga Isnin ' + fmtShortDateMY(submitMonday),
+                submitMonday: submitMonday
+              };
+            }
+            if (dated[i + 1]) {
+              return {
+                row: dated[i + 1].row,
+                mode: 'next',
+                badge: 'Minggu Hadapan 2027',
+                submitMonday: addDaysIso(dated[i + 1].mula, 7)
+              };
+            }
           }
         }
         for (var j = 0; j < dated.length; j++) {
           if (dated[j].mula > today) {
             if (j === 0) {
-              return { row: dated[0].row, mode: 'upcoming', badge: 'Sesi 2027 • Mula ' + fmtShortDateMY(dated[0].mula) };
+              return { row: dated[0].row, mode: 'upcoming', badge: 'Sesi 2027 • Mula ' + fmtShortDateMY(dated[0].mula), submitMonday: addDaysIso(dated[0].mula, 7) };
             }
             var diffDays = Math.round((new Date(dated[j].mula + 'T00:00:00Z') - new Date(today + 'T00:00:00Z')) / 86400000);
             return {
               row: dated[j].row,
               mode: diffDays <= 2 ? 'next' : 'holiday',
-              badge: diffDays <= 2 ? 'Minggu Hadapan 2027' : 'Cuti Sekolah • Seterusnya'
+              badge: diffDays <= 2 ? 'Minggu Hadapan 2027' : 'Cuti Sekolah • Seterusnya',
+              submitMonday: addDaysIso(dated[j].mula, 7)
             };
           }
         }
-        return { row: dated[dated.length - 1].row, mode: 'ended', badge: 'Tamat Sesi 2027' };
+        var last = dated[dated.length - 1];
+        return { row: last.row, mode: 'ended', badge: 'Tamat Sesi 2027', submitMonday: addDaysIso(last.mula, 7) };
       }
 
       function renderHomeDashboard() {
@@ -1973,8 +2020,9 @@
         var verPct = Math.min(100, Math.round((ver / totalW) * 100));
         var sentPct = Math.min(100 - verPct, Math.max(0, Math.round(((sent - ver) / totalW) * 100)));
         var isFix = focusRph.Status_Pengesahan === 'Perlu Pembetulan';
-        var dateLabel = (focusRph.Tarikh_Mula && focusRph.Tarikh_Akhir)
-          ? (fmtShortDateMY(focusRph.Tarikh_Mula) + ' – ' + fmtShortDateMY(focusRph.Tarikh_Akhir) + ' 2027')
+        var dueMon = takwim.submitMonday || addDaysIso(focusRph.Tarikh_Mula, 7);
+        var dateLabel = focusRph.Tarikh_Mula
+          ? (fmtShortDateMY(focusRph.Tarikh_Mula) + ' – Isnin ' + fmtShortDateMY(dueMon || focusRph.Tarikh_Akhir) + ' 2027')
           : 'Takwim 2027 (Kump. B)';
 
         $('mRphFocusCard').innerHTML =
@@ -2150,9 +2198,9 @@
                 '<span class="mod-tile-icon" style="background:linear-gradient(135deg,' + esc(m.color) + ',' + esc(m.a2) + ');"><i class="bi ' + esc(m.icon) + '"></i></span>' +
                 '<span class="badge-p b-muted" style="font-size:0.58rem; padding:0.14rem 0.42rem;">M' + m.no + '</span>' +
               '</div>' +
-              '<div style="min-width:0; width:100%;">' +
-                '<div style="font-size:0.82rem; font-weight:800; line-height:1.2; color:#FFF;">' + esc(m.tabName) + '</div>' +
-                '<div style="font-size:0.65rem; color:#94A3B8; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + esc(m.summary) + '</div>' +
+              '<div style="min-width:0; width:100%; overflow:hidden;">' +
+                '<div style="display:block; max-width:100%; font-size:0.79rem; font-weight:800; line-height:1.22; color:#FFF; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + esc(m.tabName) + '</div>' +
+                '<div style="display:block; max-width:100%; font-size:0.63rem; color:#94A3B8; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + esc(m.summary) + '</div>' +
               '</div>' +
               '<div style="display:flex; align-items:center; justify-content:space-between; width:100%; margin-top:0.15rem;">' +
                 '<span style="font-size:0.64rem; font-weight:800; color:#E2E8F0;">' + esc(statTxt) + '</span>' +
@@ -2825,7 +2873,7 @@
             listEl.innerHTML = weeks.map(function (wk) {
               return '<div style="padding:0.72rem; border-radius:0.9rem; background:rgba(15,23,42,0.88); border:1px solid rgba(255,255,255,0.14); display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">' +
                 '<div style="min-width:0; flex:1;">' +
-                  '<div style="font-size:0.82rem; font-weight:800;">Minggu ' + wk.weekNum + ' <span class="badge-p b-blue" style="font-size:0.62rem;">' + wk.tabCount + ' tab</span>' + (wk.alreadyImported ? ' <span class="badge-p b-amber" style="font-size:0.6rem;">Ganti</span>' : '') + '</div>' +
+                  '<div style="font-size:0.82rem; font-weight:800;">Minggu ' + wk.weekNum + ' <span class="badge-p b-blue" style="font-size:0.62rem;">' + wk.tabCount + ' tab</span>' + (wk.includesNextMonday ? ' <span class="badge-p b-green" style="font-size:0.58rem;">Isnin–Isnin (+M' + (wk.weekNum + 1) + ')</span>' : '') + (wk.alreadyImported ? ' <span class="badge-p b-amber" style="font-size:0.6rem;">Ganti</span>' : '') + '</div>' +
                   '<div style="font-size:0.68rem; color:#94A3B8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + esc((wk.subjekList || []).join(', ') || wk.tarikhMula || 'RPH Mingguan') + '</div>' +
                 '</div>' +
                 '<button type="button" class="btn-pill-sm btn-pill-green" style="padding:0.36rem 0.72rem; font-size:0.72rem;" onclick="window._mImportSmartWeek(' + wk.weekNum + ',\'weekTabs\')"><i class="bi bi-cloud-download-fill"></i> Import</button>' +
