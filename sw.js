@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ebrm-mia-pwa-v16';
+const CACHE_NAME = 'ebrm-mia-pwa-v17';
 const SHELL_ASSETS = [
   './',
   './index.html',
